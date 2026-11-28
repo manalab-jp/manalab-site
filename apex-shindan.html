@@ -818,6 +818,19 @@
         #screen-result { max-width: none; }
         .squad-grid .agent-card { padding: 18px 16px; }
       }
+
+      /* ---------- Legend motif icons (キャラモチーフアイコン集より移植) ---------- */
+      .result-legend-icon { flex: none; width: 104px; height: 104px; }
+      .result-legend-icon svg { width: 100%; height: 100%; display: block; }
+      .agent-icon { flex: none; width: 52px; height: 52px; }
+      .agent-icon svg { width: 100%; height: 100%; display: block; }
+      .worst-flex { display: flex; gap: 14px; align-items: flex-start; }
+      .worst-icon { flex: none; width: 52px; height: 52px; margin-top: 2px; }
+      .worst-icon svg { width: 100%; height: 100%; display: block; }
+      .result-agent-meta { display: flex; align-items: center; gap: 7px; }
+      @media (max-width: 560px) {
+        .result-legend-icon { width: 88px; height: 88px; }
+      }
     </style>
   </head>
   <body>
@@ -878,7 +891,7 @@
         <div class="squad-grid">
         <div class="result-role-card" id="result-role-card">
           <div class="result-role-head">
-            <div class="result-role-icon" id="result-role-icon"></div>
+            <div class="result-legend-icon" id="result-legend-icon"></div>
             <div>
               <h2 class="main-agent-name" id="result-agent-name"></h2>
               <p class="main-agent-meta" id="result-agent-meta"></p>
@@ -1338,6 +1351,200 @@
         "カタリスト": { vibe: "扉の封鎖と視界遮断で、終盤の安置戦の評価が高い管理職枠。派手さはない分、エリア支配の感覚が分かる中級者以上に好まれます。", pitfall: "壁とトゲは『場所を守る』ための手札です。場所に縛られず動き回りたいタイプには、エリアに根を張る戦い方が窮屈に感じられます。" }
       };
 
+      /* ================= Legend motif icons =================
+         Ported verbatim from the キャラモチーフアイコン集 artifact (slug: kiyaramotihuaikonji):
+         same viewBox 0 0 100 100 circular badge, same art functions and colors.
+         Each function takes (f=main color, a=accent) and returns SVG inner elements. */
+      var ICON_ART = {
+        bangalore: function (f, a) { return ''
+          + '<path d="M30 20 h12 v22 h-12 Z M46 20 h12 v22 h-12 Z M62 20 h10 v22 h-10 Z" fill="' + f + '" opacity=".92"/>'
+          + '<path d="M18 58 Q50 44 82 60" fill="none" stroke="' + f + '" stroke-width="8" stroke-linecap="round" opacity=".55"/>'
+          + '<path d="M14 74 Q50 58 86 76" fill="none" stroke="' + f + '" stroke-width="8" stroke-linecap="round" opacity=".8"/>'
+          + '<circle cx="82" cy="26" r="5" fill="' + a + '"/>'; },
+        revenant: function (f, a) { return ''
+          + '<path d="M32 26 L50 20 L68 26 L64 52 C64 68 58 80 50 84 C42 80 36 68 36 52 Z" fill="' + f + '"/>'
+          + '<path d="M40 44 L47 47 L40 51 Z M60 44 L53 47 L60 51 Z" fill="#160608"/>'
+          + '<path d="M44 66 L50 62 L56 66 L50 76 Z" fill="' + a + '"/>'
+          + '<path d="M36 30 L26 16 M64 30 L74 16" stroke="' + f + '" stroke-width="5" stroke-linecap="round"/>'; },
+        fuse: function (f, a) { return ''
+          + '<circle cx="50" cy="56" r="22" fill="' + f + '"/>'
+          + '<circle cx="43" cy="49" r="6" fill="' + a + '" opacity=".9"/>'
+          + '<path d="M50 34 C50 24 56 18 66 16" fill="none" stroke="' + a + '" stroke-width="5.5" stroke-linecap="round"/>'
+          + '<path d="M66 16 l-1 7 M66 16 l-7 0 M66 16 l4 -6 M66 16 l7 3" stroke="' + a + '" stroke-width="4" stroke-linecap="round"/>'
+          + '<path d="M24 84 Q50 76 76 84" fill="none" stroke="' + f + '" stroke-width="5" stroke-linecap="round" opacity=".55"/>'; },
+        madmaggie: function (f, a) { return ''
+          + '<path d="M78 14 L64 30 M70 20 L56 36" stroke="' + f + '" stroke-width="5" stroke-linecap="round"/>'
+          + '<circle cx="44" cy="58" r="21" fill="' + f + '"/>'
+          + '<path d="M44 33 l3 8 M44 83 l-3 -8 M19 58 l8 3 M69 58 l-8 -3 M27 41 l7 5 M61 75 l-7 -5 M61 41 l-7 5 M27 75 l7 -5" stroke="' + f + '" stroke-width="4.5" stroke-linecap="round"/>'
+          + '<circle cx="44" cy="58" r="7" fill="' + a + '"/>'
+          + '<path d="M78 14 h10 M84 8 v10" stroke="' + a + '" stroke-width="4.5" stroke-linecap="round"/>'; },
+        ballistic: function (f, a) { return ''
+          + '<path d="M14 56 h52 l8 -8 h14 v8 h-16 l-6 6 v6 h-10 v-8 h-24 l-4 14 h-11 l4 -18 Z" fill="' + f + '"/>'
+          + '<path d="M32 66 a7 7 0 0 0 10 6" fill="none" stroke="' + f + '" stroke-width="4"/>'
+          + '<circle cx="28" cy="26" r="6" fill="' + a + '"/><circle cx="48" cy="20" r="6" fill="' + a + '" opacity=".8"/><circle cx="68" cy="26" r="6" fill="' + a + '" opacity=".6"/>'
+          + '<path d="M28 32 v12 M48 26 v18 M68 32 v8" stroke="' + a + '" stroke-width="3" opacity=".5"/>'; },
+        pathfinder: function (f, a) { return ''
+          + '<rect x="26" y="26" width="48" height="40" rx="8" fill="' + f + '"/>'
+          + '<circle cx="41" cy="44" r="4.5" fill="#0c2229"/><circle cx="59" cy="44" r="4.5" fill="#0c2229"/>'
+          + '<path d="M40 56 Q50 63 60 56" fill="none" stroke="#0c2229" stroke-width="4" stroke-linecap="round"/>'
+          + '<path d="M14 84 L40 68 M86 84 L60 68" stroke="' + a + '" stroke-width="5" stroke-linecap="round"/>'
+          + '<path d="M14 84 l8 2 M86 84 l-8 2" stroke="' + a + '" stroke-width="4" stroke-linecap="round"/>'; },
+        wraith: function (f, a) { return ''
+          + '<path d="M50 12 A38 38 0 1 1 12 50 A30 30 0 1 0 50 20 A22 22 0 1 1 28 50" fill="none" stroke="' + f + '" stroke-width="6.5" stroke-linecap="round"/>'
+          + '<circle cx="50" cy="50" r="6" fill="' + a + '"/>'; },
+        octane: function (f, a) { return ''
+          + '<path d="M30 22 L62 54" stroke="' + f + '" stroke-width="13" stroke-linecap="round"/>'
+          + '<path d="M62 54 L76 68" stroke="' + f + '" stroke-width="5" stroke-linecap="round"/>'
+          + '<path d="M76 68 l6 6" stroke="' + a + '" stroke-width="4" stroke-linecap="round"/>'
+          + '<path d="M22 14 L30 22 M14 30 L22 38" stroke="' + f + '" stroke-width="6" stroke-linecap="round"/>'
+          + '<rect x="12" y="10" width="12" height="12" rx="3" fill="' + f + '" transform="rotate(45 18 16)"/>'
+          + '<path d="M40 36 L52 48 M46 30 L58 42" stroke="' + a + '" stroke-width="4" opacity=".85"/>'
+          + '<path d="M20 66 h14 M14 78 h14" stroke="' + a + '" stroke-width="5" stroke-linecap="round"/>'; },
+        horizon: function (f, a) { return ''
+          + '<circle cx="50" cy="50" r="15" fill="#0a1522"/>'
+          + '<circle cx="50" cy="50" r="15" fill="none" stroke="' + a + '" stroke-width="4"/>'
+          + '<path d="M18 62 A36 36 0 0 1 82 62" fill="none" stroke="' + f + '" stroke-width="5.5" stroke-linecap="round"/>'
+          + '<path d="M26 76 A28 28 0 0 0 74 76" fill="none" stroke="' + f + '" stroke-width="5.5" stroke-linecap="round" opacity=".65"/>'
+          + '<path d="M76 14 l1.8 4.4 4.4 1.8 -4.4 1.8 -1.8 4.4 -1.8 -4.4 -4.4 -1.8 4.4 -1.8 Z" fill="' + f + '"/>'; },
+        ash: function (f, a) { return ''
+          + '<path d="M38 62 L76 14 L72 38 L48 68 Z" fill="' + f + '"/>'
+          + '<path d="M30 56 L44 70" stroke="' + a + '" stroke-width="6" stroke-linecap="round"/>'
+          + '<path d="M26 66 L18 82" stroke="' + f + '" stroke-width="6" stroke-linecap="round"/>'
+          + '<circle cx="16" cy="86" r="3.6" fill="' + a + '"/>'
+          + '<path d="M82 66 a11 11 0 1 1 -11 -11" fill="none" stroke="' + a + '" stroke-width="4.5" stroke-linecap="round"/>'; },
+        alter: function (f, a) { return ''
+          + '<path d="M28 18 h44 v44 h-44 Z" fill="none" stroke="' + f + '" stroke-width="6"/>'
+          + '<path d="M38 38 h24 v24 h-24 Z" fill="none" stroke="' + a + '" stroke-width="5"/>'
+          + '<circle cx="50" cy="50" r="4.5" fill="' + f + '"/>'
+          + '<path d="M50 62 V84 M38 84 h24" stroke="' + f + '" stroke-width="5" stroke-linecap="round"/>'; },
+        axle: function (f, a) { return ''
+          + '<circle cx="50" cy="54" r="24" fill="none" stroke="' + f + '" stroke-width="7"/>'
+          + '<circle cx="50" cy="54" r="6" fill="' + a + '"/>'
+          + '<path d="M50 30 V48 M50 60 V78 M26 54 H44 M56 54 H74 M33 37 L46 50 M54 58 L67 71 M67 37 L54 50 M46 58 L33 71" stroke="' + f + '" stroke-width="4.5" stroke-linecap="round"/>'
+          + '<path d="M14 22 h20 M8 34 h16" stroke="' + a + '" stroke-width="5" stroke-linecap="round"/>'; },
+        bloodhound: function (f, a) { return ''
+          + '<path d="M30 58 C24 44 32 30 46 27 L52 20 L54 29 C64 32 68 42 64 52 L76 44 L70 62 C66 74 54 80 44 76 L46 64 C38 64 33 62 30 58 Z" fill="' + f + '"/>'
+          + '<circle cx="52" cy="38" r="3.4" fill="#1a120a"/>'
+          + '<path d="M57 40 L70 44 L58 48 Z" fill="' + a + '"/>'
+          + '<path d="M22 84 Q50 74 80 84" fill="none" stroke="' + f + '" stroke-width="5" stroke-linecap="round" opacity=".5"/>'; },
+        crypto: function (f, a) { return ''
+          + '<path d="M22 38 h56 l-8 24 h-40 Z" fill="none" stroke="' + f + '" stroke-width="6" stroke-linejoin="round"/>'
+          + '<circle cx="50" cy="50" r="8" fill="' + a + '"/>'
+          + '<path d="M34 26 l-6 -10 M66 26 l6 -10" stroke="' + f + '" stroke-width="5" stroke-linecap="round"/>'
+          + '<circle cx="27" cy="14" r="3.6" fill="' + a + '"/><circle cx="73" cy="14" r="3.6" fill="' + a + '"/>'
+          + '<path d="M38 74 h24" stroke="' + f + '" stroke-width="5" stroke-linecap="round"/>'; },
+        valkyrie: function (f, a) { return ''
+          + '<path d="M50 84 L38 44 L50 30 L62 44 Z" fill="' + f + '"/>'
+          + '<path d="M38 44 L16 60 L36 62 M62 44 L84 60 L64 62" fill="' + a + '"/>'
+          + '<path d="M44 84 q-4 6 -10 6 M56 84 q4 6 10 6" fill="none" stroke="' + a + '" stroke-width="4.5" stroke-linecap="round"/>'
+          + '<circle cx="50" cy="18" r="4" fill="' + f + '"/>'; },
+        seer: function (f, a) { return ''
+          + '<path d="M50 84 C30 66 20 54 20 40 A15 15 0 0 1 50 30 A15 15 0 0 1 80 40 C80 54 70 66 50 84 Z" fill="' + f + '"/>'
+          + '<path d="M32 46 h10 l4 -8 6 14 4 -6 h12" fill="none" stroke="#101d33" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+          + '<circle cx="26" cy="22" r="3.4" fill="' + a + '"/><circle cx="74" cy="22" r="3.4" fill="' + a + '"/><circle cx="50" cy="14" r="3.4" fill="' + a + '"/>'; },
+        vantage: function (f, a) { return ''
+          + '<circle cx="50" cy="50" r="26" fill="none" stroke="' + f + '" stroke-width="6"/>'
+          + '<circle cx="50" cy="50" r="5" fill="' + a + '"/>'
+          + '<path d="M50 12 v14 M50 74 v14 M12 50 h14 M74 50 h14" stroke="' + f + '" stroke-width="5.5" stroke-linecap="round"/>'
+          + '<path d="M30 30 l7 7 M70 30 l-7 7 M30 70 l7 -7 M70 70 l-7 -7" stroke="' + a + '" stroke-width="4" stroke-linecap="round"/>'; },
+        sparrow: function (f, a) { return ''
+          + '<path d="M16 24 L72 24" stroke="' + f + '" stroke-width="5.5" stroke-linecap="round"/>'
+          + '<path d="M72 24 l-12 -5 M72 24 l-12 5" stroke="' + f + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+          + '<path d="M28 74 C20 60 28 46 42 45 L48 38 L50 46 C58 49 60 58 54 64 L66 60 L58 74 C50 82 36 83 28 74 Z" fill="' + a + '"/>'
+          + '<circle cx="44" cy="54" r="3" fill="#2a1e08"/>'
+          + '<circle cx="78" cy="76" r="8" fill="none" stroke="' + f + '" stroke-width="4.5"/>'
+          + '<circle cx="78" cy="76" r="2.8" fill="' + a + '"/>'; },
+        gibraltar: function (f, a) { return ''
+          + '<path d="M50 8 A42 42 0 0 1 50 92 A42 42 0 0 1 50 8 Z" fill="none" stroke="' + f + '" stroke-width="5" opacity=".8"/>'
+          + '<path d="M50 24 L68 34 V52 C68 66 60 74 50 79 C40 74 32 66 32 52 V34 Z" fill="' + a + '"/>'
+          + '<path d="M50 36 v22 M41 47 h18" stroke="#40342a" stroke-width="5" stroke-linecap="round"/>'; },
+        lifeline: function (f, a) { return ''
+          + '<rect x="26" y="30" width="34" height="26" rx="7" fill="' + f + '"/>'
+          + '<circle cx="36" cy="43" r="3.4" fill="#0d2836"/><circle cx="50" cy="43" r="3.4" fill="#0d2836"/>'
+          + '<path d="M60 38 L76 26 M76 26 v10 M76 26 h-10" stroke="' + f + '" stroke-width="4.5" stroke-linecap="round"/>'
+          + '<path d="M70 62 h6 v8 h8 v6 h-8 v8 h-6 v-8 h-8 v-6 h8 Z" fill="' + a + '"/>'
+          + '<path d="M30 66 h18 M39 60 v16" stroke="' + a + '" stroke-width="5" stroke-linecap="round" opacity=".55"/>'; },
+        mirage: function (f, a) { return ''
+          + '<circle cx="38" cy="48" r="17" fill="' + f + '"/>'
+          + '<circle cx="64" cy="48" r="17" fill="' + f + '" opacity=".45"/>'
+          + '<circle cx="32" cy="43" r="3.4" fill="#241806"/><circle cx="45" cy="43" r="3.4" fill="#241806"/>'
+          + '<path d="M31 56 Q38 61 45 56" fill="none" stroke="#241806" stroke-width="3.6" stroke-linecap="round"/>'
+          + '<path d="M50 22 l2 4.6 4.6 2 -4.6 2 -2 4.6 -2 -4.6 -4.6 -2 4.6 -2 Z" fill="' + a + '"/>'; },
+        loba: function (f, a) { return ''
+          + '<circle cx="50" cy="50" r="25" fill="none" stroke="' + f + '" stroke-width="7"/>'
+          + '<circle cx="50" cy="50" r="14" fill="none" stroke="' + a + '" stroke-width="4" stroke-dasharray="5 6"/>'
+          + '<circle cx="50" cy="25" r="5" fill="' + a + '"/>'
+          + '<path d="M50 75 v8 M42 88 h16" stroke="' + f + '" stroke-width="4.5" stroke-linecap="round"/>'; },
+        newcastle: function (f, a) { return ''
+          + '<path d="M22 22 h56 v30 c0 16 -12 26 -28 32 c-16 -6 -28 -16 -28 -32 Z" fill="' + f + '"/>'
+          + '<path d="M50 34 v26 M38 47 h24" stroke="#16222f" stroke-width="6" stroke-linecap="round"/>'
+          + '<path d="M22 22 h56" stroke="' + a + '" stroke-width="5"/>'; },
+        conduit: function (f, a) { return ''
+          + '<path d="M55 12 L28 56 L44 56 L38 88 L70 40 L53 40 Z" fill="' + a + '"/>'
+          + '<circle cx="50" cy="50" r="34" fill="none" stroke="' + f + '" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/>'; },
+        caustic: function (f, a) { return ''
+          + '<rect x="38" y="22" width="24" height="36" rx="8" fill="' + f + '"/>'
+          + '<path d="M44 14 h12 M50 14 v8" stroke="' + f + '" stroke-width="5" stroke-linecap="round"/>'
+          + '<rect x="44" y="32" width="12" height="16" rx="3" fill="' + a + '" opacity=".9"/>'
+          + '<circle cx="30" cy="72" r="9" fill="' + a + '" opacity=".8"/><circle cx="48" cy="78" r="11" fill="' + a + '"/><circle cx="66" cy="72" r="8" fill="' + a + '" opacity=".7"/>'; },
+        wattson: function (f, a) { return ''
+          + '<circle cx="28" cy="26" r="6" fill="' + f + '"/><circle cx="72" cy="26" r="6" fill="' + f + '"/>'
+          + '<circle cx="28" cy="74" r="6" fill="' + f + '"/><circle cx="72" cy="74" r="6" fill="' + f + '"/>'
+          + '<path d="M28 26 L72 74 M72 26 L28 74 M28 26 h44 M28 74 h44 M28 26 v48 M72 26 v48" stroke="' + a + '" stroke-width="3.6" opacity=".9"/>'
+          + '<path d="M53 36 L42 52 L49 52 L45 66 L60 48 L52 48 Z" fill="' + f + '"/>'; },
+        rampart: function (f, a) { return ''
+          + '<path d="M22 84 V44 L50 28 L78 44 V84" fill="none" stroke="' + f + '" stroke-width="7" stroke-linejoin="round"/>'
+          + '<rect x="36" y="56" width="28" height="12" rx="3" fill="' + a + '"/>'
+          + '<path d="M50 28 V14 M42 14 h16" stroke="' + f + '" stroke-width="5" stroke-linecap="round"/>'; },
+        catalyst: function (f, a) { return ''
+          + '<path d="M62 12 A38 38 0 1 0 62 88 Q40 50 62 12 Z" fill="' + f + '"/>'
+          + '<path d="M28 88 L36 68 L44 88 Z M48 88 L56 72 L64 88 Z" fill="' + a + '"/>'
+          + '<circle cx="70" cy="26" r="3.6" fill="' + a + '"/>'
+          + '<path d="M76 44 l1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 3.8 -1.6 Z" fill="' + f + '"/>'; }
+      };
+      /* Icon colors per legend: bg / f (main) / a (accent) — same values as the icon collection */
+      var LEGEND_ICONS = {
+        "バンガロール": { art: "bangalore", bg: "#3a3f45", f: "#e8e4da", a: "#e2543e" },
+        "レヴナント": { art: "revenant", bg: "#2b0f14", f: "#ff5a4d", a: "#ffb0a0" },
+        "ヒューズ": { art: "fuse", bg: "#4d2408", f: "#ffa53c", a: "#ffe08a" },
+        "マッドマギー": { art: "madmaggie", bg: "#40160f", f: "#ff7a4d", a: "#ffd23c" },
+        "バリスティック": { art: "ballistic", bg: "#26313d", f: "#d8e2ea", a: "#e8b23a" },
+        "パスファインダー": { art: "pathfinder", bg: "#14424d", f: "#7fe3ff", a: "#ffd23c" },
+        "レイス": { art: "wraith", bg: "#241a3d", f: "#b9a8ff", a: "#6ee7ff" },
+        "オクタン": { art: "octane", bg: "#173d1a", f: "#8aff6a", a: "#ffe93f" },
+        "ホライゾン": { art: "horizon", bg: "#0f2440", f: "#a8d8ff", a: "#ff9a5c" },
+        "アッシュ": { art: "ash", bg: "#33161f", f: "#ffb0c0", a: "#e8e8f0" },
+        "オルター": { art: "alter", bg: "#14332b", f: "#7dffd4", a: "#c39bff" },
+        "アクセル": { art: "axle", bg: "#33302a", f: "#ffe9a8", a: "#e2543e" },
+        "ブラッドハウンド": { art: "bloodhound", bg: "#33241a", f: "#f0d0a8", a: "#e2543e" },
+        "クリプト": { art: "crypto", bg: "#0f2e2a", f: "#7dffd4", a: "#e8fff8" },
+        "ヴァルキリー": { art: "valkyrie", bg: "#14324d", f: "#a8d8ff", a: "#ffb35c" },
+        "シア": { art: "seer", bg: "#101d33", f: "#8fb8ff", a: "#ff5a7a" },
+        "ヴァンテージ": { art: "vantage", bg: "#2e2413", f: "#ffe9a8", a: "#7ac74f" },
+        "スパロー": { art: "sparrow", bg: "#3d2c10", f: "#ffd98a", a: "#8fe388" },
+        "ジブラルタル": { art: "gibraltar", bg: "#40342a", f: "#f0ddc0", a: "#e2543e" },
+        "ライフライン": { art: "lifeline", bg: "#143a4d", f: "#a8e6ff", a: "#ff6a8a" },
+        "ミラージュ": { art: "mirage", bg: "#4d3410", f: "#ffd98a", a: "#ff8a5c" },
+        "ローバ": { art: "loba", bg: "#3d1420", f: "#ffb0c0", a: "#ffd76a" },
+        "ニューキャッスル": { art: "newcastle", bg: "#1d2f45", f: "#a9c6ff", a: "#e8eef8" },
+        "コンジット": { art: "conduit", bg: "#3d3410", f: "#ffe93f", a: "#7de6ff" },
+        "コースティック": { art: "caustic", bg: "#2b3312", f: "#d8f07a", a: "#8aff6a" },
+        "ワットソン": { art: "wattson", bg: "#12303d", f: "#8ad8ff", a: "#ffe93f" },
+        "ランパート": { art: "rampart", bg: "#3d2410", f: "#ffb35c", a: "#7ac74f" },
+        "カタリスト": { art: "catalyst", bg: "#1a1430", f: "#b8a8ff", a: "#e8a0ff" }
+      };
+      function legendIconSVG(name, standalone) {
+        var c = LEGEND_ICONS[name];
+        if (!c || !ICON_ART[c.art]) return "";
+        var head = standalone
+          ? '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 100 100">'
+          : '<svg viewBox="0 0 100 100" role="img" aria-label="' + name + 'のモチーフアイコン">';
+        return head
+          + '<circle cx="50" cy="50" r="48" fill="' + c.bg + '"/>'
+          + '<circle cx="50" cy="50" r="44.5" fill="none" stroke="' + c.f + '" stroke-opacity=".28" stroke-width="1.6"/>'
+          + ICON_ART[c.art](c.f, c.a) + '</svg>';
+      }
+
       /* Diagnostic comment phrases per tendency tag */
       var TAG_PHRASES = {
         bold: "迷ったら自分から動いて決める",
@@ -1543,17 +1750,18 @@
 
         var card = $("result-role-card");
         card.style.setProperty("--role-color", role.color);
-        $("result-role-icon").innerHTML = roleIcon(r.top, 38);
+        $("result-legend-icon").innerHTML = legendIconSVG(r.mainAgent.name);
         $("result-agent-name").textContent = r.mainAgent.name;
-        $("result-agent-meta").innerHTML = "クラス：<b>" + role.name + "</b>（" + role.en + "）";
+        $("result-agent-meta").innerHTML = roleIcon(r.top, 20) + "<span>クラス：<b>" + role.name + "</b>（" + role.en + "）</span>";
         $("result-role-en").textContent = "Legendary Pick — Your Legend";
         $("result-role-desc").textContent = r.mainAgent.reason + "。所属クラスの" + role.name + "は——" + role.desc;
         var ex = AGENT_EXTRA[r.mainAgent.name] || {};
         $("result-vibe").innerHTML = '<span class="vb-label">実際の使用感・評判</span>' + (ex.vibe || "");
         var wx = AGENT_EXTRA[r.worst.agent.name] || {};
-        $("worst-card").innerHTML = '<p class="w-label">Avoid — このレジェンドはやめとけ</p>' +
+        $("worst-card").innerHTML = '<div class="worst-flex"><div class="worst-icon">' + legendIconSVG(r.worst.agent.name) + '</div><div>' +
+          '<p class="w-label">Avoid — このレジェンドはやめとけ</p>' +
           '<p class="w-name">' + r.worst.agent.name + ' <span style="font-size:14px;color:var(--muted);font-weight:700">' + ROLES[r.worst.roleKey].name + "</span></p>" +
-          '<p class="w-reason">' + (wx.pitfall || r.worst.agent.reason) + "</p>";
+          '<p class="w-reason">' + (wx.pitfall || r.worst.agent.reason) + "</p></div></div>";
         $("result-comment").innerHTML = '<span class="dc-label">Why — 日常から読み解くと</span>' + buildComment(r);
         $("result-traits").innerHTML = role.traits.map(function (t) {
           return "<li>" + t + "</li>";
@@ -1567,6 +1775,7 @@
         $("agents").innerHTML = r.runners.map(function (a, i) {
           return '<div class="agent-card" style="--role-color:' + role.color + '">' +
             '<div class="agent-rank">' + (i + 2) + "</div>" +
+            '<div class="agent-icon">' + legendIconSVG(a.name) + "</div>" +
             '<div><p class="agent-name">' + a.name + '</p>' +
             '<p class="agent-reason">' + a.reason + "</p></div></div>";
         }).join("");
@@ -1614,20 +1823,21 @@
       /* ================= Share: canvas image ================= */
       $("btn-save-image").addEventListener("click", function () {
         if (!lastResult) return;
-        drawShareImage(lastResult);
-        var canvas = $("share-canvas");
-        if (canvas.toBlob) {
-          canvas.toBlob(function (blob) {
-            if (!blob) return;
-            var url = URL.createObjectURL(blob);
-            triggerDownload(url, "apex-legend-shindan.png");
-            setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        drawShareImage(lastResult, function () {
+          var canvas = $("share-canvas");
+          if (canvas.toBlob) {
+            canvas.toBlob(function (blob) {
+              if (!blob) return;
+              var url = URL.createObjectURL(blob);
+              triggerDownload(url, "apex-legend-shindan.png");
+              setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+              showToast("画像を保存しました");
+            }, "image/png");
+          } else {
+            triggerDownload(canvas.toDataURL("image/png"), "apex-legend-shindan.png");
             showToast("画像を保存しました");
-          }, "image/png");
-        } else {
-          triggerDownload(canvas.toDataURL("image/png"), "apex-legend-shindan.png");
-          showToast("画像を保存しました");
-        }
+          }
+        });
       });
       function triggerDownload(url, filename) {
         var a = document.createElement("a");
@@ -1636,7 +1846,7 @@
         document.body.removeChild(a);
       }
 
-      function drawShareImage(r) {
+      function drawShareImage(r, done) {
         var canvas = $("share-canvas");
         var ctx = canvas.getContext("2d");
         var W = 1200, H = 630;
@@ -1706,6 +1916,17 @@
         ctx.fillStyle = "#9aa1ab";
         ctx.font = "500 21px " + JP;
         ctx.fillText("APEX レジェンド適性診断", 218, H - 63);
+
+        /* Recommended legend's motif icon, drawn from the same SVG as the result screen */
+        var svg = legendIconSVG(r.mainAgent.name, true);
+        if (!svg) { done(); return; }
+        var img = new Image();
+        img.onload = function () {
+          ctx.drawImage(img, W - 72 - 210, 140, 210, 210);
+          done();
+        };
+        img.onerror = function () { done(); };
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
       }
     </script>
   </body>
