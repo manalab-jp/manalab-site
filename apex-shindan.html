@@ -813,10 +813,24 @@
       .score-fill { border-radius: 999px; }
       .diag-comment .dc-label { font-style: normal; }
       .footer-brand { font-style: normal; }
-      /* Squad layout kept (center hero, runners at sides on desktop) but flat */
+      /* Squad layout on wide screens: hero card full width, runner-ups in a
+         row beneath it. The old 3-column flank layout (252px + 1fr + 252px)
+         squeezed the hero into ~190px at the restrained 760px page width,
+         crushing the legend name next to its 104px icon until it was
+         clipped away one character per line. */
       @media (min-width: 920px) {
         #screen-result { max-width: none; }
-        .squad-grid .agent-card { padding: 18px 16px; }
+        .squad-grid { grid-template-columns: 1fr; }
+        .squad-grid .result-role-card { grid-column: auto; grid-row: auto; }
+        .squad-grid .agents { display: grid; grid-template-columns: 1fr 1fr; }
+        .squad-grid .agent-card {
+          flex-direction: row; align-items: flex-start; text-align: left;
+          gap: 12px; padding: 16px 18px; margin: 0;
+        }
+        .squad-grid .agent-card:nth-child(1),
+        .squad-grid .agent-card:nth-child(2) { grid-column: auto; grid-row: auto; }
+        .squad-grid .agent-rank { font-size: 30px; }
+        .squad-grid .agent-name { font-size: 19px; }
       }
 
       /* ---------- Legend motif icons (キャラモチーフアイコン集より移植) ---------- */
