@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <meta name="description" content="プレイスタイルに関する10の質問に答えるだけで、あなたに合ったVALORANTのロールとおすすめエージェントが分かる無料診断。ManaLab製。" />
+    <meta name="description" content="旅行・買い物・カラオケなど、普段の性格や日常の行動に関する10の質問に答えるだけで、あなたに合ったVALORANTのロールとおすすめエージェントが分かる無料診断。ManaLab製。" />
     <link rel="icon" href="data:," />
     <title>VALORANTエージェント適性診断 | あなたに合うロールとエージェントが分かる | ManaLab</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -216,6 +216,17 @@
         text-transform: uppercase; margin: 2px 0 0;
       }
       .result-role-desc { margin: 0 0 14px; font-size: 15px; color: #d7dee3; }
+      .diag-comment {
+        margin: 0 0 16px; padding: 13px 15px;
+        background: rgba(11, 20, 31, 0.5);
+        border: 1px solid var(--line); border-radius: var(--radius);
+        font-size: 14px; line-height: 1.75; color: #d7dee3;
+      }
+      .diag-comment .dc-label {
+        display: block; font-family: "Barlow Condensed", sans-serif;
+        font-size: 11.5px; letter-spacing: 0.22em; font-weight: 600;
+        color: var(--role-color, var(--red)); text-transform: uppercase; margin-bottom: 4px;
+      }
       .trait-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       .trait-list li {
         font-size: 14px; color: var(--muted); padding-left: 20px; position: relative;
@@ -330,9 +341,10 @@
         <h1 class="title">VALORANT<br />エージェント<span class="accent">適性診断</span></h1>
         <p class="title-en">AGENT APTITUDE TEST</p>
         <p class="lead">
-          プレイスタイルに関する<strong>10の質問</strong>に答えるだけで、あなたと相性のいい
-          <strong>ロール</strong>と<strong>おすすめエージェント3人</strong>が分かります。
-          「どのエージェントを使えばいいか分からない」「自分の立ち回りに合うキャラを知りたい」——そんな人のための診断です。
+          質問は全部、旅行・買い物・カラオケといった<strong>普段の性格や日常の行動</strong>について。
+          VALORANTのプレイスタイルは一切聞きません。それでも<strong>10の質問</strong>に答えると、
+          あなたと相性のいい<strong>ロール</strong>と<strong>おすすめエージェント3人</strong>が分かります。
+          「ゲームのことを聞かれてないのに、なんで分かるの？」——その意外さがこの診断の面白さです。
         </p>
         <p class="meta-note">全10問 ／ 所要時間 約1分 ／ 結果は画像で保存・シェアできます</p>
 
@@ -341,7 +353,7 @@
         <button class="btn-primary" id="btn-start" type="button">診断スタート</button>
 
         <div class="howto">
-          <b>診断の仕組み：</b>各質問の回答は4つのロール（デュエリスト／イニシエーター／コントローラー／センチネル）への適性として集計されます。さらに「情報重視」「罠が得意」「撃ち合い型」といったプレイ傾向から、ロール内で特に合うエージェントを絞り込みます。直感で答えるのがおすすめです。
+          <b>診断の仕組み：</b>ゲームのことは一切聞かず、日常の行動傾向（計画性、情報収集、大胆さ、冷静さなど）から4つのロール（デュエリスト／イニシエーター／コントローラー／センチネル）への適性を読み解きます。さらに傾向の組み合わせで、ロール内でも特に合うエージェントを絞り込みます。考えすぎず、直感で答えるのがおすすめです。
         </div>
       </section>
 
@@ -373,6 +385,7 @@
             </div>
           </div>
           <p class="result-role-desc" id="result-role-desc"></p>
+          <p class="diag-comment" id="result-comment"></p>
           <ul class="trait-list" id="result-traits"></ul>
         </div>
 
@@ -465,95 +478,97 @@
 
       /* ================= Questions =================
          Each option: t=text, role=primary role (+2pt), tags=tendency weights */
+      /* Tags (internal only, never shown): plan=計画 info=情報 bold=大胆 careful=慎重
+         support=支援 calm=冷静 stealth=隠密 burst=瞬発 trap=罠 */
       var QUESTIONS = [
         {
-          q: "ラウンド開始直後、あなたがまず取る行動は？",
+          q: "旅行の計画を立てるときの自分は？",
           opts: [
-            { t: "真っ先にサイト方面へ走り、撃ち合いを持ち込む", role: "D", tags: { entry: 2, aggro: 1 } },
-            { t: "ドローンやスキルで敵の位置を探りに行く", role: "I", tags: { info: 2 } },
-            { t: "スモークを焚いて、エリアを安全にしてから進む", role: "C", tags: { area: 2, support: 1 } },
-            { t: "自陣側に罠やワイヤーを張って裏取りに備える", role: "S", tags: { trap: 2, anchor: 1 } }
+            { t: "行き先も時間も全部決めたい", role: "C", tags: { plan: 2 } },
+            { t: "みんなの希望を聞いてから決める", role: "I", tags: { info: 2 } },
+            { t: "行き当たりばったりが楽しい", role: "D", tags: { bold: 2 } },
+            { t: "決めてもらってついていくのが楽。後ろからみんなを見守る", role: "S", tags: { careful: 2 } }
           ]
         },
         {
-          q: "自分が一番得意だと思うのは？",
+          q: "グループで食事、店が決まらないとき",
           opts: [
-            { t: "純粋な撃ち合い。エイム勝負なら負けない", role: "D", tags: { aim: 2, aggro: 1 } },
-            { t: "スキルを使った情報収集と索敵", role: "I", tags: { info: 2 } },
-            { t: "マップ全体を把握した立ち回り", role: "C", tags: { map: 2, area: 1 } },
-            { t: "罠や固定ポジションでの待ち伏せ", role: "S", tags: { trap: 2, anchor: 1 } }
+            { t: "「ここ行こう」と提案して引っ張る", role: "D", tags: { bold: 2 } },
+            { t: "口コミや評判を調べて候補を出す", role: "I", tags: { info: 2 } },
+            { t: "全員の好みと予算を聞いて落としどころを探す", role: "C", tags: { support: 2 } },
+            { t: "特に主張せず、みんなの様子を見ている", role: "S", tags: { careful: 1, calm: 1 } }
           ]
         },
         {
-          q: "サイト攻めのとき、自分の立ち位置は？",
+          q: "カラオケで多いパターンは？",
           opts: [
-            { t: "先頭でエントリーして道を作る", role: "D", tags: { entry: 2, aggro: 1 } },
-            { t: "フラッシュや索敵でエントリーを援護する", role: "I", tags: { support: 2, info: 1 } },
-            { t: "スモークで視界を切ってから、頃合いを見て動く", role: "C", tags: { area: 2, map: 1 } },
-            { t: "別ルートから回り込んで挟む／裏を警戒する", role: "S", tags: { lurk: 2, trap: 1 } }
+            { t: "盛り上がる曲を先頭で入れる", role: "D", tags: { bold: 2 } },
+            { t: "みんなが歌いたい曲をリクエストして回す", role: "I", tags: { support: 2 } },
+            { t: "空気を読んで曲順や雰囲気を調整する", role: "C", tags: { plan: 1, support: 1 } },
+            { t: "自分の番以外は静かに聴いている", role: "S", tags: { calm: 2 } }
           ]
         },
         {
-          q: "守りのラウンドで好きなのは？",
+          q: "急なトラブル（電車が止まる等）が起きたら",
           opts: [
-            { t: "積極的に前に出て、キルを取りに行く", role: "D", tags: { aggro: 2, aim: 1 } },
-            { t: "敵の位置を早めに掴んで、味方に伝える", role: "I", tags: { info: 2, support: 1 } },
-            { t: "スモークで時間を稼いで、ローテーションを待つ", role: "C", tags: { area: 1, calm: 2 } },
-            { t: "一つのサイトを固めて、絶対に通さない", role: "S", tags: { anchor: 2, trap: 1 } }
+            { t: "とにかく動く。別の手段ですぐ出発", role: "D", tags: { burst: 2, bold: 1 } },
+            { t: "運行情報や代替ルートを調べまくる", role: "I", tags: { info: 2 } },
+            { t: "周りの状況も見て一番いい手を考える", role: "C", tags: { plan: 2 } },
+            { t: "落ち着くまで待つのも手だと思う", role: "S", tags: { calm: 2 } }
           ]
         },
         {
-          q: "1v2のクラッチ場面。どう戦う？",
+          q: "買い物で後悔しがちなのは？",
           opts: [
-            { t: "迷わず撃ち合って打開する", role: "D", tags: { clutch: 2, aim: 1 } },
-            { t: "スキルと情報で相手の位置を絞ってから戦う", role: "I", tags: { info: 1, clutch: 1, calm: 1 } },
-            { t: "スパイク周りにスモークを焚いて駆け引きする", role: "C", tags: { clutch: 2, trick: 1 } },
-            { t: "時間をたっぷり使って、相手のミスを待つ", role: "S", tags: { calm: 2, clutch: 1 } }
+            { t: "衝動買い。気づいたら買ってる", role: "D", tags: { bold: 2 } },
+            { t: "レビューを読みすぎて買うタイミングを逃す", role: "I", tags: { info: 2 } },
+            { t: "無難なものを選んで面白みに欠ける", role: "C", tags: { plan: 1, careful: 1 } },
+            { t: "慎重すぎて結局買わない", role: "S", tags: { careful: 2 } }
           ]
         },
         {
-          q: "「情報（敵の位置）」について、どう考える？",
+          q: "SNSの使い方に近いのは？",
           opts: [
-            { t: "正直、情報より勢いと撃ち合い", role: "D", tags: { aim: 1, aggro: 2 } },
-            { t: "情報こそ勝敗を分ける。一番大事", role: "I", tags: { info: 3 } },
-            { t: "情報を見て、マップ全体の動きを決める材料にする", role: "C", tags: { map: 2, info: 1 } },
-            { t: "罠にかかった敵から得られれば十分", role: "S", tags: { trap: 2, info: 1 } }
+            { t: "自分の発信が中心", role: "D", tags: { bold: 2 } },
+            { t: "情報収集とシェアが中心", role: "I", tags: { info: 2 } },
+            { t: "たまに調整役的なコメントをする", role: "C", tags: { support: 2 } },
+            { t: "ほぼ見る専", role: "S", tags: { stealth: 2 } }
           ]
         },
         {
-          q: "チームへの貢献で、一番しっくりくるのは？",
+          q: "勉強や作業をするときのスタイルは？",
           opts: [
-            { t: "キルを取って数的有利を作ること", role: "D", tags: { aim: 2, entry: 1 } },
-            { t: "フラッシュや索敵で味方の動きを助けること", role: "I", tags: { support: 3 } },
-            { t: "スモークやエリア管理で場を整えること", role: "C", tags: { support: 2, area: 1 } },
-            { t: "裏取りを潰して、チームの背中を守ること", role: "S", tags: { anchor: 2, trap: 1 } }
+            { t: "短時間集中で一気に終わらせる", role: "D", tags: { burst: 2 } },
+            { t: "資料を集めて全体像を掴んでから始める", role: "I", tags: { info: 2 } },
+            { t: "計画を立てて淡々と進める", role: "C", tags: { plan: 2 } },
+            { t: "自分のペースでコツコツ。締切前に強い", role: "S", tags: { calm: 2 } }
           ]
         },
         {
-          q: "好きな交戦距離は？",
+          q: "友達同士が揉めたとき",
           opts: [
-            { t: "近距離。一気に詰めて決める", role: "D", tags: { aggro: 2, entry: 1 } },
-            { t: "中距離。スキルと合わせて戦う", role: "I", tags: { info: 1, support: 1 } },
-            { t: "距離にこだわらず、状況で使い分ける", role: "C", tags: { map: 1, calm: 1, area: 1 } },
-            { t: "遠距離・定点で待ち構える", role: "S", tags: { anchor: 2, aim: 1 } }
+            { t: "自分の意見をはっきり言う", role: "D", tags: { bold: 2 } },
+            { t: "両方の話を聞いて事情を整理する", role: "I", tags: { info: 2 } },
+            { t: "場が収まるよう落としどころを作る", role: "C", tags: { support: 2 } },
+            { t: "深入りせず見守る", role: "S", tags: { careful: 1, stealth: 1 } }
           ]
         },
         {
-          q: "プレッシャーのかかる場面では？",
+          q: "映画やアニメで一番感情移入するのは？",
           opts: [
-            { t: "むしろ燃える。自分が決めてやる", role: "D", tags: { clutch: 2, aggro: 1 } },
-            { t: "冷静に情報を集めてから判断する", role: "I", tags: { calm: 2, info: 1 } },
-            { t: "味方の位置と残り時間を計算して動く", role: "C", tags: { calm: 2, map: 1 } },
-            { t: "動じず、いつも通りの守りを貫く", role: "S", tags: { calm: 2, anchor: 1 } }
+            { t: "主人公", role: "D", tags: { bold: 2 } },
+            { t: "参謀・サポート役", role: "I", tags: { support: 1, info: 1 } },
+            { t: "全体を操る指揮官タイプ", role: "C", tags: { plan: 2 } },
+            { t: "寡黙な実力者", role: "S", tags: { calm: 2 } }
           ]
         },
         {
-          q: "理想の勝ち方は？",
+          q: "朝の準備は？",
           opts: [
-            { t: "自分が暴れて、気持ちよく勝つ", role: "D", tags: { aim: 2, aggro: 1 } },
-            { t: "チーム全員の連携が噛み合って勝つ", role: "I", tags: { support: 2, info: 1 } },
-            { t: "相手の動きを読み切って完封する", role: "C", tags: { map: 2, trick: 1 } },
-            { t: "堅い守りで相手をじわじわ追い詰める", role: "S", tags: { anchor: 2, trap: 1 } }
+            { t: "ギリギリまで寝て猛ダッシュ", role: "D", tags: { bold: 1, burst: 1 } },
+            { t: "前日に持ち物とルートを確認しておく", role: "I", tags: { info: 2 } },
+            { t: "決まったルーティンを崩さない", role: "C", tags: { plan: 2 } },
+            { t: "早めに出て現地でゆっくり待つ", role: "S", tags: { trap: 2 } }
           ]
         }
       ];
@@ -562,38 +577,59 @@
          aff = tendency affinity used to rank agents inside the winning role */
       var AGENTS = {
         D: [
-          { name: "ジェット", aff: { entry: 3, aggro: 2, aim: 2 }, reason: "高い機動力でエントリーし、撃ち合いを仕掛け続ける王道デュエリスト" },
-          { name: "レイズ", aff: { entry: 2, aggro: 3, area: 1 }, reason: "爆発物でエリアをこじ開ける、勢い重視のアタッカー" },
-          { name: "ヨル", aff: { lurk: 3, trick: 2, clutch: 1 }, reason: "分身とテレポートで敵を翻弄する、搦め手が光るデュエリスト" },
-          { name: "ネオン", aff: { entry: 3, aggro: 2 }, reason: "圧倒的なスピードで一気に距離を詰める超攻撃型" },
-          { name: "フェニックス", aff: { entry: 2, clutch: 2, aim: 1 }, reason: "自己回復とフラッシュ持ちで、単独でも戦えるオールラウンダー" },
-          { name: "レイナ", aff: { aim: 3, clutch: 2, aggro: 1 }, reason: "キルを取るほど強くなる、純粋な撃ち合い特化型" },
-          { name: "イソ", aff: { aim: 3, clutch: 1 }, reason: "シールドを纏って、正面の撃ち合いを制圧するデュエリスト" }
+          { name: "ジェット", aff: { bold: 3, burst: 2 }, reason: "テイルウィンドのダッシュと上昇気流で、誰より先に敵陣へ切り込む機動力型" },
+          { name: "レイズ", aff: { bold: 3, burst: 1 }, reason: "ブラストパックの爆発移動とペイント弾で、固いエリアを力ずくでこじ開ける爆発型" },
+          { name: "ネオン", aff: { burst: 3, bold: 2 }, reason: "全力スプリントと高速の壁で、一瞬で距離を詰めて戦場を駆け抜ける" },
+          { name: "イソ", aff: { calm: 3, careful: 1 }, reason: "シールド（コンティンジェンシー）を展開して正面の撃ち合いを受け止め、冷静に仕留めていく" },
+          { name: "ヨル", aff: { calm: 2, stealth: 2 }, reason: "分身（フェイクアウト）とテレポートで敵を撹乱し、気づかれない位置から裏を取る撹乱役" },
+          { name: "レイナ", aff: { bold: 1, burst: 1, calm: 1 }, reason: "キルで回復・無敵化しながら連戦する、純粋な撃ち合い特化型" },
+          { name: "フェニックス", aff: { bold: 1, calm: 1, support: 1 }, reason: "フラッシュと炎の壁で道を作り、自己回復とウルトの特攻で一人で完結するオールラウンダー" }
         ],
         I: [
-          { name: "ソーヴァ", aff: { info: 3, map: 1 }, reason: "索敵の王様。情報でラウンドを組み立てるのが得意な人に" },
-          { name: "フェイド", aff: { info: 3, aggro: 1 }, reason: "敵の位置を暴いて圧をかける、攻撃的な情報屋" },
-          { name: "ゲッコー", aff: { support: 3, entry: 1 }, reason: "相棒スキルで設置・解除までこなす、チーム思いの万能型" },
-          { name: "KAY/O", aff: { info: 2, aggro: 2, entry: 1 }, reason: "敵の能力を封じて撃ち合い勝負に持ち込む、武闘派イニシエーター" },
-          { name: "スカイ", aff: { info: 2, support: 3 }, reason: "索敵と回復を両立する、連携重視のサポーター" },
-          { name: "ブリーチ", aff: { support: 2, entry: 2, aggro: 1 }, reason: "強力なフラッシュと揺らしで、エントリーを完璧に援護する" }
+          { name: "ソーヴァ", aff: { info: 3, plan: 1 }, reason: "オウルドローンとリコンボルトで敵の位置を暴き、チームの攻めを設計する索敵の要" },
+          { name: "フェイド", aff: { info: 3, bold: 1 }, reason: "ホウントで敵を炙り出し、シーズで足止めして追い詰める攻撃的な索敵役" },
+          { name: "ゲッコー", aff: { support: 3, bold: 1 }, reason: "ウィングマンにスパイクの設置・解除まで任せられる、相棒スキルを回収して再利用できる万能型" },
+          { name: "スカイ", aff: { support: 3, info: 1 }, reason: "トレイルブレイザーで索敵しながら味方を回復できる、連携型サポーター" },
+          { name: "KAY/O", aff: { plan: 3, bold: 1 }, reason: "サプレッションで敵のアビリティを封じ、撃ち合い勝負に持ち込む武闘派" },
+          { name: "ブリーチ", aff: { plan: 2, support: 2 }, reason: "壁越しのフラッシュと揺らしで、味方のエントリーを安全に通すセットアップ役" }
         ],
         C: [
-          { name: "オーメン", aff: { lurk: 3, trick: 2, clutch: 1 }, reason: "テレポートと視界妨害で神出鬼没に戦うトリックスター" },
-          { name: "ヴァイパー", aff: { anchor: 3, area: 2, trap: 1 }, reason: "毒の壁でエリアを封鎖する、設置後の守りも強い要" },
-          { name: "ブリムストーン", aff: { support: 3, entry: 1, area: 1 }, reason: "3つのスモークを同時展開し、素早い攻めを組み立てる指揮官型" },
-          { name: "アストラ", aff: { map: 3, support: 2, calm: 1 }, reason: "マップ全体を見渡して星を配置する、俯瞰視点の司令塔" },
-          { name: "クローヴ", aff: { aggro: 3, clutch: 1, aim: 1 }, reason: "倒れてもスモークを焚ける、異色の攻撃的コントローラー" },
-          { name: "ハーバー", aff: { area: 3, entry: 1 }, reason: "水の壁で大胆にエリアを切り取る、攻めのコントローラー" }
+          { name: "アストラ", aff: { plan: 3, calm: 1 }, reason: "星をマップ全体に配置し、重力やスタンで戦場そのものを管理する司令塔" },
+          { name: "ヴァイパー", aff: { plan: 3, careful: 1 }, reason: "毒の壁と霧でエリアを封鎖し、スパイク設置後の時間稼ぎもこなす管理型" },
+          { name: "クローヴ", aff: { support: 3, bold: 1 }, reason: "倒れた後もスモークを焚ける、攻めながら視界を管理する異色の型" },
+          { name: "ブリムストーン", aff: { support: 3, plan: 1 }, reason: "3つのスモークを同時展開して、素早い攻めを組み立てる指揮官型" },
+          { name: "オーメン", aff: { calm: 3, stealth: 1 }, reason: "スモークで視界を切り分け、テレポートで位置をずらして敵を撹乱するトリックスター" },
+          { name: "ハーバー", aff: { calm: 2, plan: 1, bold: 1 }, reason: "水の壁とドームで大胆にエリアを切り取る、攻めの視界管理役" }
         ],
         S: [
-          { name: "キルジョイ", aff: { trap: 3, anchor: 2 }, reason: "タレットと罠でサイトを要塞化する、堅守のスペシャリスト" },
-          { name: "サイファー", aff: { trap: 3, info: 2, lurk: 1 }, reason: "ワイヤーとカメラで、情報収集と裏取り対策を両立する策士" },
-          { name: "セージ", aff: { support: 3, anchor: 1 }, reason: "回復と蘇生でチームを支える、守りの心臓" },
-          { name: "チェンバー", aff: { aim: 3, anchor: 1, aggro: 1 }, reason: "専用武器で定点を制圧する、撃ち合い型センチネル" },
-          { name: "デッドロック", aff: { trap: 2, anchor: 2, aggro: 1 }, reason: "音センサーとバリアで侵入を阻む、重厚な守り手" },
-          { name: "ヴァイス", aff: { trap: 2, anchor: 2, info: 1 }, reason: "鋼の壁とフラッシュで敵の侵攻を分断する新鋭センチネル" }
+          { name: "サイファー", aff: { trap: 3, stealth: 2, info: 1 }, reason: "トラップワイヤーとスパイカメラで裏取りを監視し、情報を取り続ける策士" },
+          { name: "キルジョイ", aff: { trap: 3, careful: 1 }, reason: "タレットとアラームボットを配置して、担当エリアを要塞化する" },
+          { name: "セージ", aff: { support: 3, calm: 1 }, reason: "回復と蘇生、スロウオーブと壁でチームを立て直す守りの心臓" },
+          { name: "チェンバー", aff: { calm: 2, bold: 1, burst: 1 }, reason: "専用スナイパーと精密ピストルで定点を制圧し、テレポートで離脱する撃ち合い型" },
+          { name: "ヴァイス", aff: { calm: 2, trap: 1 }, reason: "鋼の壁とフラッシュトラップで、敵の侵攻路を分断する門番" },
+          { name: "デッドロック", aff: { calm: 2, careful: 2 }, reason: "音センサーとバリアメッシュで侵入を検知し、物理的に通せんぼする重厚な門番" }
         ]
+      };
+
+
+      /* Diagnostic comment: phrases per tendency tag */
+      var TAG_PHRASES = {
+        plan: "計画を立てて全体を把握してから動く",
+        info: "まず情報を集めて、納得してから決める",
+        bold: "思い切って自分から動く",
+        careful: "慎重に様子を見て、確かめてから進む",
+        support: "周りに合わせて場を整える",
+        calm: "いざというときも冷静でいられる",
+        stealth: "目立たず静かに状況を見ている",
+        burst: "短時間で集中して一気に片付ける",
+        trap: "先回りして準備を整えておく"
+      };
+      /* Role lines grounded in Riot's official role definitions */
+      var TAG_ROLE_LINES = {
+        D: "デュエリストは、味方の援護を待たず自力でキルを取り、エリアをこじ開ける自己完結型のアタッカー。自分から動いて状況を変えるあなたの傾向は、その役割と一致します。",
+        I: "イニシエーターは、情報収集とセットアップでチームの攻めを支える役。まず状況を把握し、みんなが動ける形を作るあなたの傾向は、その役割と一致します。",
+        C: "コントローラーは、スモークなどでマップを切り分け、戦場全体を管理する役。全体を見て場を整えるあなたの傾向は、その管理役と一致します。",
+        S: "センチネルは、罠と配置でエリアを固め、裏取りを警戒する守りの要。備えて見守るあなたの傾向は、その堅守の役割と一致します。"
       };
 
       /* ================= State & flow ================= */
@@ -709,7 +745,25 @@
         });
         var topAgents = agentRanked.slice(0, 3).map(function (r) { return r.agent; });
 
-        return { roleScore: roleScore, top: top, second: second, agents: topAgents };
+        var topTags = Object.keys(tagScore).sort(function (a, b) {
+          return tagScore[b] - tagScore[a];
+        }).slice(0, 2);
+
+        return { roleScore: roleScore, top: top, second: second, agents: topAgents, tagScore: tagScore, topTags: topTags };
+      }
+
+      function buildComment(r) {
+        var phrases = r.topTags.filter(function (t) { return TAG_PHRASES[t]; })
+          .map(function (t) { return TAG_PHRASES[t]; });
+        var head = phrases.length
+          ? "あなたの日常の回答からは、「" + phrases.join("」「") + "」傾向が読み取れました。"
+          : "あなたの日常の回答からは、バランスの取れた行動傾向が読み取れました。";
+        var agentLine = "";
+        if (r.agents && r.agents[0]) {
+          agentLine = "中でもおすすめ1位の" + r.agents[0].name + "は、" + r.agents[0].reason +
+            "。あなたの傾向が、そのままこのエージェントの強みになります。";
+        }
+        return head + (TAG_ROLE_LINES[r.top] || "") + agentLine;
       }
 
       function finish() {
@@ -723,6 +777,7 @@
         $("result-role-name").textContent = role.name;
         $("result-role-en").textContent = role.en;
         $("result-role-desc").textContent = role.desc;
+        $("result-comment").innerHTML = '<span class="dc-label">Why — 日常から読み解くと</span>' + buildComment(r);
         $("result-traits").innerHTML = role.traits.map(function (t) {
           return "<li>" + t + "</li>";
         }).join("");
