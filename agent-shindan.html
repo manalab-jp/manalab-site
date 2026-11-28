@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <script>(function(){try{var t=localStorage.getItem("manalab.theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
-    <meta name="description" content="旅行・買い物・カラオケなど、普段の性格や日常の行動に関する10の質問に答えるだけで、あなたに合ったVALORANTのロールとおすすめエージェントが分かる無料診断。ManaLab製。" />
+    <meta name="description" content="旅行・買い物・カラオケなど、普段の性格や日常の行動に関する質問（毎回ランダム10問）に答えるだけで、あなたにぴったりのVALORANTエージェント1人と、逆に合わない「やめとけ」1人が分かる無料診断。ManaLab製。" />
     <link rel="icon" href="data:," />
-    <title>VALORANTエージェント適性診断｜ManaLab</title>
+    <title>VALORANTエージェント適性診断 | あなたに合うロールとエージェントが分かる | ManaLab</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
@@ -319,6 +319,15 @@
         width: 8px; height: 8px; background: var(--role-color, var(--red));
         clip-path: polygon(0 0, 100% 50%, 0 100%);
       }
+      .main-agent-name { font-size: clamp(40px, 11vw, 58px); font-weight: 900; line-height: 1.1; margin: 0; }
+      .main-agent-meta { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+      .main-agent-meta b { color: var(--role-color, var(--red)); }
+      .vibe-box { margin: 0 0 14px; padding: 12px 15px; background: var(--second-bg); border: 1px dashed var(--line-strong); border-radius: var(--radius); font-size: 13.5px; color: var(--desc); }
+      .vibe-box .vb-label { display:block; font-size:11.5px; letter-spacing:.18em; font-weight:700; color: var(--muted); margin-bottom:3px; }
+      .worst-card { border: 1px solid #b3543f; background: linear-gradient(160deg, rgba(179,84,63,.10), var(--panel)); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 30px; position: relative; }
+      .worst-card .w-label { font-family:"Barlow Condensed",sans-serif; letter-spacing:.24em; font-size:12.5px; font-weight:700; color:#c65a3a; text-transform:uppercase; margin:0 0 4px; }
+      .worst-card .w-name { font-size: 26px; font-weight: 900; margin: 0 0 4px; }
+      .worst-card .w-reason { font-size: 14px; color: var(--desc); margin: 0; }
       .second-role {
         display: flex; align-items: center; gap: 12px;
         border: 1px solid var(--line); border-radius: var(--radius);
@@ -401,7 +410,16 @@
       [data-theme="light"] .role-chip,
       [data-theme="light"] .option,
       [data-theme="light"] .agent-card,
-      [data-theme="light"] .second-role {
+      [data-theme="light"] .main-agent-name { font-size: clamp(40px, 11vw, 58px); font-weight: 900; line-height: 1.1; margin: 0; }
+      .main-agent-meta { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+      .main-agent-meta b { color: var(--role-color, var(--red)); }
+      .vibe-box { margin: 0 0 14px; padding: 12px 15px; background: var(--second-bg); border: 1px dashed var(--line-strong); border-radius: var(--radius); font-size: 13.5px; color: var(--desc); }
+      .vibe-box .vb-label { display:block; font-size:11.5px; letter-spacing:.18em; font-weight:700; color: var(--muted); margin-bottom:3px; }
+      .worst-card { border: 1px solid #b3543f; background: linear-gradient(160deg, rgba(179,84,63,.10), var(--panel)); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 30px; position: relative; }
+      .worst-card .w-label { font-family:"Barlow Condensed",sans-serif; letter-spacing:.24em; font-size:12.5px; font-weight:700; color:#c65a3a; text-transform:uppercase; margin:0 0 4px; }
+      .worst-card .w-name { font-size: 26px; font-weight: 900; margin: 0 0 4px; }
+      .worst-card .w-reason { font-size: 14px; color: var(--desc); margin: 0; }
+      .second-role {
         backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
         box-shadow: var(--panel-shadow);
         border-color: var(--line);
@@ -501,18 +519,18 @@
         <p class="title-en">AGENT APTITUDE TEST</p>
         <p class="lead">
           質問は全部、旅行・買い物・カラオケといった<strong>普段の性格や日常の行動</strong>について。
-          VALORANTのプレイスタイルは一切聞きません。それでも<strong>10の質問</strong>に答えると、
-          あなたと相性のいい<strong>ロール</strong>と<strong>おすすめエージェント3人</strong>が分かります。
-          「ゲームのことを聞かれてないのに、なんで分かるの？」——その意外さがこの診断の面白さです。
+          VALORANTのプレイスタイルは一切聞きません。それでも<strong>毎回ランダムで出題される10の質問</strong>に答えると、
+          あなたにぴったりの<strong>エージェント1人</strong>を決め打ちでおすすめします。逆に「このキャラはやめとけ」も1人、正直に教えます。
+          質問プールは全26問——やるたびに質問が変わるので、何度でも挑戦できます。
         </p>
-        <p class="meta-note">全10問 ／ 所要時間 約1分 ／ 結果は画像で保存・シェアできます</p>
+        <p class="meta-note">全26問からランダム10問 ／ 所要時間 約1分 ／ 結果は画像で保存・シェアできます</p>
 
         <div class="role-preview" id="role-preview"></div>
 
         <button class="btn-primary" id="btn-start" type="button">診断スタート</button>
 
         <div class="howto">
-          <b>診断の仕組み：</b>ゲームのことは一切聞かず、日常の行動傾向（計画性、情報収集、大胆さ、冷静さなど）から4つのロール（デュエリスト／イニシエーター／コントローラー／センチネル）への適性を読み解きます。さらに傾向の組み合わせで、ロール内でも特に合うエージェントを絞り込みます。考えすぎず、直感で答えるのがおすすめです。
+          <b>診断の仕組み：</b>ゲームのことは一切聞かず、日常の行動傾向（計画性、情報収集、大胆さ、冷静さなど）から適性を読み解きます。各エージェントの特徴付けには公式のアビリティ情報だけでなく、コミュニティで語られる使用感・扱いの難しさ・好まれる層といった評判も加味し、25人の中から「あなたはこれ！」という1人を決め打ちします。質問は毎回ランダム抽選なので、2回目以降も新鮮です。考えすぎず、直感で答えるのがおすすめです。
         </div>
       </section>
 
@@ -534,12 +552,13 @@
 
       <!-- ======= RESULT ======= -->
       <section class="screen" id="screen-result">
-        <p class="result-label">Your Role</p>
+        <p class="result-label">Your Agent — あなたにおすすめの1人</p>
         <div class="result-role-card" id="result-role-card">
           <div class="result-role-head">
             <div class="result-role-icon" id="result-role-icon"></div>
             <div>
-              <h2 class="result-role-name" id="result-role-name"></h2>
+              <h2 class="main-agent-name" id="result-agent-name"></h2>
+              <p class="main-agent-meta" id="result-agent-meta"></p>
               <p class="result-role-en" id="result-role-en"></p>
             </div>
           </div>
@@ -550,8 +569,13 @@
 
         <div class="second-role" id="second-role"></div>
 
-        <h3 class="section-title">おすすめエージェント</h3>
+        <div class="vibe-box" id="result-vibe"></div>
+
+        <h3 class="section-title">次点の候補（この2人も合う）</h3>
         <div class="agents" id="agents"></div>
+
+        <h3 class="section-title">逆に、このキャラはやめとけ</h3>
+        <div class="worst-card" id="worst-card"></div>
 
         <h3 class="section-title">ロール適性スコア</h3>
         <div class="score-bars" id="score-bars"></div>
@@ -639,7 +663,7 @@
          Each option: t=text, role=primary role (+2pt), tags=tendency weights */
       /* Tags (internal only, never shown): plan=計画 info=情報 bold=大胆 careful=慎重
          support=支援 calm=冷静 stealth=隠密 burst=瞬発 trap=罠 */
-      var QUESTIONS = [
+      var QUESTION_POOL = [
         {
           q: "旅行の計画を立てるときの自分は？",
           opts: [
@@ -730,6 +754,151 @@
             { t: "早めに出て現地でゆっくり待つ", role: "S", tags: { trap: 2 } }
           ]
         }
+        ,
+        {
+          q: "休日の過ごし方で一番しっくりくるのは？",
+          opts: [
+            { t: "思いつきで友達を誘って出かける", role: "D", tags: { bold: 2 } },
+            { t: "気になるイベントを調べてから出かける", role: "I", tags: { info: 2 } },
+            { t: "朝から予定を詰めて効率よく回る", role: "C", tags: { plan: 2 } },
+            { t: "家でゆっくり。呼ばれたら行く", role: "S", tags: { calm: 2 } }
+          ]
+        },
+        {
+          q: "プレゼントを選ぶときの自分は？",
+          opts: [
+            { t: "サプライズで驚かせたい", role: "D", tags: { bold: 2 } },
+            { t: "相手の欲しいものを事前にリサーチする", role: "I", tags: { info: 2 } },
+            { t: "予算と実用性のバランスで選ぶ", role: "C", tags: { plan: 1, support: 1 } },
+            { t: "長く使える定番をじっくり選ぶ", role: "S", tags: { careful: 2 } }
+          ]
+        },
+        {
+          q: "初めての場所で待ち合わせ。どうする？",
+          opts: [
+            { t: "早めに着いて周りを散策する", role: "D", tags: { bold: 1, burst: 1 } },
+            { t: "地図と口コミを入念にチェックしておく", role: "I", tags: { info: 2 } },
+            { t: "ルートと所要時間を逆算して動く", role: "C", tags: { plan: 2 } },
+            { t: "目印の近くで静かに待つ", role: "S", tags: { stealth: 1, calm: 1 } }
+          ]
+        },
+        {
+          q: "グループ作業で自然とやってしまう役割は？",
+          opts: [
+            { t: "まず手を動かして試作品を作る", role: "D", tags: { burst: 2 } },
+            { t: "資料や事例を集めてくる", role: "I", tags: { info: 2 } },
+            { t: "スケジュールと分担を整理する", role: "C", tags: { plan: 1, support: 1 } },
+            { t: "細かいミスチェックと仕上げ", role: "S", tags: { careful: 2 } }
+          ]
+        },
+        {
+          q: "お金を使うときのクセは？",
+          opts: [
+            { t: "欲しいと思ったらその場で決める", role: "D", tags: { bold: 2 } },
+            { t: "比較サイトを何件も見てしまう", role: "I", tags: { info: 2 } },
+            { t: "残りと全体のバランスを計算してから", role: "C", tags: { plan: 2 } },
+            { t: "本当に必要か何日か寝かせる", role: "S", tags: { careful: 2 } }
+          ]
+        },
+        {
+          q: "LINEグループでの自分に近いのは？",
+          opts: [
+            { t: "話題を振るムードメーカー", role: "D", tags: { bold: 2 } },
+            { t: "役立つリンクや情報を流す人", role: "I", tags: { info: 1, support: 1 } },
+            { t: "日程調整やまとめ役をやりがち", role: "C", tags: { support: 2 } },
+            { t: "基本見る専。必要なときだけ返す", role: "S", tags: { stealth: 2 } }
+          ]
+        },
+        {
+          q: "料理をするときのスタイルは？",
+          opts: [
+            { t: "レシピを見ずに感覚でアレンジ", role: "D", tags: { bold: 1, burst: 1 } },
+            { t: "分量や手順をきっちり調べる", role: "I", tags: { info: 1, plan: 1 } },
+            { t: "献立全体のバランスを考える", role: "C", tags: { plan: 2 } },
+            { t: "得意な定番を丁寧に作る", role: "S", tags: { calm: 1, careful: 1 } }
+          ]
+        },
+        {
+          q: "スマホのホーム画面に近いのは？",
+          opts: [
+            { t: "よく使うアプリだけ前面、他は適当", role: "D", tags: { burst: 2 } },
+            { t: "フォルダ分けしてきっちり整理", role: "I", tags: { info: 1, plan: 1 } },
+            { t: "ウィジェットで予定や天気を一望できる形", role: "C", tags: { plan: 2 } },
+            { t: "ほぼ初期設定のまま、あまり変えない", role: "S", tags: { calm: 2 } }
+          ]
+        },
+        {
+          q: "テストや締切の前、どう動く？",
+          opts: [
+            { t: "短期集中で一気に乗り切る", role: "D", tags: { burst: 2 } },
+            { t: "傾向や過去の例を分析してから臨む", role: "I", tags: { info: 2 } },
+            { t: "計画を立てて毎日少しずつ進める", role: "C", tags: { plan: 2 } },
+            { t: "静かな環境で一人、黙々と仕上げる", role: "S", tags: { calm: 2 } }
+          ]
+        },
+        {
+          q: "友達の相談に乗るときは？",
+          opts: [
+            { t: "「とりあえずやってみな」と背中を押す", role: "D", tags: { bold: 2 } },
+            { t: "一緒に原因や選択肢を整理する", role: "I", tags: { info: 2 } },
+            { t: "現実的な落としどころを提案する", role: "C", tags: { support: 1, plan: 1 } },
+            { t: "結論は急がず、じっくり話を聞く", role: "S", tags: { calm: 2 } }
+          ]
+        },
+        {
+          q: "新しい趣味を始めるときは？",
+          opts: [
+            { t: "まず道具を揃えて形から入る", role: "D", tags: { bold: 2 } },
+            { t: "上手い人の解説や動画を漁る", role: "I", tags: { info: 2 } },
+            { t: "目標や上達プランを立てる", role: "C", tags: { plan: 2 } },
+            { t: "一人でコツコツ長く続ける", role: "S", tags: { calm: 1, careful: 1 } }
+          ]
+        },
+        {
+          q: "部屋の片付けスタイルは？",
+          opts: [
+            { t: "気になったら一気に全部やる", role: "D", tags: { burst: 2 } },
+            { t: "収納方法を調べて仕組みから作る", role: "I", tags: { info: 2 } },
+            { t: "カテゴリごとに計画的に整理する", role: "C", tags: { plan: 2 } },
+            { t: "必要なものだけ残してシンプルに保つ", role: "S", tags: { careful: 2 } }
+          ]
+        },
+        {
+          q: "写真を撮るときに近いのは？",
+          opts: [
+            { t: "とにかくシャッターをたくさん切る", role: "D", tags: { burst: 1, bold: 1 } },
+            { t: "構図や光を調べてこだわる", role: "I", tags: { info: 2 } },
+            { t: "全員が入るよう配置を整える", role: "C", tags: { support: 2 } },
+            { t: "風景中心で、自分はあまり入らない", role: "S", tags: { stealth: 2 } }
+          ]
+        },
+        {
+          q: "文化祭やイベントの準備でなりがちなのは？",
+          opts: [
+            { t: "当日の盛り上げ役・接客担当", role: "D", tags: { bold: 2 } },
+            { t: "連絡や情報共有のハブ役", role: "I", tags: { info: 1, support: 1 } },
+            { t: "全体の進行表を作る人", role: "C", tags: { plan: 2 } },
+            { t: "自分の持ち場を黙々と守る人", role: "S", tags: { trap: 1, calm: 1 } }
+          ]
+        },
+        {
+          q: "道に迷ったらどうする？",
+          opts: [
+            { t: "勘を信じてとりあえず歩いてみる", role: "D", tags: { bold: 2 } },
+            { t: "ナビと標識を徹底的に確認する", role: "I", tags: { info: 2 } },
+            { t: "分かりやすい大通りまで戻って立て直す", role: "C", tags: { plan: 1, careful: 1 } },
+            { t: "無理に動かず、その場で落ち着いて考える", role: "S", tags: { calm: 1, careful: 1 } }
+          ]
+        },
+        {
+          q: "電車やバスで席が一つ空いたら？",
+          opts: [
+            { t: "迷わずサッと座る", role: "D", tags: { burst: 2 } },
+            { t: "周りの人の様子を見て、譲るか判断する", role: "I", tags: { support: 1, info: 1 } },
+            { t: "次に乗ってくる人のことまで考えて立つこともある", role: "C", tags: { support: 2 } },
+            { t: "端の席を選んで静かに座る", role: "S", tags: { stealth: 1, calm: 1 } }
+          ]
+        }
       ];
 
       /* ================= Agents =================
@@ -771,6 +940,37 @@
       };
 
 
+
+      /* Community-informed traits: vibe = 使用感・評判・難しさ (公式アビリティ＋攻略サイト/コミュニティの評判から要約),
+         pitfall = 傾向が真逆の人が使うと溜まるストレス */
+      var AGENT_EXTRA = {
+        "ジェット": { vibe: "使用率トップ級の花形で、秒でピックされる人気者。オペレーターとダッシュ離脱が代名詞だが、移動中のエイムと判断の速さが求められる上級者向け。", pitfall: "ダッシュの使いどころを毎回即断しないと何も起きません。慎重に考えてから動きたいあなたには、反射神経を強要される時間が長くて疲れます。" },
+        "レイズ": { vibe: "ブラストパック移動は練習必須だが、爆発物でエリアを取る手触りは唯一無二。騒がしくて楽しい、と評判のキャラ。", pitfall: "爆発で無理やりこじ開ける役回りです。静かに様子を見たいタイプだと、自分の騒がしさに自分で疲れます。" },
+        "ネオン": { vibe: "高速移動とスライディングの習得難易度が高く、使いこなすと止められない。スピード狂に好まれる。", pitfall: "常に走り続けることが仕事です。落ち着いて構えたいあなたには、息つく暇のないプレイ感がストレスになります。" },
+        "イソ": { vibe: "撃ち合い特化のEX枠と評される、使い手依存のキャラ。シールド管理ができると正面戦闘が別次元になる。", pitfall: "結局は正面の撃ち合い力勝負。アビリティで安全に進めたいタイプには、逃げ道のなさが重くのしかかります。" },
+        "ヨル": { vibe: "難易度最上位クラスとされる変幻自在の撹乱役。フラッシュ＋テレポートのコンボ習得が前提で、玄人に愛される。", pitfall: "分身・転送・フェイクを同時並行で考える頭脳戦です。即断即決でシンプルに行きたいタイプには、考えることが多すぎて混乱します。" },
+        "レイナ": { vibe: "キルを取れる人だけが回る、最も自己完結したキャラ。チーム連携が薄い分、ソロで好まれやすい。扱い自体は簡単な部類。", pitfall: "キルを取れないラウンドは存在感がほぼゼロ。支援や情報で貢献したいタイプには、結果がシビアすぎます。" },
+        "フェニックス": { vibe: "自己完結した万能型だが、フラッシュが味方も巻き込むため雑に使うと顰蹙を買いやすい。中級者向け。", pitfall: "自分で壁を作り自分で回復し自分で特攻する一人完結型。周りと歩調を合わせたいタイプには、孤独な動きが多く感じられます。" },
+        "ソーヴァ": { vibe: "定点（ラインナップ）を覚える量が膨大で、調べもの好きがハマる職人キャラ。競技シーンでも定番の索敵役。", pitfall: "矢の定点を覚えていないと性能が半減します。予習なしで感覚で動きたいタイプには、宿題の多さが苦痛です。" },
+        "フェイド": { vibe: "直感的に使えて初心者にも扱いやすいと評される索敵役。索敵しながら自分も前に出られる攻撃性が人気。", pitfall: "情報を取ったら自分も詰める攻めの索敵です。後ろでじっくり構えたいタイプには、前線に引っ張られる感覚が落ち着きません。" },
+        "ゲッコー": { vibe: "相棒スキルが可愛く、回収して再利用できる気軽さで人気。初心者にも扱いやすい万能型。", pitfall: "相棒の回収で常に動き回る必要があります。一箇所を固めて動きたくないタイプには、せわしなさがストレスです。" },
+        "スカイ": { vibe: "フラッシュの操作が独特だが、索敵・回復・妨害を一人でこなす万能性で評価が高い。", pitfall: "味方の位置を常に気にしてフラッシュと回復を配る係です。自分のプレイに集中したいタイプには、気配りの量が多く感じられます。" },
+        "KAY/O": { vibe: "アビリティ封じで撃ち合い勝負に持ち込む武闘派。シンプルに強いが、ナイフの精度が求められる。", pitfall: "敵のスキルを封じて殴り合うのが仕事です。駆け引きや仕掛けで勝ちたいタイプには、力押し感が物足りなく感じられます。" },
+        "ブリーチ": { vibe: "連携前提のセットアップ役。味方とのタイミングが合わないと真価を発揮できない、野良では難しい部類。", pitfall: "一人では何も完結しません。自分のペースで動きたいタイプには、常に誰かと息を合わせる前提が窮屈です。" },
+        "アストラ": { vibe: "「5次元チェス」と呼ばれる最難関コントローラー。星の管理と全体把握が前提で、使いこなせる人が極端に少ない。", pitfall: "マップ全体と星の残数を常時管理する司令塔です。目の前のことに集中したいタイプには、考える範囲が広すぎてパンクします。" },
+        "ヴァイパー": { vibe: "毒の燃料管理と設置後の時間稼ぎが得意な管理型。マップによって定点の予習量が変わる職人寄り。", pitfall: "燃料を計算しながら壁と霧を出し続ける管理職です。大雑把に勢いで行きたいタイプには、細かい残量管理が面倒に感じられます。" },
+        "クローヴ": { vibe: "使用率・勝率ともに高い人気のスモーク役。倒れてもスモークを焚ける気軽さと攻めやすさが好まれる。", pitfall: "死んでも仕事が続く前のめりなキャラです。慎重に生き残ることを大事にしたいタイプには、前のめりさが合いません。" },
+        "ブリムストーン": { vibe: "スモークがポチッと置けて扱いやすく、初心者向けの指揮官。堅実で地味だが確実、と評される。", pitfall: "派手さはなく、チームの攻めを組み立てる裏方仕事が中心です。自分が目立って活躍したいタイプには、地味さが物足りません。" },
+        "オーメン": { vibe: "人気投票でも上位の常連。スモークとテレポートの自由度が高く、トリッキーな動きが好きな層に刺さる。", pitfall: "テレポートで位置をずらし続ける撹乱型です。定位置で堅実に構えたいタイプには、落ち着かない動きがストレスになります。" },
+        "ハーバー": { vibe: "評価が分かれる玄人向け。水の壁の当て方が難しく、味方を遅らせる事故も起きやすいとされる。", pitfall: "壁の形とタイミングを誤ると味方の邪魔になります。失敗を避けて確実に行きたいタイプには、事故率の高さが不安材料です。" },
+        "サイファー": { vibe: "カメラとワイヤーで情報を取り続ける情報戦の職人。定点セットアップの予習が好きな層に好まれる。", pitfall: "仕掛けて、カメラを見て、情報を報告し続ける監視役です。自分から仕掛けて動きたいタイプには、受け身さが退屈に感じられます。" },
+        "キルジョイ": { vibe: "セットアップを覚えれば繰り返し使える要塞化キャラ。置物の管理が好きな人に好まれる。", pitfall: "置物の配置と回収のタイミング管理が全てです。流動的に動き回りたいタイプには、置物に縛られる感覚が窮屈です。" },
+        "セージ": { vibe: "最も扱いやすい部類とされる回復・蘇生役。ただし「回復して当然」という周囲の期待がプレッシャーになりやすい。", pitfall: "味方全員から回復と蘇生を期待される係です。自分の判断で自由に動きたいタイプには、その期待の重さがストレスになります。" },
+        "チェンバー": { vibe: "撃ち合い特化のEX枠。専用武器のエイム力が全てで、スナイパー気質のプレイヤーに好まれる。", pitfall: "結局は精密なエイム勝負です。仕掛けや連携で勝ちたいタイプには、個人技への依存度の高さが重荷になります。" },
+        "ヴァイス": { vibe: "比較的新しく評価が固まりつつある門番。壁とトラップで侵攻路を分断する感覚が玄人好み。", pitfall: "敵が来る前提の受けの設計が中心です。自分から攻めて展開を変えたいタイプには、待ちの時間が長く感じられます。" },
+        "デッドロック": { vibe: "評価が分かれる重厚な門番。バリアは強固だが、アビリティが「微妙」と評されることもあるピーキーなキャラ。", pitfall: "音センサー頼みの受け身な守りが中心です。能動的に情報を取りに行きたいタイプには、反応待ちのプレイ感がもどかしく感じられます。" }
+      };
+
       /* Diagnostic comment: phrases per tendency tag */
       var TAG_PHRASES = {
         plan: "計画を立てて全体を把握してから動く",
@@ -790,6 +990,17 @@
         C: "コントローラーは、スモークなどでマップを切り分け、戦場全体を管理する役。全体を見て場を整えるあなたの傾向は、その管理役と一致します。",
         S: "センチネルは、罠と配置でエリアを固め、裏取りを警戒する守りの要。備えて見守るあなたの傾向は、その堅守の役割と一致します。"
       };
+
+      var QUESTIONS = [];
+      function pickQuestions() {
+        var idx = QUESTION_POOL.map(function (_, i) { return i; });
+        for (var i = idx.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp;
+        }
+        // Each pool question carries exactly one option per role, so any 10 keep role balance.
+        return idx.slice(0, 10).map(function (i) { return QUESTION_POOL[i]; });
+      }
 
       /* ================= State & flow ================= */
       var current = 0;
@@ -885,13 +1096,14 @@
       });
 
       $("btn-start").addEventListener("click", function () {
+        QUESTIONS = pickQuestions();
         current = 0; answers = [];
         showScreen("quiz");
         renderQuestion();
       });
 
       $("btn-retry").addEventListener("click", function () {
-        current = 0; answers = []; lastResult = null;
+        current = 0; answers = []; lastResult = null; QUESTIONS = [];
         showScreen("top");
       });
 
@@ -921,12 +1133,24 @@
           return b.score - a.score || a.order - b.order;
         });
         var topAgents = agentRanked.slice(0, 3).map(function (r) { return r.agent; });
+        var mainAgent = topAgents[0];
+        var runners = topAgents.slice(1);
+        var allScored = [];
+        ROLE_ORDER.forEach(function (rk) {
+          AGENTS[rk].forEach(function (ag) {
+            var sc = roleScore[rk] * 1.5;
+            Object.keys(ag.aff).forEach(function (tag) { sc += ag.aff[tag] * (tagScore[tag] || 0); });
+            allScored.push({ agent: ag, roleKey: rk, score: sc });
+          });
+        });
+        allScored.sort(function (a, b) { return a.score - b.score; });
+        var worstEntry = allScored.filter(function (e) { return e.agent.name !== mainAgent.name; })[0];
 
         var topTags = Object.keys(tagScore).sort(function (a, b) {
           return tagScore[b] - tagScore[a];
         }).slice(0, 2);
 
-        return { roleScore: roleScore, top: top, second: second, agents: topAgents, tagScore: tagScore, topTags: topTags };
+        return { roleScore: roleScore, top: top, second: second, agents: topAgents, mainAgent: mainAgent, runners: runners, worst: worstEntry, tagScore: tagScore, topTags: topTags };
       }
 
       function buildComment(r) {
@@ -937,7 +1161,7 @@
           : "あなたの日常の回答からは、バランスの取れた行動傾向が読み取れました。";
         var agentLine = "";
         if (r.agents && r.agents[0]) {
-          agentLine = "中でもおすすめ1位の" + r.agents[0].name + "は、" + r.agents[0].reason +
+          agentLine = "中でも決め打ちのおすすめ、" + r.mainAgent.name + "は、" + r.mainAgent.reason +
             "。あなたの傾向が、そのままこのエージェントの強みになります。";
         }
         return head + (TAG_ROLE_LINES[r.top] || "") + agentLine;
@@ -951,9 +1175,16 @@
         var card = $("result-role-card");
         card.style.setProperty("--role-color", role.color);
         $("result-role-icon").innerHTML = roleIcon(r.top, 38);
-        $("result-role-name").textContent = role.name;
-        $("result-role-en").textContent = role.en;
-        $("result-role-desc").textContent = role.desc;
+        $("result-agent-name").textContent = r.mainAgent.name;
+        $("result-agent-meta").innerHTML = "ロール：<b>" + role.name + "</b>（" + role.en + "）";
+        $("result-role-en").textContent = "YOUR AGENT";
+        $("result-role-desc").textContent = r.mainAgent.reason + "。所属ロールの" + role.name + "は——" + role.desc;
+        var ex = AGENT_EXTRA[r.mainAgent.name] || {};
+        $("result-vibe").innerHTML = '<span class="vb-label">実際の使用感・評判</span>' + (ex.vibe || "");
+        var wx = AGENT_EXTRA[r.worst.agent.name] || {};
+        $("worst-card").innerHTML = '<p class="w-label">Avoid — このキャラはやめとけ</p>' +
+          '<p class="w-name">' + r.worst.agent.name + ' <span style="font-size:14px;color:var(--muted);font-weight:700">' + ROLES[r.worst.roleKey].name + "</span></p>" +
+          '<p class="w-reason">' + (wx.pitfall || r.worst.agent.reason) + "</p>";
         $("result-comment").innerHTML = '<span class="dc-label">Why — 日常から読み解くと</span>' + buildComment(r);
         $("result-traits").innerHTML = role.traits.map(function (t) {
           return "<li>" + t + "</li>";
@@ -964,9 +1195,9 @@
           '<span class="sr-name" style="color:' + ROLES[r.second].color + '">' + ROLES[r.second].name + "</span>" +
           '<span style="color:var(--muted)">' + ROLES[r.second].en + "</span>";
 
-        $("agents").innerHTML = r.agents.map(function (a, i) {
+        $("agents").innerHTML = r.runners.map(function (a, i) {
           return '<div class="agent-card" style="--role-color:' + role.color + '">' +
-            '<div class="agent-rank">' + (i + 1) + "</div>" +
+            '<div class="agent-rank">' + (i + 2) + "</div>" +
             '<div><p class="agent-name">' + a.name + '</p>' +
             '<p class="agent-reason">' + a.reason + "</p></div></div>";
         }).join("");
@@ -983,9 +1214,8 @@
           }).join("");
 
         /* X share text */
-        var agentNames = r.agents.map(function (a) { return a.name; }).join("／");
-        var shareText = "VALORANTエージェント適性診断の結果、私におすすめのロールは" + role.name +
-          "でした！おすすめエージェントは " + agentNames + " #VALORANT #エージェント診断";
+        var shareText = "VALORANTエージェント適性診断の結果、私への決め打ちおすすめは「" + r.mainAgent.name +
+          "」（" + role.name + "）でした！逆にやめとけは「" + r.worst.agent.name + "」 #VALORANT #エージェント診断";
         $("btn-x").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText);
         $("btn-copy").setAttribute("data-text", shareText);
 
@@ -1071,15 +1301,15 @@
 
         ctx.fillStyle = "#ece8e1";
         ctx.font = "700 40px " + JP;
-        ctx.fillText("私におすすめのロールは", 72, 178);
+        ctx.fillText("私への決め打ちおすすめは", 72, 178);
 
         ctx.fillStyle = role.color;
         ctx.font = "900 118px " + JP;
-        ctx.fillText(role.name, 66, 306);
+        ctx.fillText(r.mainAgent.name, 66, 306);
 
         ctx.fillStyle = "#9db2c1";
         ctx.font = "600 30px " + EN;
-        ctx.fillText(role.en.toUpperCase() + "  —  2ND: " + ROLES[r.second].name, 72, 356);
+        ctx.fillText(role.name + " / " + role.en.toUpperCase(), 72, 356);
 
         /* divider */
         ctx.fillStyle = "rgba(236,232,225,0.2)";
@@ -1087,12 +1317,11 @@
 
         ctx.fillStyle = "#9db2c1";
         ctx.font = "500 24px " + JP;
-        ctx.fillText("おすすめエージェント", 72, 448);
+        ctx.fillText("逆に、このキャラはやめとけ", 72, 448);
 
         ctx.fillStyle = "#ece8e1";
         ctx.font = "900 52px " + JP;
-        var names = r.agents.map(function (a) { return a.name; }).join("　／　");
-        ctx.fillText(names, 72, 512);
+        ctx.fillText(r.worst.agent.name, 72, 512);
 
         ctx.fillStyle = "#ece8e1";
         ctx.font = "700 30px " + EN;
