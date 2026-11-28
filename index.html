@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>ManaLab | FPS向け無料Webツール集（センシ変換・クロスヘア作成・振り向き計算）</title>
+<meta name="description" content="ManaLabはFPSプレイヤーのための無料Webツール集。センシ（感度）変換、振り向き距離の3D表示、VALORANTクロスヘア作成がブラウザだけで使えます。"><meta property="og:title" content="ManaLab | FPS向け無料Webツール集（センシ変換・クロスヘア作成・振り向き計算）"><meta property="og:description" content="ManaLabはFPSプレイヤーのための無料Webツール集。センシ（感度）変換、振り向き距離の3D表示、VALORANTクロスヘア作成がブラウザだけで使えます。"><meta property="og:type" content="website">
+    <style>
+      :root {
+        --bg: #0c0e12;
+        --bg-raise: #13161d;
+        --bg-card: #161a22;
+        --line: #262c38;
+        --line-soft: #1e232e;
+        --text: #eef1f6;
+        --text-dim: #a7b0c0;
+        --text-faint: #6f7a8d;
+        --accent: #ff4655;
+        --accent-ink: #ffffff;
+        --teal: #35d0ba;
+        --amber: #ffb648;
+        --sky: #5aa9ff;
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP",
+          "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
+        line-height: 1.6;
+      }
+      a { color: inherit; }
+
+      .wrap {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* ---------- Header ---------- */
+      header {
+        padding: 56px 0 8px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .brand-mark {
+        width: 46px;
+        height: 46px;
+        flex: none;
+        border: 1.5px solid var(--accent);
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        color: var(--accent);
+      }
+      .brand-name {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        line-height: 1.1;
+      }
+      .brand-name .lab { color: var(--accent); }
+      .tagline {
+        margin: 18px 0 0;
+        font-size: 16px;
+        color: var(--text-dim);
+      }
+      .tagline strong { color: var(--text); font-weight: 700; }
+
+      /* ---------- Tool list ---------- */
+      main { padding: 28px 0 8px; }
+      .tools {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--line-soft);
+        border-radius: var(--radius);
+        padding: 22px 22px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 3px;
+        background: var(--card-accent, var(--accent));
+      }
+      .card-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .icon {
+        width: 52px;
+        height: 52px;
+        flex: none;
+        border-radius: 12px;
+        background: var(--bg-raise);
+        border: 1px solid var(--line);
+        display: grid;
+        place-items: center;
+        color: var(--card-accent, var(--accent));
+      }
+      .badge {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #0c0e12;
+        background: var(--amber);
+        border-radius: 999px;
+        padding: 3px 10px;
+        white-space: nowrap;
+        margin-top: 4px;
+      }
+      .card h2 {
+        margin: 2px 0 0;
+        font-size: 19px;
+        font-weight: 800;
+        line-height: 1.35;
+      }
+      .card p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--text-dim);
+        flex: 1;
+      }
+      .card .meta {
+        font-size: 12px;
+        color: var(--text-faint);
+      }
+      .use-btn {
+        margin-top: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        background: var(--card-accent, var(--accent));
+        color: var(--accent-ink);
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+        align-self: flex-start;
+        transition: filter 0.15s ease;
+      }
+      .use-btn:hover, .use-btn:focus-visible { filter: brightness(1.12); }
+      .use-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+      .use-btn svg { flex: none; }
+      .use-btn.ghost {
+        background: transparent;
+        border: 1.5px solid var(--card-accent, var(--accent));
+        color: var(--card-accent, var(--accent));
+      }
+
+      /* ---------- Footer ---------- */
+      footer {
+        margin-top: 40px;
+        border-top: 1px solid var(--line-soft);
+        padding: 22px 0 34px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+      footer .f-brand { font-weight: 800; letter-spacing: 0.04em; }
+      footer .f-brand .lab { color: var(--accent); }
+      footer .f-note { font-size: 12px; color: var(--text-faint); }
+
+      @media (max-width: 620px) {
+        header { padding-top: 40px; }
+        .brand-name { font-size: 26px; }
+        .tools { grid-template-columns: 1fr; }
+        .use-btn { align-self: stretch; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="12" r="3.2"/>
+              <path d="M12 2.8v4M12 17.2v4M2.8 12h4M17.2 12h4"/>
+            </svg>
+          </span>
+          <span class="brand-name">Mana<span class="lab">Lab</span></span>
+        </div>
+        <p class="tagline">ゲームをもっと快適にする小ツール集。<br />公開中のツールはブラウザで開いて<strong>そのまま使えます</strong>。開発中のアプリもあわせて紹介しています。</p>
+      </header>
+
+      <main>
+        <ul class="tools">
+          <!-- 1. センシ変換ツール -->
+          <li class="card" style="--card-accent:#ff4655">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 7h13M13 3.5 16.5 7 13 10.5"/>
+                  <path d="M20 17H7M11 13.5 7.5 17l3.5 3.5"/>
+                </svg>
+              </span>
+            </div>
+            <h2>センシ変換ツール</h2>
+            <p>ゲーム間でマウス感度（センシ）を一括変換。乗り換え先のゲームでも、いつもの振り向き感覚をそのまま再現できます。</p>
+            <span class="meta">主要FPS 10タイトル対応</span>
+            <a class="use-btn" href="sens.html" target="_blank" rel="noopener">
+              使う
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </li>
+
+          <!-- 2. 振り向き3Dビジュアライザー -->
+          <li class="card" style="--card-accent:#35d0ba">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3 21 8v8l-9 5-9-5V8l9-5Z"/>
+                  <path d="M12 3v10M3 8l9 5 9-5M12 13v8" opacity="0.55"/>
+                </svg>
+              </span>
+            </div>
+            <h2>振り向き3Dビジュアライザー</h2>
+            <p>180°振り向くのに必要なマウスの移動距離（cm）を3Dで可視化。自分のセンシが「どれくらい動かす設定か」が一目で分かります。</p>
+            <span class="meta">VALORANT／Apex／CS2／OW2／Siege対応</span>
+            <a class="use-btn" href="turn-3d.html" target="_blank" rel="noopener">
+              使う
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </li>
+
+          <!-- 3. クロスヘアメーカー -->
+          <li class="card" style="--card-accent:#5aa9ff">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+                  <path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>
+                </svg>
+              </span>
+            </div>
+            <h2>クロスヘアメーカー</h2>
+            <p>VALORANT用のクロスヘアをプレビューしながら作成し、インポート用コードを発行。プロ選手の設定コード集も掲載しています。</p>
+            <span class="meta">プロの設定コード集つき</span>
+            <a class="use-btn" href="crosshair.html" target="_blank" rel="noopener">
+              使う
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </li>
+
+          <!-- 4. Valo Planet -->
+          <li class="card" style="--card-accent:#ffb648">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4.2"/>
+                  <path d="M3.5 9.5c5.5 2.4 11.5 2.4 17 0M4.6 16.8c4.8-2.8 10-2.8 14.8 0" opacity="0.55"/>
+                  <path d="M18.6 3.4a2.1 2.1 0 1 0 2 3.4" />
+                </svg>
+              </span>
+              <span class="badge">開発中</span>
+            </div>
+            <h2>Valo Planet</h2>
+            <p>VALORANTの戦績トラッカーに、クリップを上げ合えるSNS機能を組み合わせたアプリ。名場面の自動ピックアップや日本語の反省サマリが特徴です。</p>
+            <span class="meta">紹介ページでコンセプトと画面イメージを公開中</span>
+            <a class="use-btn ghost" href="https://muse.ai/s/valo-planet-txg6xqxaxoic2vx0/cQqdcYPVoU7DZ0bOuL0V7RqpirILDzelx6H4hwdzrNI" target="_blank" rel="noopener">
+              紹介ページを見る
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </li>
+        </ul>
+      </main>
+
+      <footer>
+        <span class="f-brand">Mana<span class="lab">Lab</span></span>
+        <span class="f-note">ゲームをもっと快適にする小ツール集</span>
+      </footer>
+    </div>
+  </body>
+</html>

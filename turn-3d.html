@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>振り向き3Dビジュアライザー | 振り向き距離（cm）を3Dで確認 | ManaLab</title>
+<meta name="description" content="感度とDPIから180°/360°振り向きに必要なマウスの移動距離（cm）を計算し、3Dマウスパッド上でアニメーション表示。マウスパッドのサイズ確認にも。"><meta property="og:title" content="振り向き3Dビジュアライザー | 振り向き距離（cm）を3Dで確認 | ManaLab"><meta property="og:description" content="感度とDPIから180°/360°振り向きに必要なマウスの移動距離（cm）を計算し、3Dマウスパッド上でアニメーション表示。マウスパッドのサイズ確認にも。"><meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<style>
+  :root{
+    --bg:#0b0e13; --panel:#131824; --panel2:#171e2e; --line:#263047; --line2:#33405e;
+    --text:#eef2f8; --muted:#9aa8bd; --muted2:#6f7f96;
+    --accent:#ff6a3d; --accent2:#ffb03d; --teal:#2dd4bf; --danger:#ff4757; --ok:#34d399;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans JP",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  button,select,input{min-height:44px}
+  a{color:var(--teal)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px 40px}
+
+  /* header */
+  header{border-bottom:1px solid var(--line);background:#0d1119}
+  .head-in{max-width:1180px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-mark{width:34px;height:34px;background:var(--accent);color:#14100c;font-family:Archivo,sans-serif;font-weight:900;display:grid;place-items:center;font-size:18px;border-radius:8px;letter-spacing:-.02em}
+  .brand-name{font-family:Archivo,sans-serif;font-weight:900;letter-spacing:.14em;font-size:15px}
+  .brand-name span{color:var(--accent)}
+  .head-link{font-size:13px;font-weight:700;text-decoration:none;border:1px solid var(--line2);padding:9px 14px;border-radius:999px;color:var(--text);background:var(--panel)}
+  .head-link:hover{border-color:var(--accent)}
+
+  .hero{padding:26px 0 6px}
+  .hero h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.08;font-weight:900;letter-spacing:-.01em}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{margin:12px 0 0;color:var(--muted);font-size:15px;line-height:1.8;max-width:720px}
+  .hero p strong{color:var(--text)}
+
+  /* layout */
+  .layout{display:grid;grid-template-columns:340px 1fr;gap:16px;margin-top:20px;align-items:start}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .card-head{padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .card-head h2{margin:0;font-size:14px;letter-spacing:.06em}
+  .card-head span{font-size:11px;color:var(--muted2);font-family:Archivo,sans-serif;letter-spacing:.08em}
+  .card-body{padding:4px 16px 18px}
+
+  label.flabel{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.05em;margin:16px 0 7px}
+  label.flabel:first-child{margin-top:6px}
+  select,input[type=number]{width:100%;background:#0d1220;border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:10px 12px;font-size:16px;font-weight:700;font-family:inherit}
+  select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .note{font-size:11.5px;color:var(--muted2);line-height:1.6;margin-top:6px}
+  .row2{display:flex;gap:8px;align-items:stretch}
+  .row2 input{flex:1;min-width:0}
+  input[type=range]{width:100%;accent-color:var(--accent);min-height:36px;cursor:pointer;margin-top:2px}
+  .range-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted2);font-family:Archivo,sans-serif;margin-top:-2px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .chip{flex:1;min-width:64px;background:#0d1220;border:1px solid var(--line2);color:var(--muted);border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;font-family:Archivo,sans-serif;padding:10px 4px}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#17110b}
+  .pad-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pad-opt{background:#0d1220;border:1px solid var(--line2);color:var(--muted);border-radius:10px;padding:10px;text-align:left;cursor:pointer;font-family:inherit}
+  .pad-opt b{display:block;color:var(--text);font-size:14px}
+  .pad-opt span{font-size:11px}
+  .pad-opt.on{border-color:var(--accent);background:#221610}
+  .pad-opt.on b{color:var(--accent2)}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+  @media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.stat.main{grid-column:1/-1}}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 13px}
+  .stat .k{font-size:11px;font-weight:800;letter-spacing:.09em;color:var(--muted)}
+  .stat .v{font-family:Archivo,sans-serif;font-weight:900;font-size:40px;line-height:1.05;margin-top:4px}
+  .stat .v small{font-size:16px;color:var(--muted);font-weight:700;margin-left:2px}
+  .stat.main{border-color:#5a3423;background:linear-gradient(180deg,#1d1712,#151824)}
+  .stat.main .v{color:var(--accent2);font-size:52px}
+  .stat .sub{font-size:11.5px;color:var(--muted2);margin-top:3px}
+
+  .band{display:flex;gap:6px;margin:0 0 16px}
+  .band div{flex:1;text-align:center;font-size:10.5px;font-weight:700;color:var(--muted2);padding:8px 2px 7px;border-radius:8px;background:var(--panel);border:1px solid var(--line);line-height:1.5}
+  .band div b{display:block;font-size:11px}
+  .band div.on{color:#17110b;background:var(--accent2);border-color:var(--accent2)}
+  .band div.on b{color:#17110b}
+  .band-note{font-size:13px;color:var(--muted);line-height:1.75;margin:-6px 0 16px}
+  .band-note strong{color:var(--text)}
+
+  /* 3d */
+  #scene-wrap{position:relative;background:#090c11;border-radius:0}
+  #scene{width:100%;height:380px;display:block;touch-action:none;cursor:grab}
+  #scene:active{cursor:grabbing}
+  @media(max-width:560px){#scene{height:300px}}
+  .scene-hint{position:absolute;left:10px;bottom:10px;font-size:11px;color:#c8d2e2;background:rgba(9,12,17,.78);border:1px solid var(--line);padding:5px 9px;border-radius:999px;pointer-events:none}
+  .live-badge{position:absolute;right:10px;top:10px;display:flex;gap:8px}
+  .live-badge span{background:rgba(9,12,17,.82);border:1px solid var(--line2);border-radius:10px;padding:7px 11px;font-family:Archivo,sans-serif;font-weight:800;font-size:14px}
+  .live-badge span i{font-style:normal;color:var(--muted2);font-size:10px;display:block;letter-spacing:.08em}
+  .live-badge span em{font-style:normal;color:var(--accent2)}
+  .warn{display:none;margin:0;padding:12px 16px;background:#2a1215;border-top:1px solid #5c232a;color:#ffb4ba;font-size:13.5px;font-weight:700;line-height:1.7}
+  .warn.show{display:block}
+  .warn b{color:#fff}
+
+  .play-row{display:flex;gap:10px;padding:14px 16px 16px;flex-wrap:wrap}
+  .btn{flex:1;min-width:150px;border:0;border-radius:12px;padding:14px 16px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:9px}
+  .btn.primary{background:var(--accent);color:#1a120b}
+  .btn.primary:hover{background:#ff7d55}
+  .btn.ghost{background:#0d1220;color:var(--text);border:1px solid var(--line2)}
+  .btn:disabled{opacity:.45;cursor:wait}
+  .btn .tri{width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:10px solid currentColor}
+
+  /* game view */
+  .gv{position:relative;height:150px;overflow:hidden;background:#0a0f18;border-top:1px solid var(--line)}
+  .gv-strip{position:absolute;top:0;left:0;height:100%;width:200%;display:flex;will-change:transform}
+  .gv-world{width:50%;height:100%;position:relative;flex:none;background:linear-gradient(180deg,#1b2a44 0%,#27405f 46%,#101623 47%,#0c1119 100%)}
+  .gv-world::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.05) 46px 47px)}
+  .mark{position:absolute;bottom:38px;transform:translateX(-50%);text-align:center}
+  .mark .obj{margin:0 auto 5px;background:#dfe8f5;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+  .mark .lb{font-family:Archivo,sans-serif;font-weight:900;font-size:12px;color:#fff;text-shadow:0 1px 4px #000;letter-spacing:.06em;white-space:nowrap}
+  .mark .dg{font-size:10px;color:#ffd9a8;font-family:Archivo,sans-serif}
+  .cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;pointer-events:none;z-index:3}
+  .cross::before,.cross::after{content:"";position:absolute;background:#7CFC9A;box-shadow:0 0 3px #000}
+  .cross::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%)}
+  .cross::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%)}
+  .gv-hud{position:absolute;left:10px;top:10px;z-index:3;background:rgba(6,9,14,.8);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-family:Archivo,sans-serif}
+  .gv-hud b{font-size:18px;color:#fff}
+  .gv-hud span{font-size:10px;color:var(--muted);letter-spacing:.08em;margin-left:5px}
+  .gv-cap{position:absolute;right:10px;bottom:8px;z-index:3;font-size:10.5px;color:#aebdd2;background:rgba(6,9,14,.7);padding:3px 8px;border-radius:999px}
+
+  .howto{margin-top:16px}
+  .howto .card-body{font-size:13.5px;color:var(--muted);line-height:1.9}
+  .howto code{background:#0d1220;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--accent2);font-family:Archivo,sans-serif;font-size:12.5px}
+  footer{margin-top:28px;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+  footer p{margin:0;font-size:12px;color:var(--muted2);line-height:1.7}
+  .foot-link{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line2);color:var(--text);text-decoration:none;font-weight:800;font-size:13.5px;padding:12px 16px;border-radius:12px}
+  .foot-link:hover{border-color:var(--teal)}
+  .foot-link span{color:var(--teal)}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div class="brand"><div class="brand-mark">M</div><div class="brand-name">MANA<span>LAB</span></div></div>
+    <a class="head-link" href="#converter">⇄ センシ変換ツール</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <h1>振り向きは、<em>何cm</em> で見える。</h1>
+    <p>ゲーム・センシ・DPIを入れるだけ。「180°／360°振り向くときにマウスが何cm動くか」を、<strong>マウスパッドの3Dモデル</strong>と<strong>ゲーム視点</strong>の両方でそのまま再生します。数字だけではピンとこなかった振り向き距離が、一目で分かります。</p>
+  </section>
+
+  <div class="layout">
+    <!-- CONTROLS -->
+    <aside class="card" aria-label="設定">
+      <div class="card-head"><h2>設定</h2><span>SETTINGS</span></div>
+      <div class="card-body">
+        <label class="flabel" for="game">ゲーム</label>
+        <select id="game">
+          <option value="valorant">VALORANT</option>
+          <option value="apex">Apex Legends</option>
+          <option value="cs2">Counter-Strike 2</option>
+          <option value="ow2">Overwatch 2</option>
+          <option value="siege">Rainbow Six Siege</option>
+        </select>
+        <p class="note" id="game-note"></p>
+
+        <label class="flabel" for="sens-num">センシ（ゲーム内感度）</label>
+        <div class="row2"><input type="number" id="sens-num" step="0.01" inputmode="decimal"></div>
+        <input type="range" id="sens-range" aria-label="センシのスライダー">
+        <div class="range-ends"><span id="sens-min"></span><span id="sens-max"></span></div>
+
+        <label class="flabel" for="dpi-num">DPI</label>
+        <div class="row2"><input type="number" id="dpi-num" step="50" min="100" max="6400" inputmode="numeric"></div>
+        <div class="chips" id="dpi-chips">
+          <button type="button" class="chip" data-dpi="400">400</button>
+          <button type="button" class="chip" data-dpi="800">800</button>
+          <button type="button" class="chip" data-dpi="1600">1600</button>
+          <button type="button" class="chip" data-dpi="3200">3200</button>
+        </div>
+
+        <label class="flabel">マウスパッドのサイズ</label>
+        <div class="pad-grid" id="pad-grid">
+          <button type="button" class="pad-opt" data-w="35" data-d="30"><b>350 × 300</b><span>mm ・ コンパクト</span></button>
+          <button type="button" class="pad-opt on" data-w="45" data-d="40"><b>450 × 400</b><span>mm ・ 標準サイズ</span></button>
+          <button type="button" class="pad-opt" data-w="50" data-d="50"><b>500 × 500</b><span>mm ・ 大型スクエア</span></button>
+          <button type="button" class="pad-opt" data-w="90" data-d="40"><b>900 × 400</b><span>mm ・ デスクマット</span></button>
+        </div>
+        <p class="note">パッド幅に対して振り向き距離が足りるかどうかも、自動で判定します。</p>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main>
+      <div class="stats">
+        <div class="stat main"><div class="k">180° 振り向き</div><div class="v"><span id="cm180">–</span><small>cm</small></div><div class="sub">敵が真後ろにいたときの移動量</div></div>
+        <div class="stat"><div class="k">360° 振り向き</div><div class="v"><span id="cm360">–</span><small>cm</small></div><div class="sub">一周するのに必要な距離</div></div>
+        <div class="stat"><div class="k">eDPI</div><div class="v" id="edpi">–</div><div class="sub">DPI × センシ</div></div>
+      </div>
+
+      <div class="band" id="band" aria-label="センシ帯の目安">
+        <div data-band="0"><b>超ハイ</b>〜20cm</div>
+        <div data-band="1"><b>ハイ</b>20–30cm</div>
+        <div data-band="2"><b>ミドル</b>30–50cm</div>
+        <div data-band="3"><b>ロー</b>50–70cm</div>
+        <div data-band="4"><b>超ロー</b>70cm〜</div>
+      </div>
+      <p class="band-note" id="band-note"></p>
+
+      <section class="card" aria-label="3Dビジュアライザー">
+        <div class="card-head"><h2>3Dビュー ― マウスパッドとマウス</h2><span>THREE.JS</span></div>
+        <div id="scene-wrap">
+          <canvas id="scene"></canvas>
+          <div class="live-badge">
+            <span><i>回転</i><em id="live-deg">0°</em></span>
+            <span><i>移動</i><em id="live-cm">0.0 cm</em></span>
+          </div>
+          <div class="scene-hint" id="scene-hint">ドラッグでカメラを少し回せます</div>
+        </div>
+
+        <div class="gv" aria-label="ゲーム視点プレビュー">
+          <div class="gv-strip" id="gv-strip"></div>
+          <div class="cross"></div>
+          <div class="gv-hud"><b id="gv-deg">0°</b><span>HEADING</span></div>
+          <div class="gv-cap">ゲーム視点（イメージ）</div>
+        </div>
+
+        <p class="warn" id="warn"></p>
+
+        <div class="play-row">
+          <button type="button" class="btn primary" id="play180"><span class="tri"></span>180° 振り向きを再生</button>
+          <button type="button" class="btn ghost" id="play360"><span class="tri"></span>360° を再生</button>
+        </div>
+      </section>
+
+      <section class="card howto">
+        <div class="card-head"><h2>計算の仕組み</h2><span>FORMULA</span></div>
+        <div class="card-body">
+          cm/360 は <code>( 360 ÷ ( yaw × センシ ) ) ÷ DPI × 2.54</code> で求めています。yaw はゲームごとに決まっている「センシ1あたりの回転量」で、cm/180 はその半分です。パッド判定は、マウス本体の幅（約6cm）を除いた使える幅と比べています。
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer id="converter">
+    <p>ManaLab ― ゲームまわりの小さなツールを試作しています。<br>このページは試作版です。数値は目安としてご利用ください。</p>
+    <a class="foot-link" href="sens.html">⇄ <span>センシ変換ツール</span> ― ゲーム間で感度を換算する</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var GAMES = {
+    valorant:{ name:"VALORANT", yaw:0.07,   min:0.05, max:1.50, step:0.01, def:0.35, note:"yaw 0.07。一般的なセンシ帯は 0.2〜0.5 前後です。" },
+    apex:    { name:"Apex Legends", yaw:0.022, min:0.5, max:5.0, step:0.1, def:1.5, note:"yaw 0.022（Source系）。ADS感度は含みません。" },
+    cs2:     { name:"Counter-Strike 2", yaw:0.022, min:0.5, max:5.0, step:0.1, def:2.0, note:"yaw 0.022（Source系）。ズーム感度は含みません。" },
+    ow2:     { name:"Overwatch 2", yaw:0.0066, min:1, max:15, step:0.1, def:5.0, note:"yaw 0.0066。相対照準感度（スコープ時）は含みません。" },
+    siege:   { name:"Rainbow Six Siege", yaw:0.0057295, min:1, max:30, step:1, def:8, note:"yaw 0.0057295。マルチプライヤー 0.02 前提の換算です。ADS感度は含みません。" }
+  };
+  var MOUSE_W = 6; // cm, マウス本体の横幅の目安
+
+  var $ = function(id){ return document.getElementById(id); };
+  var gameSel=$("game"), sensNum=$("sens-num"), sensRange=$("sens-range"), dpiNum=$("dpi-num");
+  var state = { game:"valorant", sens:0.35, dpi:800, padW:45, padD:40, angle:0, moved:0, overflow180:false, overflow360:false };
+
+  /* ---------- game view strip ---------- */
+  var MARKS = [
+    {deg:0,   lb:"正面 ・ ゲート", w:54,h:44,c:"#dfe8f5"},
+    {deg:45,  lb:"木", w:16,h:52,c:"#7fb069"},
+    {deg:90,  lb:"右 ・ 塔", w:26,h:74,c:"#f2c879"},
+    {deg:135, lb:"看板", w:40,h:26,c:"#e88ca0"},
+    {deg:180, lb:"背後 ・ 倉庫", w:62,h:40,c:"#a9bcd8"},
+    {deg:225, lb:"岩", w:34,h:24,c:"#8d99ae"},
+    {deg:270, lb:"左 ・ 灯台", w:20,h:80,c:"#ff8fa3"},
+    {deg:315, lb:"鳥居", w:44,h:48,c:"#e4572e"}
+  ];
+  function buildWorld(){
+    var w=document.createElement("div"); w.className="gv-world";
+    MARKS.forEach(function(m){
+      var d=document.createElement("div"); d.className="mark"; d.style.left=(m.deg/360*100)+"%";
+      d.innerHTML='<div class="obj" style="width:'+m.w+'px;height:'+m.h+'px;background:'+m.c+'"></div><div class="lb">'+m.lb+'</div><div class="dg">'+m.deg+'°</div>';
+      w.appendChild(d);
+    });
+    return w;
+  }
+  var strip=$("gv-strip"); strip.appendChild(buildWorld()); strip.appendChild(buildWorld());
+  function setGameView(deg){
+    var a=((deg%360)+360)%360;
+    strip.style.transform="translateX("+(-(a/360)*50)+"%)";
+    $("gv-deg").textContent=Math.round(a)+"°";
+  }
+
+  /* ---------- three.js scene ---------- */
+  var canvas=$("scene"), renderer=null, scene, camera, padMesh, pathMesh, ghostMesh, mouseGroup, edgeGlow;
+  var camAz=0, camAzT=0;
+  function padTexture(w,d){
+    var cw=1024, ch=Math.round(1024*d/w);
+    var c=document.createElement("canvas"); c.width=cw; c.height=ch;
+    var x=c.getContext("2d");
+    x.fillStyle="#1a2231"; x.fillRect(0,0,cw,ch);
+    var px=cw/w; // px per cm
+    for(var i=0;i<=w;i++){
+      x.strokeStyle = i%5===0 ? "rgba(160,180,210,.34)" : "rgba(160,180,210,.12)";
+      x.lineWidth = i%5===0?2:1;
+      x.beginPath(); x.moveTo(i*px,0); x.lineTo(i*px,ch); x.stroke();
+    }
+    var pz=ch/d;
+    for(var j=0;j<=d;j++){
+      x.strokeStyle = j%5===0 ? "rgba(160,180,210,.30)" : "rgba(160,180,210,.10)";
+      x.lineWidth = j%5===0?2:1;
+      x.beginPath(); x.moveTo(0,j*pz); x.lineTo(cw,j*pz); x.stroke();
+    }
+    x.fillStyle="rgba(230,238,250,.85)"; x.font="700 22px Archivo, sans-serif"; x.textAlign="center";
+    for(var k=5;k<w;k+=5){ x.fillText(k, k*px, 26); }
+    x.fillStyle="rgba(255,176,61,.9)"; x.font="900 20px Archivo, sans-serif"; x.textAlign="left";
+    x.fillText(w+" × "+d+" cm", 12, ch-14);
+    var t=new THREE.CanvasTexture(c); t.anisotropy=4; return t;
+  }
+  function makeMouse(accent){
+    var g=new THREE.Group();
+    var mat=new THREE.MeshStandardMaterial({color:0x2b3242, roughness:.45, metalness:.25});
+    var body=new THREE.Mesh(new THREE.SphereGeometry(1,36,24), mat);
+    body.scale.set(3.1,1.55,5.6); body.position.y=1.35; g.add(body);
+    var stripe=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.28,7.6), new THREE.MeshStandardMaterial({color:accent, emissive:accent, emissiveIntensity:.55, roughness:.4}));
+    stripe.position.set(0,2.55,-0.4); g.add(stripe);
+    var wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.7,20), new THREE.MeshStandardMaterial({color:0x11151d, roughness:.6}));
+    wheel.rotation.z=Math.PI/2; wheel.position.set(0,2.35,-3.1); g.add(wheel);
+    var split=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.12,3.4), new THREE.MeshStandardMaterial({color:0x12161f}));
+    split.position.set(0,2.78,-3.6); g.add(split);
+    return g;
+  }
+  function initThree(){
+    renderer=new THREE.WebGLRenderer({canvas:canvas, antialias:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    scene=new THREE.Scene(); scene.background=new THREE.Color(0x090c11);
+    scene.fog=new THREE.Fog(0x090c11, 190, 320);
+    camera=new THREE.PerspectiveCamera(38, 1, 0.1, 600);
+    scene.add(new THREE.AmbientLight(0xffffff,.55));
+    var key=new THREE.DirectionalLight(0xffffff,.95); key.position.set(30,70,25); scene.add(key);
+    var fill=new THREE.DirectionalLight(0xffb03d,.28); fill.position.set(-40,30,-20); scene.add(fill);
+    var desk=new THREE.Mesh(new THREE.PlaneGeometry(600,600), new THREE.MeshStandardMaterial({color:0x0d1119, roughness:1}));
+    desk.rotation.x=-Math.PI/2; desk.position.y=-1.3; scene.add(desk);
+
+    mouseGroup=makeMouse(0xff6a3d); scene.add(mouseGroup);
+    ghostMesh=makeMouse(0x2dd4bf);
+    ghostMesh.traverse(function(o){ if(o.material){ o.material=o.material.clone(); o.material.transparent=true; o.material.opacity=.28; o.material.emissive=new THREE.Color(0x2dd4bf); o.material.emissiveIntensity=.3; }});
+    scene.add(ghostMesh);
+    edgeGlow=new THREE.Mesh(new THREE.BoxGeometry(0.5,1.2,20), new THREE.MeshBasicMaterial({color:0xff4757, transparent:true, opacity:0}));
+    scene.add(edgeGlow);
+    buildPad();
+    resize(); animate();
+  }
+  function buildPad(){
+    if(padMesh){ scene.remove(padMesh); padMesh.geometry.dispose(); }
+    var w=state.padW, d=state.padD;
+    var mats=[
+      new THREE.MeshStandardMaterial({color:0x11151d,roughness:.9}),
+      new THREE.MeshStandardMaterial({color:0x11151d,roughness:.9}),
+      new THREE.MeshStandardMaterial({map:padTexture(w,d), roughness:.85}),
+      new THREE.MeshStandardMaterial({color:0x0c0f16,roughness:.9}),
+      new THREE.MeshStandardMaterial({color:0x11151d,roughness:.9}),
+      new THREE.MeshStandardMaterial({color:0x11151d,roughness:.9})
+    ];
+    padMesh=new THREE.Mesh(new THREE.BoxGeometry(w,1.1,d), mats);
+    padMesh.position.y=-0.55; scene.add(padMesh);
+    if(pathMesh){ scene.remove(pathMesh); pathMesh.geometry.dispose(); pathMesh=null; }
+    layoutMouse(0);
+    updateCalc();
+  }
+  function layoutMouse(progressDist){
+    // progressDist: 現在までに動いた距離(cm)。開始位置は中央基準。
+    var cm360=calc().cm360, dist180=cm360/2;
+    var usable=state.padW-MOUSE_W;
+    var dist=Math.min(dist180, usable);
+    var startX=-dist/2;
+    if(mouseGroup){
+      mouseGroup.position.set(startX + Math.min(progressDist||0, dist), 0.6, 0);
+      mouseGroup.rotation.y=0;
+    }
+    if(ghostMesh){ ghostMesh.position.set(startX+dist, 0.6, 0); }
+    if(edgeGlow){ edgeGlow.position.set(state.padW/2-0.2, 0.6, 0); }
+    // 軌跡
+    if(padMesh){
+      if(pathMesh){ scene.remove(pathMesh); pathMesh.geometry.dispose(); }
+      pathMesh=new THREE.Mesh(new THREE.PlaneGeometry(Math.max(dist,0.1), 9),
+        new THREE.MeshBasicMaterial({color:0xff6a3d, transparent:true, opacity:.20, depthWrite:false}));
+      pathMesh.rotation.x=-Math.PI/2; pathMesh.position.set(startX+dist/2, 0.06, 0); scene.add(pathMesh);
+    }
+  }
+  function resize(){
+    if(!renderer) return;
+    var w=canvas.clientWidth, h=canvas.clientHeight;
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h; camera.updateProjectionMatrix();
+    var r=Math.max(state.padW,state.padD)*1.55+34;
+    camera.position.set(Math.sin(camAz)*r*0.45, r*0.92, Math.cos(camAz)*r*0.72 + r*0.35);
+    camera.lookAt(0,0,0);
+  }
+  function animate(){
+    requestAnimationFrame(animate);
+    camAz += (camAzT-camAz)*0.08;
+    var r=Math.max(state.padW,state.padD)*1.55+34;
+    if(camera){ camera.position.set(Math.sin(camAz)*r*0.45, r*0.92, Math.cos(camAz)*r*0.72 + r*0.35); camera.lookAt(0,0,0); }
+    if(renderer) renderer.render(scene,camera);
+  }
+  // camera drag
+  var dragging=false,lastX=0;
+  canvas.addEventListener("pointerdown",function(e){ dragging=true; lastX=e.clientX; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove",function(e){ if(!dragging) return; camAzT=Math.max(-0.55,Math.min(0.55, camAzT+(e.clientX-lastX)*0.004)); lastX=e.clientX; });
+  canvas.addEventListener("pointerup",function(){ dragging=false; });
+  window.addEventListener("resize", resize);
+
+  /* ---------- calc ---------- */
+  function calc(){
+    var g=GAMES[state.game];
+    var cm360=(360/(g.yaw*state.sens))/state.dpi*2.54;
+    return { cm360:cm360, cm180:cm360/2, edpi:state.dpi*state.sens };
+  }
+  function fmt(n,d){ return n.toLocaleString("ja-JP",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+  function bandOf(cm360){
+    if(cm360<20) return 0; if(cm360<30) return 1; if(cm360<50) return 2; if(cm360<70) return 3; return 4;
+  }
+  var BAND_TEXT=[
+    "<strong>超ハイセンシ。</strong>手首だけで振り向ける反面、細かい止め（マイクロフリック）が暴れやすい帯です。パッドは小さくても足ります。",
+    "<strong>ハイセンシ。</strong>手首＋少しの腕で回せる帯。近距離の振り向きが速く、エイムのブレを抑える練習と相性がいいです。",
+    "<strong>ミドルセンシ。</strong>手首と腕を使い分けるバランス型。多くのプレイヤーが収まる帯で、パッドは標準サイズ（450×400）で足りることが多いです。",
+    "<strong>ローセンシ。</strong>腕全体で大きく振る帯。精密なトラッキングが得意な反面、真後ろへの振り向きでパッドの端が近づきます。",
+    "<strong>超ローセンシ。</strong>180°だけで大きな移動が必要な帯。デスクマット級のパッドと、机の広さの確認がほぼ必須です。"
+  ];
+  function updateCalc(){
+    var c=calc(), usable=state.padW-MOUSE_W;
+    $("cm180").textContent=fmt(c.cm180,1);
+    $("cm360").textContent=fmt(c.cm360,1);
+    $("edpi").textContent=fmt(c.edpi, c.edpi<100?1:0);
+    var b=bandOf(c.cm360);
+    var nodes=$("band").children;
+    for(var i=0;i<nodes.length;i++) nodes[i].className = i===b ? "on":"";
+    $("band-note").innerHTML=BAND_TEXT[b]+" 現在は <strong>"+GAMES[state.game].name+" / センシ "+state.sens+" / "+state.dpi+" DPI</strong>、cm/360 は <strong>"+fmt(c.cm360,1)+"cm</strong> です。";
+    state.overflow180 = c.cm180>usable; state.overflow360 = c.cm360>usable;
+    var warn=$("warn");
+    if(state.overflow180){
+      warn.innerHTML="⚠ <b>パッドが足りません（180°）。</b> 180°に必要な "+fmt(c.cm180,1)+"cm に対して、このパッドで使える幅は約 "+fmt(usable,0)+"cm。再生するとマウスは端で止まります。大きなパッドにするか、センシを上げるのが対策です。";
+      warn.className="warn show";
+    } else if(state.overflow360){
+      warn.innerHTML="⚠ <b>360°ではパッドが足りません。</b> 180°（"+fmt(c.cm180,1)+"cm）は収まりますが、360°には "+fmt(c.cm360,1)+"cm 必要で、使える幅は約 "+fmt(usable,0)+"cm です。";
+      warn.className="warn show";
+    } else { warn.className="warn"; warn.innerHTML=""; }
+    if(edgeGlow) edgeGlow.material.opacity = 0;
+    if(!anim.playing) layoutMouse(0);
+    setLive(0,0);
+  }
+  function setLive(deg,cm){
+    var d=$("live-deg"), c=$("live-cm");
+    if(d) d.textContent=Math.round(deg)+"°";
+    if(c) c.textContent=fmt(cm,1)+" cm";
+  }
+
+  /* ---------- animation ---------- */
+  var anim={playing:false};
+  function play(targetDeg){
+    if(anim.playing || !mouseGroup) return;
+    var c=calc();
+    var total = targetDeg===180 ? c.cm180 : c.cm360;
+    var usable=state.padW-MOUSE_W;
+    var dist=Math.min(total, usable);
+    var startX=-dist/2;
+    var dur = targetDeg===180 ? 1300 : 2000;
+    var t0=null; anim.playing=true;
+    $("play180").disabled=true; $("play360").disabled=true;
+    var overflow = total>usable;
+    function step(ts){
+      if(!t0) t0=ts;
+      var p=Math.min((ts-t0)/dur,1);
+      var e=p<.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2; // easeInOutCubic
+      var deg=targetDeg*e, cm=total*e;
+      mouseGroup.position.x = startX + dist*e;
+      if(edgeGlow) edgeGlow.material.opacity = (overflow && p>0.92) ? (0.35+0.3*Math.sin(ts/60)) : 0;
+      if(overflow && p>=1){ mouseGroup.position.x = startX+dist + Math.sin(ts/28)*0.14; }
+      setGameView(deg); setLive(deg,cm);
+      if(p<1 || (overflow && ts-t0<dur+260)){ requestAnimationFrame(step); }
+      else{
+        anim.playing=false; $("play180").disabled=false; $("play360").disabled=false;
+        if(edgeGlow) edgeGlow.material.opacity = overflow?0.5:0;
+        setTimeout(function(){ if(!anim.playing){ layoutMouse(0); setGameView(0); setLive(0,0); if(edgeGlow) edgeGlow.material.opacity=0; } }, 900);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+  $("play180").addEventListener("click",function(){ play(180); });
+  $("play360").addEventListener("click",function(){ play(360); });
+
+  /* ---------- inputs ---------- */
+  function applyGame(key, keepSens){
+    state.game=key; var g=GAMES[key];
+    $("game-note").textContent=g.note;
+    sensRange.min=g.min; sensRange.max=g.max; sensRange.step=g.step;
+    $("sens-min").textContent=g.min; $("sens-max").textContent=g.max;
+    if(!keepSens){ state.sens=g.def; }
+    state.sens=Math.max(g.min,Math.min(g.max,state.sens));
+    sensNum.value=state.sens; sensRange.value=state.sens;
+    updateCalc();
+  }
+  gameSel.addEventListener("change",function(){ applyGame(gameSel.value,false); });
+  sensNum.addEventListener("input",function(){
+    var v=parseFloat(sensNum.value); if(isNaN(v)||v<=0) return;
+    state.sens=v; sensRange.value=Math.max(parseFloat(sensRange.min),Math.min(parseFloat(sensRange.max),v)); updateCalc();
+  });
+  sensRange.addEventListener("input",function(){
+    state.sens=parseFloat(sensRange.value); sensNum.value=state.sens; updateCalc();
+  });
+  function syncDpiChips(){
+    var chips=$("dpi-chips").children;
+    for(var i=0;i<chips.length;i++) chips[i].className = parseInt(chips[i].getAttribute("data-dpi"),10)===state.dpi ? "chip on":"chip";
+  }
+  dpiNum.addEventListener("input",function(){
+    var v=parseInt(dpiNum.value,10); if(isNaN(v)||v<50) return;
+    state.dpi=v; syncDpiChips(); updateCalc();
+  });
+  $("dpi-chips").addEventListener("click",function(e){
+    var b=e.target.closest(".chip"); if(!b) return;
+    state.dpi=parseInt(b.getAttribute("data-dpi"),10); dpiNum.value=state.dpi; syncDpiChips(); updateCalc();
+  });
+  $("pad-grid").addEventListener("click",function(e){
+    var b=e.target.closest(".pad-opt"); if(!b) return;
+    var opts=$("pad-grid").children; for(var i=0;i<opts.length;i++) opts[i].className="pad-opt";
+    b.className="pad-opt on";
+    state.padW=parseFloat(b.getAttribute("data-w")); state.padD=parseFloat(b.getAttribute("data-d"));
+    buildPad(); resize();
+  });
+
+  /* ---------- init ---------- */
+  dpiNum.value=state.dpi; syncDpiChips();
+  try{
+    if(typeof THREE==="undefined") throw new Error("three not loaded");
+    initThree();
+  }catch(err){
+    var msg=document.createElement("p");
+    msg.setAttribute("style","margin:0;padding:64px 16px 28px;color:#ffb4ba;font-size:14px;line-height:1.8");
+    msg.textContent="3Dの読み込みに失敗しました。通信環境を確認して、ページを開き直してみてください。（数値の計算はそのまま使えます）";
+    canvas.style.display="none";
+    var hint=$("scene-hint"); if(hint) hint.style.display="none";
+    $("scene-wrap").appendChild(msg);
+  }
+  applyGame("valorant", false);
+  setGameView(0);
+})();
+</script>
+</body>
+</html>

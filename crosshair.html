@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>クロスヘアメーカー by ManaLab | VALORANT クロスヘア作成・プロ設定コード集</title>
+<meta name="description" content="VALORANTのクロスヘアをスライダーで自由に作成し、設定コードの生成・読み込みができる無料ツール。プロ選手の最新設定コード集つき。"><meta property="og:title" content="クロスヘアメーカー by ManaLab | VALORANT クロスヘア作成・プロ設定コード集"><meta property="og:description" content="VALORANTのクロスヘアをスライダーで自由に作成し、設定コードの生成・読み込みができる無料ツール。プロ選手の最新設定コード集つき。"><meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #ece8e1;
+        --surface: #ffffff;
+        --surface-2: #f4f1ea;
+        --ink: #0f1923;
+        --ink-2: #46525e;
+        --line: #d5cfc2;
+        --accent: #ff4655;
+        --accent-dark: #d63a47;
+        --accent-ink: #ffffff;
+        --ok: #0e7a4f;
+        --err: #c22730;
+        --chip: #0f1923;
+        --chip-ink: #ece8e1;
+        --shadow: 0 10px 28px rgba(15, 25, 35, .10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1923;
+          --surface: #182635;
+          --surface-2: #1f3042;
+          --ink: #ece8e1;
+          --ink-2: #a7b4c0;
+          --line: #2c4257;
+          --accent: #ff4655;
+          --accent-dark: #ff5c6a;
+          --accent-ink: #ffffff;
+          --ok: #3ecf8e;
+          --err: #ff7a82;
+          --chip: #ece8e1;
+          --chip-ink: #0f1923;
+          --shadow: 0 10px 28px rgba(0, 0, 0, .35);
+        }
+      }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans JP", system-ui, sans-serif;
+        font-size: 15px;
+        line-height: 1.6;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 56px; }
+
+      header.top {
+        display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+        border-bottom: 3px solid var(--ink); padding-bottom: 12px; margin-bottom: 6px;
+      }
+      header.top h1 {
+        font-family: "Oswald", "Noto Sans JP", sans-serif;
+        font-size: clamp(26px, 5vw, 38px); font-weight: 700; letter-spacing: .02em;
+        margin: 0; line-height: 1.15;
+      }
+      header.top h1 .accent { color: var(--accent); }
+      .byline { font-size: 13px; color: var(--ink-2); font-weight: 500; }
+      .byline b { color: var(--ink); }
+      .lede { color: var(--ink-2); margin: 10px 0 20px; max-width: 46em; }
+
+      .layout { display: grid; grid-template-columns: 400px 1fr; gap: 22px; align-items: start; }
+      @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+      /* ---------- preview ---------- */
+      .preview-col { position: sticky; top: 12px; }
+      @media (max-width: 860px) { .preview-col { top: 0; z-index: 5; } }
+      .preview-card {
+        background: var(--surface); border: 1px solid var(--line);
+        box-shadow: var(--shadow); padding: 14px;
+      }
+      .pv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      @media (max-width: 860px) { .pv-grid { gap: 8px; } }
+      .pv-box { position: relative; }
+      .pv-box canvas { display: block; width: 100%; height: 230px; border: 1px solid var(--line); }
+      @media (max-width: 860px) { .pv-box canvas { height: 132px; } }
+      .pv-tag {
+        position: absolute; left: 8px; bottom: 8px; font-size: 11px; font-weight: 700;
+        background: rgba(15,25,35,.78); color: #ece8e1; padding: 2px 8px; letter-spacing: .06em;
+      }
+      .seg { display: flex; gap: 0; margin-top: 12px; border: 1px solid var(--line); }
+      .seg button {
+        flex: 1; border: 0; background: var(--surface-2); color: var(--ink-2);
+        font: inherit; font-weight: 700; font-size: 13px; padding: 8px 4px; cursor: pointer; min-height: 40px;
+      }
+      .seg button + button { border-left: 1px solid var(--line); }
+      .seg button[aria-pressed="true"] { background: var(--chip); color: var(--chip-ink); }
+      .seg-note { font-size: 12px; color: var(--ink-2); margin: 8px 0 0; }
+      .pv-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+      .pv-actions .btn { flex: 1; }
+
+      /* ---------- buttons ---------- */
+      .btn {
+        font: inherit; font-weight: 700; font-size: 14px; cursor: pointer;
+        border: 1px solid var(--ink); background: var(--surface); color: var(--ink);
+        padding: 10px 16px; min-height: 44px;
+        clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn.primary { background: var(--accent); border-color: var(--accent-dark); color: var(--accent-ink); }
+      .btn.small { min-height: 38px; padding: 6px 12px; font-size: 13px; }
+      .btn.ghost { border-color: var(--line); }
+
+      /* ---------- control sections ---------- */
+      .controls { display: flex; flex-direction: column; gap: 16px; }
+      section.panel {
+        background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 16px;
+      }
+      section.panel > h2 {
+        font-family: "Oswald", "Noto Sans JP", sans-serif;
+        font-size: 17px; font-weight: 600; letter-spacing: .04em; margin: 0 0 4px;
+        display: flex; align-items: center; gap: 10px;
+      }
+      section.panel > h2::before { content: ""; width: 9px; height: 9px; background: var(--accent); flex: none; }
+      .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .panel-head h2 { margin: 0; }
+      .fields { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+      .fields.off { opacity: .38; pointer-events: none; }
+
+      .row {
+        display: grid; grid-template-columns: 92px 1fr 62px; align-items: center; gap: 10px;
+        padding: 5px 0; min-height: 44px;
+      }
+      .row label { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+      .row input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 36px; }
+      .row input[type="number"] {
+        width: 62px; font: inherit; font-size: 14px; text-align: right;
+        padding: 6px 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+      }
+      .row .unit { font-size: 11px; color: var(--ink-2); }
+
+      /* toggle switch: the checkbox itself is the visible switch */
+      .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 2px; min-height: 40px; font-size: 13px; font-weight: 700; }
+      .switch input {
+        appearance: none; -webkit-appearance: none; flex: none; cursor: pointer;
+        width: 44px; height: 24px; margin: 0; position: relative;
+        background: var(--surface-2); border: 1px solid var(--line); transition: background .15s;
+      }
+      .switch input::after {
+        content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+        background: var(--ink-2); transition: left .15s, background .15s;
+      }
+      .switch input:checked { background: var(--accent); border-color: var(--accent-dark); }
+      .switch input:checked::after { left: 22px; background: #fff; }
+      .switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .toggle-row { display: flex; gap: 8px 22px; flex-wrap: wrap; padding: 4px 0; }
+
+      /* color swatches */
+      .swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+      .swatch {
+        width: 44px; height: 44px; border: 2px solid var(--line);
+        padding: 0; cursor: pointer; position: relative; flex: none;
+      }
+      .swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+      .custom-color { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+      .custom-color input[type="color"] {
+        width: 52px; height: 44px; padding: 2px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer;
+      }
+      .custom-color .hex { font-family: ui-monospace, monospace; font-size: 13px; color: var(--ink-2); }
+      .color-name { font-size: 13px; font-weight: 700; }
+
+      /* code panel */
+      .code-out {
+        width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
+        background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);
+        padding: 10px; resize: vertical; min-height: 64px; word-break: break-all;
+      }
+      .code-actions { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+      .import-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+      .import-row input[type="text"] {
+        flex: 1 1 220px; font: inherit; font-size: 13px; padding: 10px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink); min-height: 44px;
+      }
+      .msg { font-size: 13px; margin: 8px 0 0; min-height: 1.2em; }
+      .msg.ok { color: var(--ok); }
+      .msg.err { color: var(--err); }
+      .sub { font-size: 12.5px; color: var(--ink-2); margin: 4px 0 0; }
+
+      /* presets */
+      .presets-head { margin: 34px 0 6px; }
+      .presets-head h2 {
+        font-family: "Oswald", "Noto Sans JP", sans-serif; font-size: 22px; margin: 0;
+        border-bottom: 3px solid var(--ink); padding-bottom: 8px;
+      }
+      .preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 16px; }
+      .preset-card { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+      .preset-card canvas { display: block; width: 100%; height: 92px; background: #141f2b; border: 1px solid var(--line); }
+      .preset-meta { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+      .preset-name { font-weight: 700; font-size: 15px; }
+      .preset-tag { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: .05em; }
+      .preset-detail { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+      .preset-detail .preset-team { color: var(--ink); font-weight: 500; }
+      .preset-detail .preset-note { display: block; }
+      .preset-detail .preset-date { display: block; font-size: 12px; }
+      .preset-btns { display: flex; gap: 8px; margin-top: auto; }
+      .preset-btns .btn { flex: 1; }
+      .presets-subhead { margin: 26px 0 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+      .presets-subhead h3 { font-family: "Oswald", "Noto Sans JP", sans-serif; font-size: 17px; font-weight: 600; letter-spacing: .04em; margin: 0; display: flex; align-items: center; gap: 10px; }
+      .presets-subhead h3::before { content: ""; width: 9px; height: 9px; background: var(--accent); flex: none; }
+      .source-note { font-size: 12.5px; color: var(--ink-2); margin: 6px 0 0; }
+
+      .valo-banner {
+        margin-top: 30px; background: var(--chip); color: var(--chip-ink);
+        padding: 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+        clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+      }
+      .valo-banner .vb-title { font-family: "Oswald", "Noto Sans JP", sans-serif; font-size: 18px; font-weight: 600; margin: 0; }
+      .valo-banner p { margin: 2px 0 0; font-size: 13px; opacity: .85; max-width: 44em; }
+      .valo-banner .vb-badge {
+        font-family: "Oswald", sans-serif; font-weight: 700; letter-spacing: .08em;
+        border: 1px solid currentColor; padding: 6px 12px; font-size: 13px; flex: none;
+      }
+      footer { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 14px; font-size: 12.5px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      footer .brand { font-family: "Oswald", sans-serif; font-weight: 600; letter-spacing: .05em; color: var(--ink); }
+      footer .brand span { color: var(--accent); }
+
+      .toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(16px);
+        background: var(--chip); color: var(--chip-ink); font-weight: 700; font-size: 14px;
+        padding: 10px 20px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50;
+        box-shadow: var(--shadow); max-width: 90vw; text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      @media (prefers-reduced-motion: reduce) { .toast { transition: none; } .btn:active { transform: none; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <h1>クロスヘア<span class="accent">メーカー</span></h1>
+        <span class="byline">VALORANT用クロスヘア作成ツール ／ by <b>ManaLab</b></span>
+      </header>
+      <p class="lede">スライダーを動かすだけで、VALORANTのクロスヘアをプレビューしながら作れます。できあがったらコードをコピーして、ゲーム内の「設定 → クロスヘア → コードをインポート」に貼るだけ。手持ちのコードを読み込んで調整し直すこともできます。</p>
+
+      <div class="layout">
+        <!-- ===== preview ===== -->
+        <div class="preview-col">
+          <div class="preview-card">
+            <div class="pv-grid">
+              <div class="pv-box">
+                <canvas id="pvLight" aria-label="明るい背景でのプレビュー"></canvas>
+                <span class="pv-tag">明るい背景</span>
+              </div>
+              <div class="pv-box">
+                <canvas id="pvDark" aria-label="暗い背景でのプレビュー"></canvas>
+                <span class="pv-tag">暗い背景</span>
+              </div>
+            </div>
+            <div class="seg" role="group" aria-label="エラー再現プレビュー">
+              <button type="button" data-err="none" aria-pressed="true">通常</button>
+              <button type="button" data-err="move" aria-pressed="false">移動時</button>
+              <button type="button" data-err="fire" aria-pressed="false">射撃時</button>
+            </div>
+            <p class="seg-note">移動・射撃エラーをONにしたラインは、エラー時にどれくらい開くかを再現します。</p>
+            <div class="pv-actions">
+              <button type="button" class="btn primary" id="btnImage">画像として保存・シェア</button>
+              <button type="button" class="btn ghost" id="btnReset">リセット</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== controls ===== -->
+        <div class="controls">
+          <section class="panel" aria-labelledby="h-color">
+            <h2 id="h-color">カラー</h2>
+            <div class="swatches" id="swatches"></div>
+            <div class="custom-color">
+              <input type="color" id="customColor" value="#ff4655" aria-label="カスタムカラーを選ぶ" />
+              <span class="color-name" id="colorName">シアン</span>
+              <span class="hex" id="colorHex">#00FFFF</span>
+              <span class="sub">好きな色を選ぶとカスタムカラーとして反映されます</span>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="h-code">
+            <h2 id="h-code">クロスヘアコード</h2>
+            <p class="sub">現在の設定から自動生成されます。そのままゲームにインポートできます。</p>
+            <textarea class="code-out" id="codeOut" readonly rows="3" aria-label="生成されたクロスヘアコード"></textarea>
+            <div class="code-actions">
+              <button type="button" class="btn primary" id="btnCopy">コードをコピー</button>
+            </div>
+            <div class="import-row">
+              <input type="text" id="importInput" placeholder="手持ちのコードを貼り付け（例：0;P;c;5;h;0;…）" aria-label="読み込むクロスヘアコード" />
+              <button type="button" class="btn" id="btnImport">読み込む</button>
+            </div>
+            <p class="msg" id="importMsg" role="status"></p>
+          </section>
+
+          <div id="controlSections"></div>
+        </div>
+      </div>
+
+      <!-- ===== presets ===== -->
+      <div class="presets-head">
+        <h2>コード集</h2>
+        <p class="sub">最近の大会で活躍した選手の最新プロ設定と、人気の一般向けクロスヘア。「使う」でそのまま編集を始められ、「コピー」でコードだけ持ち帰れます。</p>
+      </div>
+
+      <div class="presets-subhead">
+        <h3>最新のプロ設定</h3>
+      </div>
+      <p class="source-note">プロ選手の設定は公開情報をもとに収集した参考値です。本人の最新設定と異なる場合があります。</p>
+      <p class="source-note">方針：プリセットは1人につき1つのクロスヘアのみを掲載し、ユーザーが指定した日本のサイト（Better Buy／BestGamers）の情報を優先して採用しています。さらに、コード文字列の一致ではなく、実際に描画されるプライマリの見た目（色・輪郭・ドット・インナー／アウターの各数値）で全員を相互比較し、見た目が完全に同一だった組み合わせは1枚の合同カードにまとめています：Laz／neth／t3xture（白・インナー 太さ1／長さ3／間隔2。コードは異なりますがプライマリの数値は全て一致）、SSeeS／Alfajer（白・インナー 太さ1／長さ2／間隔2）、Karon／something／erde（白ドット 太さ2。Karonとsomethingはコードも同一）。aspasも白ドットで見た目は同じですが、本人配信Bot由来の固有コードのため別カードのままにしています。MunchkinとMeteorは色（シアン）・太さ1・間隔2まで同じですが、インナーの長さが4と3で異なるため別カードです。Derkeとf0rsakeNはBetter Buy掲載、SayonaraはBestGamers（2026-11-14）の数値表を採用しています。Meiy・zekkenはBetter Buy掲載コードと完全一致を確認済みです。Pacificの選手（Laz・Dep・SugarZ3ro・neth・Anthem・Medusa・SSeeS・Karon・Munchkin・Meteor・something・Jinggg）はすべてBetter Buy掲載です。t3xtureのコードはユーザー確認済みの実際のコード（Better Buy掲載とも一致）で、合同カードではLazのコードを代表として収録しています。aspasは日本のメディアRapidGamerが出典を比較検討し本人の配信Bot由来のドットを現行として採用していることを確認し、白ドットに差し替えています。erdeはChampions 2026決勝当日の日本の特集記事（E-Sports_GG等）が掲載した白ドットを採用しています。その他の選手はProSettings.net（2026年11月確認）等と照合しています。</p>
+      <div class="preset-grid" id="presetGridPro"></div>
+
+      <div class="presets-subhead">
+        <h3>人気コード</h3>
+      </div>
+      <p class="source-note">日本のまとめ記事で定番・おすすめとして紹介されているコードです。各カードに出典を明記しています。</p>
+      <div class="preset-grid" id="presetGridPopular"></div>
+      <p class="sub" style="margin-top:12px;">みんなのコードを投稿・共有できる掲示板は、今後のアップデートで対応予定です。</p>
+
+      <div class="valo-banner">
+        <span class="vb-badge">Valo Planet</span>
+        <div>
+          <p class="vb-title">プロの「中身」まで知りたい人へ</p>
+          <p>クロスヘア以外のプロ設定 ―― センシ（感度）・DPI・デバイス ―― や、自分の戦績まとめは、ManaLabのVALORANTトラッカー「Valo Planet」でチェックできます。</p>
+        </div>
+      </div>
+
+      <footer>
+        <span class="brand">Mana<span>Lab</span></span>
+        <span>VALORANTはRiot Games, Inc.の商標です。本ツールは非公式のファンメイドツールです。</span>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      "use strict";
+
+      /* ============ state ============ */
+      var PRESET_COLORS = [
+        { i: 0, name: "ホワイト", hex: "#FFFFFF" },
+        { i: 1, name: "グリーン", hex: "#00FF00" },
+        { i: 2, name: "イエローグリーン", hex: "#ADFF2F" },
+        { i: 3, name: "グリーンイエロー", hex: "#CFFF04" },
+        { i: 4, name: "イエロー", hex: "#FFFF00" },
+        { i: 5, name: "シアン", hex: "#00FFFF" },
+        { i: 6, name: "ピンク", hex: "#FF00FF" },
+        { i: 7, name: "レッド", hex: "#FF0000" }
+      ];
+
+      function defaultState() {
+        return {
+          colorIndex: 5, customColor: "#FF4655",
+          outlines: false, outlineThickness: 1, outlineOpacity: 0.5,
+          dot: false, dotThickness: 2, dotOpacity: 1,
+          inner: { show: true, length: 4, thickness: 1, offset: 2, opacity: 1, moveErr: false, fireErr: false },
+          outer: { show: false, length: 2, thickness: 1, offset: 6, opacity: 1, moveErr: false, fireErr: false }
+        };
+      }
+      var state = defaultState();
+      var errMode = "none";
+
+      function colorHex() {
+        if (state.colorIndex === 8) return state.customColor;
+        for (var k = 0; k < PRESET_COLORS.length; k++) if (PRESET_COLORS[k].i === state.colorIndex) return PRESET_COLORS[k].hex;
+        return "#FFFFFF";
+      }
+      function colorName() {
+        if (state.colorIndex === 8) return "カスタム";
+        for (var k = 0; k < PRESET_COLORS.length; k++) if (PRESET_COLORS[k].i === state.colorIndex) return PRESET_COLORS[k].name;
+        return "";
+      }
+
+      /* ============ code generation ============ */
+      function fmt(v) {
+        var n = Math.round(v * 100) / 100;
+        return String(n);
+      }
+      function lineKeys(p, pre, L) {
+        p.push(pre + "b", L.show ? "1" : "0");
+        if (!L.show) return;
+        p.push(pre + "t", String(L.thickness));
+        p.push(pre + "l", String(L.length));
+        p.push(pre + "v", String(L.length));
+        p.push(pre + "o", String(L.offset));
+        p.push(pre + "a", fmt(L.opacity));
+        p.push(pre + "m", L.moveErr ? "1" : "0");
+        p.push(pre + "f", L.fireErr ? "1" : "0");
+      }
+      function buildCode() {
+        var p = ["0", "P"];
+        if (state.colorIndex === 8) {
+          p.push("c", "8", "u", state.customColor.replace("#", "").toUpperCase() + "FF");
+        } else {
+          p.push("c", String(state.colorIndex));
+        }
+        p.push("h", state.outlines ? "1" : "0");
+        if (state.outlines) { p.push("t", String(state.outlineThickness), "o", fmt(state.outlineOpacity)); }
+        p.push("d", state.dot ? "1" : "0");
+        if (state.dot) { p.push("z", String(state.dotThickness), "a", fmt(state.dotOpacity)); }
+        lineKeys(p, "0", state.inner);
+        lineKeys(p, "1", state.outer);
+        return p.join(";");
+      }
+
+      /* ============ code parsing ============ */
+      function parseCode(str) {
+        if (!str) return null;
+        var tokens = str.trim().split(";").map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+        if (tokens.length < 3) return null;
+        var section = null, kv = {}, sawP = false;
+        for (var i = 0; i < tokens.length; i++) {
+          var t = tokens[i];
+          if (t === "P" || t === "A" || t === "S") { section = t; if (t === "P") sawP = true; continue; }
+          if (i === 0 && /^\d+$/.test(t)) continue;
+          var v = tokens[i + 1];
+          if (v === undefined) break;
+          if (section === "P") kv[t] = v;
+          i++;
+        }
+        if (!sawP) return null;
+        var st = defaultState();
+        function num(key, def, min, max) {
+          if (kv[key] === undefined) return def;
+          var n = parseFloat(kv[key]);
+          if (isNaN(n)) return def;
+          return Math.min(max, Math.max(min, n));
+        }
+        function on(key, def) {
+          if (kv[key] === undefined) return def;
+          return kv[key] !== "0";
+        }
+        // codes without a color key use VALORANT's default color (white), not the maker's working default
+        st.colorIndex = 0;
+        if (kv.c !== undefined) st.colorIndex = Math.min(8, Math.max(0, parseInt(kv.c, 10) || 0));
+        if (kv.u !== undefined && /^[0-9A-Fa-f]{6,8}$/.test(kv.u)) {
+          st.customColor = "#" + kv.u.slice(0, 6).toUpperCase();
+          st.colorIndex = 8;
+        }
+        // c;8 with no u value (e.g. t3xture's well-known code) is the white custom color
+        if (st.colorIndex === 8 && kv.u === undefined) st.customColor = "#FFFFFF";
+        st.outlines = on("h", false);
+        st.outlineThickness = Math.round(num("t", 1, 1, 6));
+        st.outlineOpacity = num("o", 0.5, 0, 1);
+        st.dot = on("d", false);
+        st.dotThickness = Math.round(num("z", 2, 1, 6));
+        st.dotOpacity = num("a", 1, 0, 1);
+        function readLine(pre, L) {
+          L.show = on(pre + "b", L.show);
+          L.thickness = Math.round(num(pre + "t", L.thickness, 1, 6));
+          L.length = Math.round(num(pre + "l", L.length, 0, 20));
+          L.offset = Math.round(num(pre + "o", L.offset, 0, 20));
+          L.opacity = num(pre + "a", L.opacity, 0, 1);
+          L.moveErr = on(pre + "m", false);
+          L.fireErr = on(pre + "f", false);
+        }
+        readLine("0", st.inner);
+        readLine("1", st.outer);
+        return st;
+      }
+
+      /* ============ drawing ============ */
+      function crosshairRects(st, mode) {
+        var rects = [];
+        function errExtra(L) {
+          if (mode === "move" && L.moveErr) return 5;
+          if (mode === "fire" && L.fireErr) return 9;
+          return 0;
+        }
+        function addLines(L) {
+          if (!L.show) return;
+          var gap = L.offset + errExtra(L), len = L.length, th = L.thickness;
+          rects.push({ x: gap, y: -th / 2, w: len, h: th, a: L.opacity });
+          rects.push({ x: -gap - len, y: -th / 2, w: len, h: th, a: L.opacity });
+          rects.push({ x: -th / 2, y: gap, w: th, h: len, a: L.opacity });
+          rects.push({ x: -th / 2, y: -gap - len, w: th, h: len, a: L.opacity });
+        }
+        addLines(st.inner);
+        addLines(st.outer);
+        if (st.dot) {
+          var s = st.dotThickness;
+          rects.push({ x: -s / 2, y: -s / 2, w: s, h: s, a: st.dotOpacity });
+        }
+        return rects;
+      }
+      function reachOf(st, mode) {
+        var r = 4;
+        [st.inner, st.outer].forEach(function (L) {
+          if (!L.show) return;
+          var extra = (mode === "move" && L.moveErr) ? 5 : (mode === "fire" && L.fireErr) ? 9 : 0;
+          r = Math.max(r, L.offset + extra + L.length, L.thickness);
+        });
+        if (st.dot) r = Math.max(r, st.dotThickness);
+        return r;
+      }
+      function drawCrosshair(ctx, st, cx, cy, scale, mode) {
+        var hex = (st.colorIndex === 8) ? st.customColor
+          : (function () { for (var k = 0; k < PRESET_COLORS.length; k++) if (PRESET_COLORS[k].i === st.colorIndex) return PRESET_COLORS[k].hex; return "#FFFFFF"; })();
+        var rects = crosshairRects(st, mode);
+        ctx.save();
+        ctx.translate(cx, cy);
+        if (st.outlines) {
+          var ot = st.outlineThickness * scale;
+          ctx.globalAlpha = st.outlineOpacity;
+          ctx.fillStyle = "#000000";
+          rects.forEach(function (r) {
+            ctx.fillRect(r.x * scale - ot, r.y * scale - ot, r.w * scale + ot * 2, r.h * scale + ot * 2);
+          });
+        }
+        ctx.fillStyle = hex;
+        rects.forEach(function (r) {
+          ctx.globalAlpha = r.a;
+          ctx.fillRect(r.x * scale, r.y * scale, r.w * scale, r.h * scale);
+        });
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      }
+      function drawScene(ctx, w, h, dark) {
+        var g = ctx.createLinearGradient(0, 0, 0, h);
+        if (dark) { g.addColorStop(0, "#24384e"); g.addColorStop(1, "#0b141f"); }
+        else { g.addColorStop(0, "#e6edf1"); g.addColorStop(1, "#a9bfcc"); }
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = dark ? "rgba(255,255,255,0.05)" : "rgba(15,25,35,0.06)";
+        ctx.fillRect(w * 0.06, h * 0.18, w * 0.2, h * 0.64);
+        ctx.fillRect(w * 0.74, h * 0.3, w * 0.18, h * 0.52);
+        ctx.fillStyle = dark ? "rgba(255,70,85,0.10)" : "rgba(15,25,35,0.05)";
+        ctx.fillRect(w * 0.38, h * 0.62, w * 0.24, h * 0.2);
+        ctx.fillStyle = dark ? "rgba(0,0,0,0.25)" : "rgba(15,25,35,0.08)";
+        ctx.fillRect(0, h * 0.82, w, h * 0.18);
+      }
+      function fitCanvas(cv) {
+        var dpr = window.devicePixelRatio || 1;
+        var w = cv.clientWidth, h = cv.clientHeight;
+        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+          cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        }
+        var ctx = cv.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx: ctx, w: w, h: h };
+      }
+      function renderPreview(cv, dark) {
+        var f = fitCanvas(cv);
+        drawScene(f.ctx, f.w, f.h, dark);
+        var reach = reachOf(state, errMode);
+        var scale = Math.min(3.4, (Math.min(f.w, f.h) / 2 - 10) / reach);
+        drawCrosshair(f.ctx, state, f.w / 2, f.h / 2, scale, errMode);
+      }
+      function renderPreviews() {
+        renderPreview(document.getElementById("pvLight"), false);
+        renderPreview(document.getElementById("pvDark"), true);
+      }
+
+      /* ============ controls (generated) ============ */
+      function getPath(path) {
+        var parts = path.split(".");
+        var o = state;
+        for (var i = 0; i < parts.length; i++) o = o[parts[i]];
+        return o;
+      }
+      function setPath(path, v) {
+        var parts = path.split(".");
+        var o = state;
+        for (var i = 0; i < parts.length - 1; i++) o = o[parts[i]];
+        o[parts[parts.length - 1]] = v;
+      }
+
+      var SECTIONS = [
+        {
+          title: "センタードット", toggle: { path: "dot", label: "ドットを表示" },
+          sliders: [
+            { path: "dotThickness", label: "太さ", min: 1, max: 6, step: 1 },
+            { path: "dotOpacity", label: "不透明度", min: 0, max: 1, step: 0.05, pct: true }
+          ]
+        },
+        {
+          title: "アウトライン", toggle: { path: "outlines", label: "アウトラインを表示" },
+          sliders: [
+            { path: "outlineThickness", label: "太さ", min: 1, max: 6, step: 1 },
+            { path: "outlineOpacity", label: "不透明度", min: 0, max: 1, step: 0.05, pct: true }
+          ]
+        },
+        {
+          title: "内側ライン", toggle: { path: "inner.show", label: "内側ラインを表示" },
+          sliders: [
+            { path: "inner.length", label: "長さ", min: 0, max: 20, step: 1 },
+            { path: "inner.thickness", label: "太さ", min: 1, max: 6, step: 1 },
+            { path: "inner.offset", label: "間隔", min: 0, max: 20, step: 1 },
+            { path: "inner.opacity", label: "不透明度", min: 0, max: 1, step: 0.05, pct: true }
+          ],
+          toggles: [
+            { path: "inner.moveErr", label: "移動エラー" },
+            { path: "inner.fireErr", label: "射撃エラー" }
+          ]
+        },
+        {
+          title: "外側ライン", toggle: { path: "outer.show", label: "外側ラインを表示" },
+          sliders: [
+            { path: "outer.length", label: "長さ", min: 0, max: 20, step: 1 },
+            { path: "outer.thickness", label: "太さ", min: 1, max: 6, step: 1 },
+            { path: "outer.offset", label: "間隔", min: 0, max: 20, step: 1 },
+            { path: "outer.opacity", label: "不透明度", min: 0, max: 1, step: 0.05, pct: true }
+          ],
+          toggles: [
+            { path: "outer.moveErr", label: "移動エラー" },
+            { path: "outer.fireErr", label: "射撃エラー" }
+          ]
+        }
+      ];
+
+      var sliderInputs = []; // {def, range, num}
+      var toggleInputs = []; // {path, input, fieldsEl}
+
+      function buildControls() {
+        var host = document.getElementById("controlSections");
+        SECTIONS.forEach(function (sec) {
+          var panel = document.createElement("section");
+          panel.className = "panel";
+          var head = document.createElement("div");
+          head.className = "panel-head";
+          var h = document.createElement("h2");
+          h.textContent = sec.title;
+          head.appendChild(h);
+
+          var sw = document.createElement("label");
+          sw.className = "switch";
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          var lab = document.createElement("span");
+          lab.textContent = sec.toggle.label;
+          sw.appendChild(cb); sw.appendChild(lab);
+          head.appendChild(sw);
+          panel.appendChild(head);
+
+          var fields = document.createElement("div");
+          fields.className = "fields";
+          (sec.sliders || []).forEach(function (def) {
+            var row = document.createElement("div");
+            row.className = "row";
+            var l = document.createElement("label");
+            l.textContent = def.label;
+            var range = document.createElement("input");
+            range.type = "range"; range.min = def.min; range.max = def.max; range.step = def.step;
+            range.setAttribute("aria-label", sec.title + "：" + def.label);
+            var num = document.createElement("input");
+            num.type = "number"; num.min = def.min; num.max = def.max; num.step = def.step;
+            num.setAttribute("aria-label", sec.title + "：" + def.label + "（数値）");
+            row.appendChild(l); row.appendChild(range); row.appendChild(num);
+            fields.appendChild(row);
+            sliderInputs.push({ def: def, range: range, num: num });
+            range.addEventListener("input", function () {
+              setPath(def.path, parseFloat(range.value));
+              syncPair(def, range, num);
+              refresh(false);
+            });
+            num.addEventListener("change", function () {
+              var v = parseFloat(num.value);
+              if (isNaN(v)) v = def.pct ? 0 : def.min;
+              if (def.pct) v = Math.min(100, Math.max(0, v)) / 100;
+              else v = Math.min(def.max, Math.max(def.min, v));
+              setPath(def.path, v);
+              syncPair(def, range, num);
+              refresh(false);
+            });
+          });
+          if (sec.toggles) {
+            var tr = document.createElement("div");
+            tr.className = "toggle-row";
+            sec.toggles.forEach(function (tg) {
+              var s2 = document.createElement("label");
+              s2.className = "switch";
+              var c2 = document.createElement("input");
+              c2.type = "checkbox";
+              var l2 = document.createElement("span");
+              l2.textContent = tg.label;
+              s2.appendChild(c2); s2.appendChild(l2);
+              tr.appendChild(s2);
+              toggleInputs.push({ path: tg.path, input: c2 });
+              c2.addEventListener("change", function () { setPath(tg.path, c2.checked); refresh(false); });
+            });
+            fields.appendChild(tr);
+          }
+          panel.appendChild(fields);
+          host.appendChild(panel);
+
+          toggleInputs.push({ path: sec.toggle.path, input: cb, fieldsEl: fields });
+          cb.addEventListener("change", function () {
+            setPath(sec.toggle.path, cb.checked);
+            fields.classList.toggle("off", !cb.checked);
+            refresh(false);
+          });
+        });
+      }
+      function syncPair(def, range, num) {
+        var v = getPath(def.path);
+        range.value = v;
+        num.value = def.pct ? Math.round(v * 100) : v;
+      }
+      function syncAllControls() {
+        sliderInputs.forEach(function (s) { syncPair(s.def, s.range, s.num); });
+        toggleInputs.forEach(function (t) {
+          t.input.checked = !!getPath(t.path);
+          if (t.fieldsEl) t.fieldsEl.classList.toggle("off", !t.input.checked);
+        });
+        // number inputs show percent for opacity
+        sliderInputs.forEach(function (s) {
+          if (s.def.pct) { s.num.min = 0; s.num.max = 100; s.num.step = 5; }
+        });
+        syncSwatches();
+      }
+      /* ============ swatches ============ */
+      function buildSwatches() {
+        var host = document.getElementById("swatches");
+        PRESET_COLORS.forEach(function (c) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "swatch";
+          b.style.background = c.hex;
+          b.title = c.name;
+          b.setAttribute("aria-label", "カラー：" + c.name);
+          b.setAttribute("aria-pressed", "false");
+          b.dataset.index = c.i;
+          b.addEventListener("click", function () {
+            state.colorIndex = c.i;
+            refresh(true);
+          });
+          host.appendChild(b);
+        });
+      }
+      function syncSwatches() {
+        var btns = document.querySelectorAll(".swatch");
+        btns.forEach(function (b) {
+          b.setAttribute("aria-pressed", String(parseInt(b.dataset.index, 10) === state.colorIndex));
+        });
+        document.getElementById("colorName").textContent = colorName();
+        document.getElementById("colorHex").textContent = colorHex().toUpperCase();
+        document.getElementById("customColor").value = colorHex().toLowerCase();
+      }
+
+      /* ============ presets ============ */
+      var PRO_PRESETS = [
+        { name: "Laz／neth／t3xture", team: "ZETA DIVISION／DetonatioN FocusMe／Gen.G", note: "プライマリの見た目は3名同一（白・インナー 太さ1／長さ3／間隔2）／コードはLaz分（Better Buy掲載）を代表収録。ADS側の設定は選手により異なります", updated: "Better Buyで確認", code: "0;p;0;c;1;s;1;P;o;1;f;0;m;1;0t;1;0l;3;0a;1;0f;0;1b;0;A;c;7;h;0;d;1;z;3;m;1;0t;3;0l;2;0o;0;0a;0.5;0f;0;1b;0;S;s;0.5;o;1" },
+        { name: "Dep", team: "REJECT", note: "Better Buy掲載", updated: "Better Buyで確認", code: "0;s;1;P;u;FFA500FF;o;1;d;1;f;0;s;0;0b;0;1b;0;S;o;1" },
+        { name: "SugarZ3ro", team: "ZETA DIVISION", note: "Better Buy掲載", updated: "Better Buyで確認", code: "0;P;h;0;f;0;0l;3;0o;0;0a;1;0f;0;1b;0" },
+        { name: "Anthem", team: "DetonatioN FocusMe", note: "Better Buy掲載", updated: "Better Buyで確認", code: "0;p;0;s;1;P;c;1;h;0;0l;3;0o;2;0a;1;0f;0;1b;0;A;c;7;h;0;0l;2;0o;0;0a;1;0f;0;1b;0;S;o;1" },
+        { name: "Medusa", team: "DetonatioN FocusMe", note: "Better Buy掲載", updated: "Better Buyで確認", code: "0;p;0;s;1;P;c;8;u;000000FF;h;0;d;1;b;1;z;4;0b;0;1b;0;A;c;7;h;0;0l;2;0o;0;0a;1;0f;0;1b;0;S;o;1" },
+        { name: "SSeeS／Alfajer", team: "DetonatioN FocusMe／Fnatic", note: "プライマリの見た目は2名同一（白・インナー 太さ1／長さ2／間隔2）／コードはSSeeS分（Better Buy掲載）を代表収録。ADS側の設定は選手により異なります", updated: "Better Buyで確認", code: "0;P;o;1;0t;1;0l;2;0o;2;0a;1;0f;0;1t;0;1l;0;1o;0;1a;0" },
+        { name: "Meiy", team: "DetonatioN FocusMe", updated: "更新 2026-11-23", code: "0;s;1;P;c;8;u;005AFFFF;o;1;d;1;b;1;0b;0;1b;0;S;d;0" },
+        { name: "Karon／something／erde", team: "Gen.G／Paper Rex／LOUD", note: "プライマリの見た目は3名同一の白ドット（ドット太さ2）／Karonとsomethingは同一コード（Better Buy掲載）、erdeはChampions 2026使用の白ドット", updated: "Better Buyで確認", code: "0;s;1;P;o;1;d;1;0b;0;1b;0;S;d;0" },
+        { name: "Munchkin", team: "T1", note: "Better Buy掲載", updated: "Better Buyで確認", code: "0;P;c;5;h;0;0l;4;0o;2;0a;1;0f;0;1b;0" },
+        { name: "Meteor", team: "T1", note: "Better Buy掲載", updated: "Better Buyで確認", code: "0;P;c;5;h;0;0l;3;0o;2;0a;1;0f;0;1b;0" },
+        { name: "Jinggg", team: "Paper Rex", note: "Better Buy掲載", updated: "Better Buyで確認", code: "0;s;1;P;c;5;u;000000FF;o;1;f;0;0t;1;0l;2;0o;2;0a;1;0f;0;1b;0;S;c;5;t;000000FF;o;1" },
+        { name: "Derke", team: "Team Vitality", note: "Better Buy掲載", updated: "Better Buyで確認", code: "0;P;c;8;b;1;t;1;o;1;z;2;a;1;0t;2;0l;6;0v;6;0o;3;0a;0.8;0s;1;0e;1;1t;2;1l;2;1v;2;1o;10;1a;0.35;1s;1;1e;1;u;FFFFFF;d;1;h;1;0g;0;1g;0;0f;0;1f;1;0m;0;1m;1;0b;0;1b;0;m;0" },
+        { name: "Sayonara", team: "Team Vitality", note: "白クロス 2-2-1（BestGamersの数値表より）", updated: "2026-11-14（BestGamers）", code: "0;P;0l;2;0t;2;0o;1;0a;1;0f;0;1b;0" },
+        { name: "aspas", team: "MIBR", note: "白ドット（本人配信Bot由来）／旧情報の白クロスはProSettings転載のため差し替え", updated: "日本のソースで再確認", code: "0;P;o;1;d;1;f;0;0b;0;1b;0" },
+        { name: "f0rsakeN", team: "Paper Rex", note: "黒ドット（Better Buy掲載）", updated: "Better Buyで確認", code: "0;s;1;P;c;8;u;000000FF;o;1;d;1;b;1;z;1;a;0.27;s;0;0b;0;1b;0;S;c;0;t;000000FF;s;0.3;o;0.27" },
+        { name: "tkzin", team: "LOUD", note: "Champions 2026 優勝", updated: "更新 2026-10-19", code: "0;s;1;P;o;1;d;1;f;0;m;1;0l;1;0o;1;0a;1;0f;0;1t;0;1l;0;1o;0;1a;1;1m;0;1f;0" },
+        { name: "zekken", team: "MIBR", updated: "更新 2026-10-05", code: "0;s;1;P;c;1;t;2;o;1;d;1;0b;0;1b;0;S;b;1;c;8;s;0.823" }
+      ];
+      var POPULAR_PRESETS = [
+        { name: "定番1422", tag: "定番", note: "出典：Better Buyまとめ掲載", code: "0;P;h;0;m;1;0l;4;0o;2;0a;1;0f;0;1b;0" },
+        { name: "定番1422・シアン", tag: "定番", note: "出典：おすすめ記事で筆頭紹介", code: "0;s;1;P;c;5;h;0;0l;4;0o;2;0a;1;0f;0;1b;0" },
+        { name: "1420", tag: "定番", note: "出典：Better Buyまとめ掲載", code: "0;P;h;0;m;1;0l;4;0o;0;0a;1;0f;0;1b;0" },
+        { name: "1212・輪郭あり", tag: "定番", note: "出典：Better Buyまとめ掲載", code: "0;P;o;1;m;1;0t;1;0l;2;0o;2;0a;1;0f;0;1b;0" },
+        { name: "ドット", tag: "定番", note: "出典：Better Buyまとめ掲載", code: "0;P;o;1;d;1;m;1;0b;0;1b;0" },
+        { name: "初心者向け", tag: "おすすめ", note: "出典：Better Buyまとめ掲載", code: "0;P;o;1;f;0;0l;4;0o;2;0a;1;0f;0;1t;1;1l;1;1o;35;1a;1;1m;0;1f;0" }
+      ];
+      var presetCanvases = [];
+      function drawPresetCanvas(item) {
+        var f = fitCanvas(item.cv);
+        drawScene(f.ctx, f.w, f.h, true);
+        if (item.st) {
+          var reach = reachOf(item.st, "none");
+          var scale = Math.min(3.2, (Math.min(f.w, f.h) / 2 - 8) / reach);
+          drawCrosshair(f.ctx, item.st, f.w / 2, f.h / 2, scale, "none");
+        }
+      }
+      function buildPresetCard(pr, isPro, grid) {
+          var card = document.createElement("div");
+          card.className = "preset-card";
+          var cv = document.createElement("canvas");
+          cv.setAttribute("aria-hidden", "true");
+          card.appendChild(cv);
+          var meta = document.createElement("div");
+          meta.className = "preset-meta";
+          var nm = document.createElement("span");
+          nm.className = "preset-name"; nm.textContent = pr.name;
+          var tg = document.createElement("span");
+          tg.className = "preset-tag"; tg.textContent = isPro ? "プロ" : pr.tag;
+          meta.appendChild(nm); meta.appendChild(tg);
+          card.appendChild(meta);
+          if (isPro || pr.note) {
+            var detail = document.createElement("div");
+            detail.className = "preset-detail";
+            if (pr.team) {
+              var team = document.createElement("span");
+              team.className = "preset-team"; team.textContent = pr.team;
+              detail.appendChild(team);
+            }
+            if (pr.note) {
+              var note = document.createElement("span");
+              note.className = "preset-note"; note.textContent = pr.note;
+              detail.appendChild(note);
+            }
+            if (pr.updated) {
+              var date = document.createElement("span");
+              date.className = "preset-date"; date.textContent = pr.updated;
+              detail.appendChild(date);
+            }
+            card.appendChild(detail);
+          }
+          var btns = document.createElement("div");
+          btns.className = "preset-btns";
+          var use = document.createElement("button");
+          use.type = "button"; use.className = "btn primary small"; use.textContent = "使う";
+          use.addEventListener("click", function () {
+            var st = parseCode(pr.code);
+            if (st) { state = st; refresh(true); showToast("「" + pr.name + "」を読み込みました"); window.scrollTo({ top: 0, behavior: "smooth" }); }
+          });
+          var cp = document.createElement("button");
+          cp.type = "button"; cp.className = "btn ghost small"; cp.textContent = "コピー";
+          cp.addEventListener("click", function () { copyText(pr.code, "「" + pr.name + "」のコードをコピーしました"); });
+          btns.appendChild(use); btns.appendChild(cp);
+          card.appendChild(btns);
+          grid.appendChild(card);
+          // draw mini preview
+          var st2 = parseCode(pr.code);
+          var item = { cv: cv, st: st2 };
+          presetCanvases.push(item);
+          requestAnimationFrame(function () { drawPresetCanvas(item); });
+      }
+      function buildPresets() {
+        var gridPro = document.getElementById("presetGridPro");
+        PRO_PRESETS.forEach(function (pr) { buildPresetCard(pr, true, gridPro); });
+        var gridPop = document.getElementById("presetGridPopular");
+        POPULAR_PRESETS.forEach(function (pr) { buildPresetCard(pr, false, gridPop); });
+      }
+
+      /* ============ clipboard / toast ============ */
+      var toastTimer = null;
+      function showToast(msg) {
+        var t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+      }
+      function copyText(text, msg) {
+        function done() { showToast(msg || "コピーしました"); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+        } else fallback();
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) { showToast("コピーできませんでした"); }
+          document.body.removeChild(ta);
+        }
+      }
+
+      /* ============ image export ============ */
+      function exportImage() {
+        var W = 1200, H = 675;
+        var cv = document.createElement("canvas");
+        cv.width = W; cv.height = H;
+        var ctx = cv.getContext("2d");
+        drawScene(ctx, W, H, true);
+        var reach = reachOf(state, "none");
+        var scale = Math.min(6, (300) / reach);
+        drawCrosshair(ctx, state, W / 2, H / 2 - 16, scale, "none");
+        ctx.fillStyle = "rgba(236,232,225,0.92)";
+        ctx.font = "600 25px Oswald, sans-serif";
+        ctx.fillText("CROSSHAIR MAKER", 36, 52);
+        ctx.fillStyle = "#ff4655";
+        ctx.fillRect(36, 64, 54, 5);
+        ctx.fillStyle = "rgba(236,232,225,0.75)";
+        ctx.font = "15px ui-monospace, Menlo, monospace";
+        var code = buildCode();
+        var size = 15;
+        while (ctx.measureText(code).width > W - 72 && size > 9) { size -= 1; ctx.font = size + "px ui-monospace, Menlo, monospace"; }
+        ctx.fillText(code, 36, H - 30);
+        ctx.textAlign = "right";
+        ctx.font = "600 15px Oswald, sans-serif";
+        ctx.fillStyle = "rgba(236,232,225,0.6)";
+        ctx.fillText("by ManaLab", W - 36, 52);
+        ctx.textAlign = "left";
+        cv.toBlob(function (blob) {
+          if (!blob) { showToast("画像の生成に失敗しました"); return; }
+          var file = new File([blob], "valorant-crosshair.png", { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+            navigator.share({ files: [file], title: "VALORANTクロスヘア" }).catch(function () { download(blob); });
+          } else {
+            download(blob);
+          }
+        }, "image/png");
+        function download(blob) {
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "valorant-crosshair.png";
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+          showToast("画像を保存しました");
+        }
+      }
+
+      /* ============ refresh ============ */
+      function refresh(syncControls) {
+        if (syncControls) syncAllControls();
+        document.getElementById("codeOut").value = buildCode();
+        renderPreviews();
+      }
+
+      /* ============ init ============ */
+      buildControls();
+      buildSwatches();
+      buildPresets();
+
+      document.getElementById("customColor").addEventListener("input", function (e) {
+        state.customColor = e.target.value.toUpperCase();
+        state.colorIndex = 8;
+        refresh(false);
+        syncSwatches();
+      });
+      document.getElementById("btnCopy").addEventListener("click", function () {
+        copyText(buildCode(), "コードをコピーしました。ゲームに貼り付けてください");
+      });
+      document.getElementById("btnImport").addEventListener("click", function () {
+        var msg = document.getElementById("importMsg");
+        var st = parseCode(document.getElementById("importInput").value);
+        if (st) {
+          state = st;
+          refresh(true);
+          msg.textContent = "コードを読み込みました。";
+          msg.className = "msg ok";
+        } else {
+          msg.textContent = "読み込めませんでした。VALORANTのクロスヘアコードか確認してください。";
+          msg.className = "msg err";
+        }
+      });
+      document.getElementById("btnReset").addEventListener("click", function () {
+        state = defaultState();
+        refresh(true);
+        showToast("初期設定に戻しました");
+      });
+      document.getElementById("btnImage").addEventListener("click", exportImage);
+      document.querySelectorAll(".seg button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          errMode = b.dataset.err;
+          document.querySelectorAll(".seg button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+          renderPreviews();
+        });
+      });
+      var resizeTimer = null;
+      window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          renderPreviews();
+          presetCanvases.forEach(drawPresetCanvas);
+        }, 150);
+      });
+      refresh(true);
+    </script>
+  </body>
+</html>

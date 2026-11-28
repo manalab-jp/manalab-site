@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>センシ変換ツール by ManaLab — VALORANT / Apex / CS2 / OW2 感度変換</title>
+<meta name="description" content="VALORANT・Apex・CS2・Overwatch 2など主要FPS 10タイトルのマウス感度（センシ）を一括変換。cm/360・eDPIも表示。インストール不要・無料。"><meta property="og:title" content="センシ変換ツール by ManaLab — VALORANT / Apex / CS2 / OW2 感度変換"><meta property="og:description" content="VALORANT・Apex・CS2・Overwatch 2など主要FPS 10タイトルのマウス感度（センシ）を一括変換。cm/360・eDPIも表示。インストール不要・無料。"><meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#f4f4f2;
+    --surface:#ffffff;
+    --surface-2:#ececea;
+    --surface-3:#e2e2de;
+    --ink:#14161a;
+    --ink-2:#3d4149;
+    --muted:#6d727c;
+    --line:#d9d9d3;
+    --accent:#ff4655;
+    --accent-dark:#d92f3e;
+    --accent-soft:#ffe9eb;
+    --teal:#0e7a6d;
+    --teal-soft:#e0f2ef;
+    --amber:#b97a0f;
+    --amber-soft:#fdf0d5;
+    --shadow:0 10px 30px rgba(20,22,26,.08);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme: dark;
+      --bg:#0f1115;
+      --surface:#171a20;
+      --surface-2:#1f232c;
+      --surface-3:#262b36;
+      --ink:#f2f3f5;
+      --ink-2:#c9cdd4;
+      --muted:#969ca8;
+      --line:#2c313d;
+      --accent:#ff4655;
+      --accent-dark:#ff5c6a;
+      --accent-soft:#3a1d22;
+      --teal:#2fbfa9;
+      --teal-soft:#14332f;
+      --amber:#e0a83e;
+      --amber-soft:#38300f;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+    line-height:1.6;
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  button{font:inherit;cursor:pointer}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px 56px}
+
+  /* ---------- header ---------- */
+  header{padding:28px 0 6px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:"JetBrains Mono",ui-monospace,monospace;
+    font-size:15px;font-weight:800;letter-spacing:.06em;color:var(--ink);
+  }
+  .kicker em{font-style:normal;color:var(--accent)}
+  .kicker::before{content:"";width:22px;height:3px;background:var(--accent);display:inline-block}
+  h1{
+    margin:8px 0 6px;font-size:clamp(30px,6vw,46px);line-height:1.15;font-weight:900;letter-spacing:.01em;
+  }
+  h1 .thin{color:var(--muted);font-weight:700}
+  .lead{margin:0;color:var(--ink-2);font-size:15px;max-width:640px}
+  .lead strong{color:var(--ink)}
+
+  /* ---------- layout ---------- */
+  .grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:20px}
+  @media(min-width:920px){
+    .grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}
+  }
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px;
+  }
+  .card h2{margin:0 0 4px;font-size:17px;font-weight:900}
+  .card .sub{margin:0 0 16px;color:var(--muted);font-size:13px}
+
+  /* mode tabs */
+  .tabs{display:flex;gap:6px;background:var(--surface-2);border-radius:10px;padding:4px;margin-bottom:18px}
+  .tabs button{
+    flex:1;border:0;background:transparent;color:var(--ink-2);font-weight:700;font-size:14px;
+    border-radius:7px;padding:9px 6px;min-height:44px;
+  }
+  .tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+
+  label.flabel{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin:0 0 6px}
+  select,input[type="number"],input[type="text"]{
+    width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;
+    color:var(--ink);font:inherit;padding:10px 12px;outline:none;
+  }
+  select:focus,input:focus{border-color:var(--accent)}
+  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px;font-weight:700}
+  .big-input{
+    font-family:"JetBrains Mono",ui-monospace,monospace;font-size:30px;font-weight:800;
+    text-align:center;padding:12px 8px;letter-spacing:.01em;
+  }
+  .row2{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end}
+  @media(max-width:560px){ .row2{grid-template-columns:1fr 1fr} .swap-cell{grid-column:1/-1;order:3} }
+  .swap-cell{display:flex;justify-content:center;padding-bottom:2px}
+  .swap-btn{
+    width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface-2);
+    color:var(--ink);font-size:20px;display:flex;align-items:center;justify-content:center;
+  }
+  .swap-btn:active{transform:rotate(180deg)}
+  .swap-btn{transition:transform .25s}
+
+  .dpi-row{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
+  @media(min-width:560px){.dpi-row{grid-template-columns:1.2fr .8fr}}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{
+    border:1.5px solid var(--line);background:var(--surface);color:var(--ink-2);
+    border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;min-height:36px;
+    font-family:"JetBrains Mono",monospace;
+  }
+  .chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-dark)}
+  input[type="range"]{width:100%;accent-color:var(--accent);min-height:36px;padding:0;border:0}
+  .range-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:"JetBrains Mono",monospace;margin-top:-4px}
+
+  .presets{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
+  .presets p{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+  .preset-btns{display:flex;flex-wrap:wrap;gap:6px}
+  .preset-btns button{
+    border:1px solid var(--line);background:var(--surface-2);color:var(--ink);
+    border-radius:8px;padding:8px 12px;font-size:13px;font-weight:500;min-height:40px;text-align:left;
+  }
+  .preset-btns button b{font-family:"JetBrains Mono",monospace;font-weight:700}
+  .preset-btns button:hover{border-color:var(--accent)}
+
+  /* result */
+  .result-hero{
+    background:var(--ink);color:var(--bg);border-radius:12px;padding:18px;text-align:center;margin-bottom:14px;
+  }
+  @media (prefers-color-scheme: dark){ .result-hero{background:#232833;color:var(--ink)} }
+  .result-hero .r-label{font-size:12px;font-weight:700;letter-spacing:.1em;opacity:.65;margin:0}
+  .result-hero .r-value{
+    font-family:"JetBrains Mono",monospace;font-size:clamp(44px,9vw,60px);font-weight:800;line-height:1.1;margin:2px 0 0;
+  }
+  .result-hero .r-game{font-size:14px;font-weight:700;margin:0;opacity:.85}
+  .copy-main{
+    width:100%;border:0;border-radius:10px;background:var(--accent);color:#fff;
+    font-weight:900;font-size:16px;padding:13px;min-height:50px;
+  }
+  .copy-main:active{background:var(--accent-dark)}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .stat{background:var(--surface-2);border-radius:10px;padding:12px 14px}
+  .stat .s-label{font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--muted);margin:0}
+  .stat .s-value{font-family:"JetBrains Mono",monospace;font-size:22px;font-weight:800;margin:1px 0 0;line-height:1.25}
+  .stat .s-note{font-size:11px;color:var(--muted);margin:0}
+
+  /* sens zone meter */
+  .meter{margin-top:16px}
+  .meter-track{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--teal) 0 33%,#d9b23a 33% 62%,var(--accent) 62% 100%)}
+  .meter-pin{
+    position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--surface);
+    border:3px solid var(--ink);transform:translate(-50%,-50%);transition:left .15s;box-shadow:0 1px 5px rgba(0,0,0,.3);
+  }
+  .meter-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px;font-weight:700}
+  .zone-text{margin:8px 0 0;font-size:13px;color:var(--ink-2)}
+  .zone-text b{color:var(--ink)}
+
+  /* all games table */
+  .game-list{display:flex;flex-direction:column}
+  .game-row{
+    display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;
+    padding:11px 2px;border-bottom:1px solid var(--line);
+  }
+  .game-row:last-child{border-bottom:0}
+  .game-row.is-from{opacity:.45}
+  .g-name{font-weight:700;font-size:14px}
+  .g-name small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+  .g-val{font-family:"JetBrains Mono",monospace;font-size:26px;font-weight:800;text-align:right;line-height:1.2}
+  .g-name{font-size:15px}
+  .g-copy{
+    border:1.5px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:8px;
+    font-size:12px;font-weight:700;padding:7px 12px;min-height:38px;min-width:64px;
+  }
+  .g-copy.copied{border-color:var(--teal);color:var(--teal)}
+  .copy-all{
+    width:100%;margin-top:14px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);
+    border-radius:10px;font-weight:900;padding:11px;min-height:48px;font-size:14px;
+  }
+
+  /* lower sections */
+  .lower{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+  @media(min-width:920px){.lower{grid-template-columns:1fr 1fr}}
+  .ref-table{width:100%;border-collapse:collapse;font-size:13px}
+  .ref-table th,.ref-table td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .ref-table th{font-size:11px;letter-spacing:.06em;color:var(--muted)}
+  .ref-table td.num{font-family:"JetBrains Mono",monospace;font-weight:700;white-space:nowrap}
+  .ref-table tr:last-child td{border-bottom:0}
+  .faq details{border-bottom:1px solid var(--line);padding:4px 0}
+  .faq details:last-child{border-bottom:0}
+  .faq summary{font-weight:700;font-size:14px;padding:10px 2px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"＋";color:var(--accent);font-weight:900;flex:none}
+  .faq details[open ] summary::after{content:"−"}
+  .faq p{margin:0 2px 12px;font-size:13.5px;color:var(--ink-2)}
+  .note-box{background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--ink-2);margin-top:14px}
+  .note-box b{color:var(--ink)}
+  footer{margin-top:26px;color:var(--muted);font-size:12px;text-align:center}
+  footer p{margin:0}
+  .footer-brand{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;font-weight:800;letter-spacing:.08em;color:var(--ink);margin-bottom:4px}
+  .footer-brand span{color:var(--accent)}
+  /* sister tool banner */
+  .tool-link{
+    display:flex;align-items:center;gap:14px;margin-top:18px;
+    background:var(--accent-soft);border-radius:10px;padding:14px 16px;
+    color:var(--ink);text-decoration:none;
+  }
+  .tool-link:active{opacity:.85}
+  .tool-link-body{flex:1;min-width:0}
+  .tool-link-title{display:block;font-weight:900;font-size:15px;line-height:1.4}
+  .tool-link-sub{display:block;font-size:12.5px;color:var(--ink-2);margin-top:2px;line-height:1.55}
+  .tool-link-arrow{flex:none;font-size:20px;font-weight:900;color:var(--accent)}
+
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);z-index:50;
+    background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;
+    padding:11px 20px;border-radius:999px;box-shadow:var(--shadow);transition:transform .25s;pointer-events:none;
+    max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0)}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="kicker">Mana<em>Lab</em></span>
+    <h1>センシ変換ツール<br><span class="thin">ゲームを変えても、振り向きは同じ。</span></h1>
+    <p class="lead">対応ゲームは<strong>主要FPSの10タイトルだけ</strong>に厳選。感度を<strong>入力した瞬間に変換</strong>され、全ゲーム分が大きな文字の一覧で一目で読めます。変換ボタンも登録もなし、タップでそのままコピーできます。</p>
+  </header>
+
+  <div class="grid">
+    <!-- ============ converter ============ -->
+    <section class="card" aria-label="変換">
+      <div class="tabs" role="tablist" aria-label="入力モード">
+        <button type="button" role="tab" id="tab-game" aria-selected="true">ゲーム感度から</button>
+        <button type="button" role="tab" id="tab-cm" aria-selected="false">cm/360° から</button>
+      </div>
+
+      <!-- mode: game -->
+      <div id="mode-game">
+        <div class="row2">
+          <div>
+            <label class="flabel" for="fromGame">変換元ゲーム</label>
+            <select id="fromGame"></select>
+          </div>
+          <div class="swap-cell">
+            <button type="button" class="swap-btn" id="swapBtn" aria-label="変換元と変換先を入れ替える" title="入れ替える">⇄</button>
+          </div>
+          <div>
+            <label class="flabel" for="toGame">変換先ゲーム</label>
+            <select id="toGame"></select>
+          </div>
+        </div>
+
+        <div style="margin-top:16px">
+          <label class="flabel" for="sensInput">変換元の感度（ゲーム内設定値）</label>
+          <input class="big-input" type="number" id="sensInput" inputmode="decimal" step="any" min="0" value="0.35" />
+          <input type="range" id="sensSlider" min="0.05" max="1.2" step="0.005" value="0.35" aria-label="感度スライダー" />
+          <div class="range-meta"><span id="sliderMin">0.05</span><span>スライダーで微調整</span><span id="sliderMax">1.20</span></div>
+        </div>
+      </div>
+
+      <!-- mode: cm -->
+      <div id="mode-cm" class="hidden">
+        <label class="flabel" for="cmInput">振り向き（cm / 360°）— マウスを360°回転させるのに必要な距離</label>
+        <input class="big-input" type="number" id="cmInput" inputmode="decimal" step="any" min="0" value="46.7" />
+        <input type="range" id="cmSlider" min="10" max="100" step="0.5" value="46.7" aria-label="cm/360スライダー" />
+        <div class="range-meta"><span>10cm（ハイセンシ）</span><span>スライダーで調整</span><span>100cm（ローセンシ）</span></div>
+        <p style="font-size:13px;color:var(--muted);margin:10px 0 0">変換先ゲームは右（下）の結果と全ゲーム一覧に反映されます。変換先は上のタブを戻したときの選択が使われます。</p>
+      </div>
+
+      <div class="dpi-row">
+        <div>
+          <label class="flabel" for="dpiInput">マウス DPI</label>
+          <input class="mono" type="number" id="dpiInput" inputmode="numeric" step="any" min="0" value="800" style="font-size:20px;font-weight:700;text-align:center" />
+          <div class="chips" id="dpiChips">
+            <button type="button" class="chip" data-dpi="400">400</button>
+            <button type="button" class="chip on" data-dpi="800">800</button>
+            <button type="button" class="chip" data-dpi="1600">1600</button>
+            <button type="button" class="chip" data-dpi="3200">3200</button>
+          </div>
+        </div>
+        <div>
+          <label class="flabel">eDPI（DPI × 感度）</label>
+          <div class="stat" style="margin:0">
+            <p class="s-value" id="edpiValue">280</p>
+            <p class="s-note" id="edpiNote">変換元ゲーム基準</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="presets">
+        <p>よく使う設定を入れてみる</p>
+        <div class="preset-btns">
+          <button type="button" data-preset='{"game":"valorant","sens":0.25,"dpi":800}'>VALORANT ローセンシ <b>0.25 / 800</b></button>
+          <button type="button" data-preset='{"game":"valorant","sens":0.35,"dpi":800}'>VALORANT ミドル <b>0.35 / 800</b></button>
+          <button type="button" data-preset='{"game":"valorant","sens":0.5,"dpi":800}'>VALORANT ハイセンシ <b>0.50 / 800</b></button>
+          <button type="button" data-preset='{"game":"apex","sens":1.5,"dpi":800}'>Apex ミドル <b>1.5 / 800</b></button>
+          <button type="button" data-preset='{"game":"cs2","sens":2.0,"dpi":400}'>CS2 定番 <b>2.0 / 400</b></button>
+          <button type="button" data-preset='{"game":"fortnite","sens":8.0,"dpi":800}'>Fortnite 定番 <b>X 8.0% / 800</b></button>
+          <button type="button" data-preset='{"game":"siege","sens":10,"dpi":800}'>Siege 定番 <b>10 / 800</b></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ result ============ -->
+    <section class="card" aria-label="変換結果">
+      <div class="result-hero">
+        <p class="r-label">変換結果</p>
+        <p class="r-value" id="resultValue">1.114</p>
+        <p class="r-game" id="resultGame">Apex Legends の感度</p>
+      </div>
+      <button type="button" class="copy-main" id="copyMain">この感度をコピーする</button>
+
+      <div class="stats">
+        <div class="stat">
+          <p class="s-label">振り向き cm / 360°</p>
+          <p class="s-value" id="statCm">48.9<span style="font-size:13px;font-weight:500"> cm</span></p>
+          <p class="s-note">どのゲームでも共通の物理量</p>
+        </div>
+        <div class="stat">
+          <p class="s-label">半回転 cm / 180°</p>
+          <p class="s-value" id="statCm180">24.4<span style="font-size:13px;font-weight:500"> cm</span></p>
+          <p class="s-note">後ろを振り向く距離の目安</p>
+        </div>
+        <div class="stat">
+          <p class="s-label">振り向き inch / 360°</p>
+          <p class="s-value" id="statInch">19.2<span style="font-size:13px;font-weight:500"> in</span></p>
+          <p class="s-note">海外設定サイトで見かける表記</p>
+        </div>
+        <div class="stat">
+          <p class="s-label">マウスパッド使用幅の目安</p>
+          <p class="s-value" id="statPad">—</p>
+          <p class="s-note" id="statPadNote">180°分が収まるかで判定</p>
+        </div>
+      </div>
+
+      <div class="meter" aria-label="センシ帯">
+        <div class="meter-track"><div class="meter-pin" id="meterPin" style="left:45%"></div></div>
+        <div class="meter-labels"><span>ローセンシ</span><span>ミドル</span><span>ハイセンシ</span></div>
+        <p class="zone-text" id="zoneText"></p>
+      </div>
+
+      <a class="tool-link" href="turn-3d.html" target="_blank" rel="noopener">
+        <span class="tool-link-body">
+          <span class="tool-link-title">振り向きの距離を3Dで見る</span>
+          <span class="tool-link-sub">いまの感度で180°振り向くと、マウスはどれだけ動く？ 姉妹ツール「振り向き3Dビジュアライザー」で立体的に確認できます。</span>
+        </span>
+        <span class="tool-link-arrow" aria-hidden="true">→</span>
+      </a>
+    </section>
+  </div>
+
+  <!-- ============ all games ============ -->
+  <section class="card" style="margin-top:16px" aria-label="全ゲーム変換一覧">
+    <h2>全ゲーム変換一覧</h2>
+    <p class="sub">いまの振り向き（cm/360°）のまま各ゲームで使う場合の感度です。行のコピーでそのまま使えます。</p>
+    <div class="game-list" id="gameList"></div>
+    <button type="button" class="copy-all" id="copyAll">全ゲーム分をまとめてコピー</button>
+    <div class="note-box">
+      <b>タイトルごとの前提：</b>
+      THE FINALS はマウス感度（0〜100スケール）、Marvel Rivals は水平感度、Rainbow Six Siege は感度倍率（MouseSensitivityMultiplierUnit）初期値 0.02 の腰撃ち感度、PUBG は一般感度、Fortnite は X軸感度（%）で計算しています。倍率系の設定を初期値から変えているタイトルでは、そのぶん実感がずれます。
+    </div>
+    <div class="note-box" style="background:var(--teal-soft)">
+      <b>Apex の ADS（エイム時）について：</b>
+      Apex は「エイム時の感度倍率」が初期値 1.0 のとき、腰撃ちと同じ振り向き感覚でスコープを覗けます。倍率を変えている場合は、その倍率ぶんだけ ADS 中の振り向きが変わります。VALORANT の ADS 感度倍率・スコープ感度倍率も初期値は 1.0 で、同じ考え方です。
+    </div>
+  </section>
+
+  <div class="lower">
+    <section class="card" aria-label="eDPIの目安">
+      <h2>eDPI の目安（プロ〜上級者の分布）</h2>
+      <p class="sub">自分の eDPI がどの辺にいるかの物差しに。タイトルごとに適正帯が違います。</p>
+      <table class="ref-table">
+        <thead><tr><th>ゲーム</th><th>eDPI の目安帯</th><th>感度の傾向</th></tr></thead>
+        <tbody>
+          <tr><td><b>VALORANT</b></td><td class="num">200 〜 400</td><td>ロー〜ミドル中心。精密な置きエイム重視</td></tr>
+          <tr><td><b>CS2</b></td><td class="num">600 〜 1000</td><td>（感度×DPI）表記上は大きめ。実態は VALORANT と近い帯</td></tr>
+          <tr><td><b>Apex Legends</b></td><td class="num">1000 〜 1800</td><td>近距離のトラッキングが多いぶんやや高め</td></tr>
+          <tr><td><b>Overwatch 2</b></td><td class="num">3000 〜 5000</td><td>上下動と高速な振り向きが多く高め</td></tr>
+          <tr><td><b>CoD / Warzone</b></td><td class="num">3000 〜 5000</td><td>OW2 と近い帯。パッド勢とは別物差し</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0">※ eDPI は「DPI × ゲーム内感度」。ゲームごとに感度1あたりの回転量（yaw）が違うため、eDPI の数字はタイトルをまたいで直接比べられません。タイトル間で比べるときは cm/360° を使ってください。</p>
+    </section>
+
+    <section class="card faq" aria-label="よくある疑問">
+      <h2>よくある疑問</h2>
+      <p class="sub">変換の仕組みと、つまずきやすい点だけ。</p>
+      <details>
+        <summary>なぜゲームごとに感度の数字が全然違うの？</summary>
+        <p>ゲームごとに「感度1でマウス1カウントあたり何度回転するか（yaw）」が違うためです。たとえば VALORANT と CS2 では約3.18倍の差があり、同じ振り向きでも数字は大きく変わります。このツールは各ゲームの yaw を使って、振り向き（cm/360°）が一致するように変換しています。</p>
+      </details>
+      <details>
+        <summary>DPI を変えたら感度も変えるべき？</summary>
+        <p>DPI を2倍にしたら、ゲーム内感度を半分にすれば振り向きは同じになります（eDPI が同じになるため）。このツールで DPI を入力し直すと、同じ振り向きになる感度がそのまま出ます。</p>
+      </details>
+      <details>
+        <summary>cm/360° って何？なぜ便利なの？</summary>
+        <p>マウスを何cm動かすと視点が1回転するか、という物理量です。ゲームや DPI に依存しないので、「自分のセンシは約49cm」のように覚えておくと、どのゲームに行っても・DPI を変えても一瞬で元の感覚に戻せます。</p>
+      </details>
+      <details>
+        <summary>変換したのに微妙に感覚が違う気がする</summary>
+        <p>振り向きは一致していても、FOV（視野角）や ADS 倍率、ゲーム側の加速設定で体感は変わります。まず変換値で数試合プレイして、気になる場合は ±5% 程度の範囲で微調整するのがおすすめです。Windows の「ポインターの精度を高める」はオフが前提です。</p>
+      </details>
+      <details>
+        <summary>小数点以下は何桁まで入れればいい？</summary>
+        <p>VALORANT と CS2 は小数第3位まで、Overwatch 2・CoD・Marvel Rivals は第2位まで、Fortnite は第1位（0.1%刻み）が設定可能です。Apex はゲーム内だと第1位まで（config ファイルでは細かく指定可能）、Rainbow Six Siege と PUBG はゲーム内では整数のみなので、一覧の小数第1位を四捨五入して入れてください。一覧では各タイトルの事情に合わせて表示しています。</p>
+      </details>
+    </section>
+  </div>
+
+  <footer>
+    <p class="footer-brand">Mana<span>Lab</span></p>
+    <p>センシ変換ツール by ManaLab — 変換は各ゲームの yaw 値をもとに、振り向き（cm/360°）が一致するよう計算しています。</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  // yaw: 感度1のとき 1カウントあたりの回転角(度)。cm/360 = 914.4 / (yaw × 感度 × DPI)
+  var GAMES = {
+    valorant:{ name:"VALORANT",        yaw:0.07,    decimals:3, sliderMax:1.2,  sliderMin:0.05, scale:"ゲーム内感度" },
+    apex:    { name:"Apex Legends",    yaw:0.022,   decimals:3, sliderMax:4.0,  sliderMin:0.1,  scale:"マウス感度" },
+    cs2:     { name:"CS2",             yaw:0.022,   decimals:3, sliderMax:4.0,  sliderMin:0.1,  scale:"マウス感度" },
+    ow2:     { name:"Overwatch 2",     yaw:0.0066,  decimals:2, sliderMax:15,   sliderMin:0.5,  scale:"マウス感度" },
+    finals:  { name:"THE FINALS",      yaw:0.0007,  decimals:1, sliderMax:80,   sliderMin:5,    scale:"マウス感度（0〜100）" },
+    marvel:  { name:"Marvel Rivals",   yaw:0.007,   decimals:2, sliderMax:8,    sliderMin:0.5,  scale:"水平感度" },
+    siege:   { name:"Rainbow Six Siege", yaw:0.00242, decimals:1, sliderMax:50, sliderMin:1,    scale:"腰撃ち感度（倍率0.02前提）" },
+    pubg:    { name:"PUBG",            yaw:0.00055, decimals:1, sliderMax:80,   sliderMin:10,   scale:"一般感度" },
+    fortnite:{ name:"Fortnite",        yaw:0.0038,  decimals:1, sliderMax:20,   sliderMin:1,    scale:"X軸感度（%）", suffix:"%" },
+    cod:     { name:"CoD / Warzone",   yaw:0.0066,  decimals:2, sliderMax:15,   sliderMin:0.5,  scale:"マウス感度" }
+  };
+  var ORDER = ["valorant","apex","cs2","ow2","finals","marvel","siege","pubg","fortnite","cod"];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var fromGame=$("fromGame"), toGame=$("toGame"), sensInput=$("sensInput"), sensSlider=$("sensSlider"),
+      dpiInput=$("dpiInput"), cmInput=$("cmInput"), cmSlider=$("cmSlider"),
+      resultValue=$("resultValue"), resultGame=$("resultGame"),
+      edpiValue=$("edpiValue"), edpiNote=$("edpiNote"),
+      statCm=$("statCm"), statCm180=$("statCm180"), statInch=$("statInch"),
+      statPad=$("statPad"), statPadNote=$("statPadNote"),
+      meterPin=$("meterPin"), zoneText=$("zoneText"),
+      gameList=$("gameList"), toast=$("toast"),
+      sliderMin=$("sliderMin"), sliderMax=$("sliderMax");
+
+  var mode = "game"; // "game" | "cm"
+  var toastTimer = null;
+
+  ORDER.forEach(function(id){
+    var o1=document.createElement("option"); o1.value=id; o1.textContent=GAMES[id].name; fromGame.appendChild(o1);
+    var o2=document.createElement("option"); o2.value=id; o2.textContent=GAMES[id].name; toGame.appendChild(o2);
+  });
+  fromGame.value="valorant"; toGame.value="apex";
+
+  function fmt(gameId, v){
+    if(!isFinite(v)) return "—";
+    return v.toFixed(GAMES[gameId].decimals);
+  }
+  function num(el, fallback){
+    var v=parseFloat(el.value);
+    return (isFinite(v) && v>0) ? v : fallback;
+  }
+  function cmFromSens(gameId, sens, dpi){ return 914.4 / (GAMES[gameId].yaw * sens * dpi); }
+  function sensFromCm(gameId, cm, dpi){ return 914.4 / (GAMES[gameId].yaw * cm * dpi); }
+  function convertSens(fromId, sens, toId){ return sens * GAMES[fromId].yaw / GAMES[toId].yaw; }
+
+  function currentCm(){
+    var dpi=num(dpiInput,800);
+    if(mode==="cm"){ return num(cmInput, 48.9); }
+    return cmFromSens(fromGame.value, num(sensInput,0.35), dpi);
+  }
+
+  function showToast(msg){
+    toast.textContent=msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ toast.classList.remove("show"); },1800);
+  }
+  function copyText(text, msg){
+    function done(){ showToast(msg||("コピーしました: "+text)); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }catch(e){ showToast("コピーできませんでした"); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function render(){
+    var dpi=num(dpiInput,800);
+    var cm=currentCm();
+    var toId=toGame.value;
+    var toSens=sensFromCm(toId, cm, dpi);
+
+    resultValue.textContent=fmt(toId, toSens)+(GAMES[toId].suffix||"");
+    resultGame.textContent=GAMES[toId].name+" の感度（"+GAMES[toId].scale+"）";
+
+    // eDPI: 変換元基準（cmモードでは変換先基準で表示）
+    if(mode==="cm"){
+      edpiValue.textContent=Math.round(dpi*toSens).toLocaleString("ja-JP");
+      edpiNote.textContent=GAMES[toId].name+" 基準";
+    }else{
+      var s=num(sensInput,0.35);
+      edpiValue.textContent=Math.round(dpi*s).toLocaleString("ja-JP");
+      edpiNote.textContent=GAMES[fromGame.value].name+" 基準";
+    }
+
+    statCm.innerHTML=cm.toFixed(1)+'<span style="font-size:13px;font-weight:500"> cm</span>';
+    statCm180.innerHTML=(cm/2).toFixed(1)+'<span style="font-size:13px;font-weight:500"> cm</span>';
+    statInch.innerHTML=(cm/2.54).toFixed(1)+'<span style="font-size:13px;font-weight:500"> in</span>';
+
+    // pad width judgement by 180cm need
+    var need=cm/2;
+    if(need<=20){ statPad.textContent="小型でもOK"; statPadNote.textContent="180°に約"+need.toFixed(0)+"cm。幅30cm級でも余裕"; }
+    else if(need<=30){ statPad.textContent="中型〜"; statPadNote.textContent="180°に約"+need.toFixed(0)+"cm。幅40cm級が安心"; }
+    else if(need<=40){ statPad.textContent="大型推奨"; statPadNote.textContent="180°に約"+need.toFixed(0)+"cm。幅45cm級が欲しい"; }
+    else { statPad.textContent="特大推奨"; statPadNote.textContent="180°に約"+need.toFixed(0)+"cm。置き直し前提のローセンシ"; }
+
+    // meter: left = low sens (large cm), right = high sens (small cm). Log scale 10..100cm, inverted.
+    var pct=100-(Math.log(cm)-Math.log(10))/(Math.log(100)-Math.log(10))*100;
+    pct=Math.max(2,Math.min(98,pct));
+    meterPin.style.left=pct+"%";
+    if(cm>=45){ zoneText.innerHTML="<b>ローセンシ帯</b>（"+cm.toFixed(1)+"cm/360°）。置きエイムと遠距離の安定感が強み。近距離の振り向きはマウスパッドの広さが要ります。"; }
+    else if(cm>=28){ zoneText.innerHTML="<b>ミドルセンシ帯</b>（"+cm.toFixed(1)+"cm/360°）。安定感と振り向きやすさのバランス型。多くのタイトルで無理なく使える帯です。"; }
+    else { zoneText.innerHTML="<b>ハイセンシ帯</b>（"+cm.toFixed(1)+"cm/360°）。振り向きと近距離対応が速いぶん、遠距離の微調整は難しめ。小さなブレが出やすい帯です。"; }
+
+    // slider sync (game mode)
+    if(mode==="game"){
+      var g=GAMES[fromGame.value];
+      sensSlider.min=g.sliderMin; sensSlider.max=g.sliderMax;
+      sensSlider.step=(g.sliderMax-g.sliderMin)/400;
+      sliderMin.textContent=g.sliderMin.toFixed(2);
+      sliderMax.textContent=g.sliderMax.toFixed(2);
+      var sv=num(sensInput,0.35);
+      if(document.activeElement!==sensSlider){ sensSlider.value=Math.max(g.sliderMin,Math.min(g.sliderMax,sv)); }
+    } else {
+      if(document.activeElement!==cmSlider){ cmSlider.value=Math.max(10,Math.min(100,cm)); }
+      if(document.activeElement!==cmInput){ cmInput.value=cm.toFixed(1); }
+    }
+
+    // all games list
+    gameList.innerHTML="";
+    ORDER.forEach(function(id){
+      var v=sensFromCm(id, cm, dpi);
+      var row=document.createElement("div");
+      row.className="game-row"+(mode==="game" && id===fromGame.value ? " is-from":"");
+      var name=document.createElement("div"); name.className="g-name";
+      name.textContent=GAMES[id].name;
+      var small=document.createElement("small");
+      small.textContent=GAMES[id].scale+" ・ eDPI "+Math.round(dpi*v).toLocaleString("ja-JP")+(mode==="game" && id===fromGame.value ? " ・ 変換元":"");
+      name.appendChild(small);
+      var val=document.createElement("div"); val.className="g-val"; val.textContent=fmt(id,v)+(GAMES[id].suffix||"");
+      var btn=document.createElement("button"); btn.type="button"; btn.className="g-copy"; btn.textContent="コピー";
+      btn.setAttribute("aria-label", GAMES[id].name+" の感度 "+fmt(id,v)+" をコピー");
+      btn.addEventListener("click", function(){
+        copyText(fmt(id,v), GAMES[id].name+" の感度 "+fmt(id,v)+" をコピーしました");
+        btn.textContent="✓ 済み"; btn.classList.add("copied");
+        setTimeout(function(){ btn.textContent="コピー"; btn.classList.remove("copied"); },1400);
+      });
+      row.appendChild(name); row.appendChild(val); row.appendChild(btn);
+      gameList.appendChild(row);
+    });
+
+    // dpi chips highlight
+    var chips=document.querySelectorAll("#dpiChips .chip");
+    chips.forEach(function(c){ c.classList.toggle("on", parseFloat(c.getAttribute("data-dpi"))===dpi); });
+  }
+
+  function syncSliderRange(){ render(); }
+
+  // events
+  fromGame.addEventListener("change", function(){
+    // keep same physical sens: rewrite sens input to same cm under new game? No:
+    // changing source game means the typed number now belongs to the new game. Keep number, just re-render + slider range.
+    syncSliderRange();
+  });
+  toGame.addEventListener("change", render);
+  sensInput.addEventListener("input", render);
+  dpiInput.addEventListener("input", render);
+  cmInput.addEventListener("input", render);
+  sensSlider.addEventListener("input", function(){ sensInput.value=parseFloat(sensSlider.value).toFixed(3); render(); });
+  cmSlider.addEventListener("input", function(){ cmInput.value=parseFloat(cmSlider.value).toFixed(1); render(); });
+
+  $("swapBtn").addEventListener("click", function(){
+    if(mode==="cm"){ showToast("cm/360° モードでは入れ替えは不要です"); return; }
+    var f=fromGame.value, t=toGame.value;
+    var cur=num(sensInput,0.35);
+    var converted=convertSens(f, cur, t);
+    fromGame.value=t; toGame.value=f;
+    sensInput.value=converted.toFixed(GAMES[t].decimals);
+    render();
+  });
+
+  document.querySelectorAll("#dpiChips .chip").forEach(function(c){
+    c.addEventListener("click", function(){ dpiInput.value=c.getAttribute("data-dpi"); render(); });
+  });
+
+  document.querySelectorAll("[data-preset]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p=JSON.parse(b.getAttribute("data-preset"));
+      setMode("game");
+      fromGame.value=p.game; dpiInput.value=p.dpi; sensInput.value=p.sens;
+      if(toGame.value===p.game){ toGame.value = p.game==="valorant" ? "apex" : "valorant"; }
+      render();
+      showToast(GAMES[p.game].name+" "+p.sens+" / DPI "+p.dpi+" をセットしました");
+    });
+  });
+
+  $("copyMain").addEventListener("click", function(){
+    copyText(resultValue.textContent, GAMES[toGame.value].name+" の感度 "+resultValue.textContent+" をコピーしました");
+  });
+  $("copyAll").addEventListener("click", function(){
+    var dpi=num(dpiInput,800); var cm=currentCm();
+    var lines=ORDER.map(function(id){ return GAMES[id].name+": "+fmt(id, sensFromCm(id,cm,dpi))+"（DPI "+dpi+"）"; });
+    lines.push("振り向き: "+cm.toFixed(1)+" cm/360°");
+    copyText(lines.join("\n"), "全ゲーム分をコピーしました");
+  });
+
+  function setMode(m){
+    mode=m;
+    $("tab-game").setAttribute("aria-selected", m==="game" ? "true":"false");
+    $("tab-cm").setAttribute("aria-selected", m==="cm" ? "true":"false");
+    $("mode-game").classList.toggle("hidden", m!=="game");
+    $("mode-cm").classList.toggle("hidden", m!=="cm");
+    if(m==="cm"){ cmInput.value=currentCm().toFixed(1); cmSlider.value=Math.max(10,Math.min(100,currentCm())); }
+    render();
+  }
+  $("tab-game").addEventListener("click", function(){ setMode("game"); });
+  $("tab-cm").addEventListener("click", function(){ setMode("cm"); });
+
+  render();
+})();
+</script>
+</body>
+</html>
