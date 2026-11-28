@@ -1,18 +1,59 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      /* 描画前に保存済みテーマを適用してチラつきを防ぐ（既定はライト） */
+      (function () {
+        var t = "light";
+        try {
+          var saved = localStorage.getItem("manalab.theme");
+          if (saved === "dark" || saved === "light") t = saved;
+        } catch (e) {}
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
     <link rel="icon" href="data:," />
-    <title>ManaLab | FPS向け無料Webツール集（センシ変換・クロスヘア作成・振り向き計算・エージェント診断）</title>
-<meta name="description" content="ManaLabはFPSプレイヤーのための無料Webツール集。センシ（感度）変換、振り向き距離の3D表示、VALORANTクロスヘア作成、エージェント適性診断がブラウザだけで使えます。"><meta property="og:title" content="ManaLab | FPS向け無料Webツール集（センシ変換・クロスヘア作成・振り向き計算・エージェント診断）"><meta property="og:description" content="ManaLabはFPSプレイヤーのための無料Webツール集。センシ（感度）変換、振り向き距離の3D表示、VALORANTクロスヘア作成、エージェント適性診断がブラウザだけで使えます。"><meta property="og:type" content="website">
+    <title>ManaLab | FPS向け無料ツール集（センシ変換・クロスヘア・適性診断）</title>
+<meta name="description" content="FPSプレイヤー向け無料ツール集ManaLab。センシ変換、振り向き3D可視化、VALORANTクロスヘアメーカー、エージェント適性診断、マウス軌跡チェッカー（おすすめセンシ算出）など。"><meta property="og:title" content="ManaLab | FPS向け無料ツール集（センシ変換・クロスヘア・適性診断）"><meta property="og:description" content="FPSプレイヤー向け無料ツール集ManaLab。センシ変換、振り向き3D可視化、VALORANTクロスヘアメーカー、エージェント適性診断、マウス軌跡チェッカー（おすすめセンシ算出）など。"><meta property="og:type" content="website">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
     <style>
       :root {
-        /* 濃紺〜ダークスレート基調（真っ黒にしない） */
+        /* ライトテーマ（既定）：明るいブルーグレー基調 */
+        --bg-0: #dde5f1;
+        --bg-1: #eef1f8;
+        --bg-2: #f7f9fd;
+        --bg-card: rgba(243, 247, 253, 0.88);
+        --bg-card-hi: rgba(255, 255, 255, 0.94);
+        --bg-raise: #e9eef7;
+        --line: #aebdd6;
+        --line-soft: #d3ddef;
+        --line-hud: rgba(14, 155, 216, 0.5);
+        --text: #1c2434;
+        --text-dim: #3c4a63;
+        --text-faint: #55617a;
+        --accent: #ff4655;
+        --accent-ink: #ffffff;
+        --teal: #0aa892;
+        --amber: #ffb648;
+        --sky: #6db3ff;
+        --hud: #0e9bd8;
+        --grid: rgba(14, 120, 190, 0.05);
+        --glow-red: rgba(255, 70, 85, 0.06);
+        --glow-teal: rgba(56, 189, 248, 0.1);
+        --dot-glow: rgba(14, 155, 216, 0.55);
+        --card-shadow: 0 10px 28px rgba(28, 45, 80, 0.09), 0 0 16px rgba(56, 189, 248, 0.1);
+        --tag-bg: rgba(255, 255, 255, 0.65);
+        --ghost-ink: #96600a;
+        --num-stroke: #a9b8d2;
+        --mark-bg: rgba(255, 70, 85, 0.07);
+      }
+      [data-theme="dark"] {
+        /* ダークテーマ：従来の濃紺〜ダークスレート基調（真っ黒にしない） */
         --bg-0: #0d1526;
         --bg-1: #14203a;
         --bg-2: #1a2a4a;
@@ -25,12 +66,17 @@
         --text: #f2f6ff;
         --text-dim: #c3cfe6;
         --text-faint: #93a3c4;
-        --accent: #ff4655;
-        --accent-ink: #ffffff;
         --teal: #3fe0c5;
-        --amber: #ffb648;
-        --sky: #6db3ff;
         --hud: #7dd3fc;
+        --grid: rgba(125, 211, 252, 0.045);
+        --glow-red: rgba(255, 70, 85, 0.13);
+        --glow-teal: rgba(63, 224, 197, 0.08);
+        --dot-glow: rgba(63, 224, 197, 0.8);
+        --card-shadow: none;
+        --tag-bg: rgba(13, 21, 38, 0.45);
+        --ghost-ink: #ffb648;
+        --num-stroke: #46587c;
+        --mark-bg: rgba(255, 70, 85, 0.08);
       }
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
@@ -40,12 +86,12 @@
         font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP",
           "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
         line-height: 1.6;
-        /* 濃紺のグラデーション＋ごく薄いグリッドライン（SAO風HUDの下地） */
+        /* 基調グラデーション＋ごく薄いグリッドライン（SAO風HUDの下地） */
         background:
-          linear-gradient(rgba(125, 211, 252, 0.045) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(125, 211, 252, 0.045) 1px, transparent 1px),
-          radial-gradient(1100px 480px at 85% -80px, rgba(255, 70, 85, 0.13), transparent 60%),
-          radial-gradient(900px 520px at -10% 30%, rgba(63, 224, 197, 0.08), transparent 60%),
+          linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+          radial-gradient(1100px 480px at 85% -80px, var(--glow-red), transparent 60%),
+          radial-gradient(900px 520px at -10% 30%, var(--glow-teal), transparent 60%),
           linear-gradient(160deg, var(--bg-2) 0%, var(--bg-1) 42%, var(--bg-0) 100%);
         background-size: 44px 44px, 44px 44px, auto, auto, auto;
         background-attachment: fixed;
@@ -90,7 +136,7 @@
         height: 6px;
         background: var(--teal);
         transform: rotate(45deg);
-        box-shadow: 0 0 8px rgba(63, 224, 197, 0.8);
+        box-shadow: 0 0 8px var(--dot-glow);
         flex: none;
       }
       .brand {
@@ -105,7 +151,7 @@
         display: grid;
         place-items: center;
         color: var(--accent);
-        background: rgba(255, 70, 85, 0.08);
+        background: var(--mark-bg);
         border: 1px solid rgba(255, 70, 85, 0.55);
         /* 角の切り欠き（eスポーツ風） */
         clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
@@ -168,6 +214,7 @@
       .card {
         background: linear-gradient(165deg, var(--bg-card-hi) 0%, var(--bg-card) 55%);
         border: 1px solid var(--line);
+        box-shadow: var(--card-shadow);
         padding: 22px 22px 20px;
         display: flex;
         flex-direction: column;
@@ -223,7 +270,7 @@
         font-weight: 800;
         line-height: 1;
         color: transparent;
-        -webkit-text-stroke: 1.2px var(--line);
+        -webkit-text-stroke: 1.2px var(--num-stroke);
         user-select: none;
       }
       .badge {
@@ -245,7 +292,7 @@
         color: var(--card-accent, var(--accent));
         border: 1px solid var(--card-accent, var(--accent));
         padding: 1px 9px;
-        background: rgba(13, 21, 38, 0.45);
+        background: var(--tag-bg);
       }
       .card h2 {
         margin: 0;
@@ -301,9 +348,79 @@
       .use-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
       .use-btn svg { flex: none; }
       .use-btn.ghost {
-        background: rgba(255, 182, 72, 0.1);
-        color: var(--amber);
-        box-shadow: inset 0 0 0 1.5px var(--amber);
+        background: rgba(255, 182, 72, 0.12);
+        color: var(--ghost-ink);
+        box-shadow: inset 0 0 0 1.5px var(--ghost-ink);
+      }
+
+      /* ライト側では明るいアクセント色を少し濃くして白地でも読めるようにする */
+      [data-theme="light"] .card-tag {
+        color: color-mix(in srgb, var(--card-accent, var(--accent)) 55%, #16233d);
+        border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 65%, #16233d);
+      }
+      [data-theme="light"] .icon {
+        color: color-mix(in srgb, var(--card-accent, var(--accent)) 60%, #16233d);
+      }
+      /* ライト側はSAOのシステムウィンドウ風：半透明の白バー＋水色フレーム */
+      [data-theme="light"] .hud-bar {
+        background: rgba(255, 255, 255, 0.55);
+        border: 1px solid rgba(14, 155, 216, 0.35);
+        box-shadow: 0 0 14px rgba(56, 189, 248, 0.12);
+        padding: 7px 16px;
+      }
+
+      /* ---------- Theme switch ---------- */
+      .theme-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 18px;
+      }
+      .theme-switch {
+        display: inline-flex;
+        gap: 2px;
+        padding: 3px;
+        background: var(--bg-card-hi);
+        border: 1px solid var(--line);
+        box-shadow: var(--card-shadow);
+        clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      }
+      .theme-opt {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 16px;
+        min-height: 40px;
+        border: 0;
+        background: transparent;
+        color: var(--text-faint);
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+      .theme-opt svg { flex: none; }
+      .theme-opt[aria-pressed="true"] {
+        background: var(--accent);
+        color: #ffffff;
+      }
+      .theme-opt:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+      /* ---------- Featured card（マウス軌跡チェッカー） ---------- */
+      .card.featured { grid-column: 1 / -1; }
+      .card.featured h2 { font-size: 24px; }
+      .card.featured p { font-size: 15px; max-width: 640px; }
+      .badge-new {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: #ffffff;
+        background: var(--accent);
+        padding: 4px 12px;
+        white-space: nowrap;
+        margin-top: 6px;
+        clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
       }
 
       /* ---------- Footer ---------- */
@@ -342,6 +459,23 @@
   <body>
     <div class="wrap">
       <header>
+        <div class="theme-row">
+          <div class="theme-switch" role="group" aria-label="テーマ切替">
+            <button type="button" class="theme-opt" data-set-theme="light" aria-pressed="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/>
+              </svg>
+              ライト
+            </button>
+            <button type="button" class="theme-opt" data-set-theme="dark" aria-pressed="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 13.2A8.2 8.2 0 1 1 10.8 4a6.6 6.6 0 0 0 9.2 9.2Z"/>
+              </svg>
+              ダーク
+            </button>
+          </div>
+        </div>
         <div class="hud-bar lat" aria-hidden="true">
           <span class="dot"></span>
           <span>MANALAB // GAME TOOL PORTAL</span>
@@ -365,7 +499,29 @@
 
       <main>
         <ul class="tools">
-          <!-- 1. センシ変換ツール -->
+          <!-- 1. マウス軌跡チェッカー（注目） -->
+          <li class="card featured" style="--card-accent:#ff4655">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="19" cy="5.5" r="2.4"/>
+                  <path d="M3 20.5c4.5-1 6-4.5 8.5-7.5 2-2.4 3.8-4.3 5.3-5.6"/>
+                  <path d="M3.5 15.5v5h5" opacity="0.55"/>
+                </svg>
+              </span>
+              <span class="badge-new">NEW</span>
+            </div>
+            <span class="card-tag lat">MOUSE TRAJECTORY</span>
+            <h2>マウス軌跡チェッカー</h2>
+            <p>ターゲットへフリックしたマウスの軌跡を計測して、ブレや行き過ぎ（オーバーシュート）を分析。<strong>あなたのおすすめセンシを具体的な数値で算出</strong>します。感度探しに迷っている人の指標にどうぞ。</p>
+            <span class="meta">おすすめセンシ算出／方向別分析／軌跡リプレイ・結果画像シェア対応</span>
+            <a class="use-btn" href="mouse-trajectory.html">
+              使う
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </li>
+
+          <!-- 2. センシ変換ツール -->
           <li class="card" style="--card-accent:#ff4655">
             <div class="card-head">
               <span class="icon" aria-hidden="true">
@@ -374,7 +530,7 @@
                   <path d="M20 17H7M11 13.5 7.5 17l3.5 3.5"/>
                 </svg>
               </span>
-              <span class="card-num" aria-hidden="true">01</span>
+              <span class="card-num" aria-hidden="true">02</span>
             </div>
             <span class="card-tag lat">SENSITIVITY</span>
             <h2>センシ変換ツール</h2>
@@ -386,7 +542,7 @@
             </a>
           </li>
 
-          <!-- 2. 振り向き3Dビジュアライザー -->
+          <!-- 3. 振り向き3Dビジュアライザー -->
           <li class="card" data-ink="dark" style="--card-accent:#3fe0c5">
             <div class="card-head">
               <span class="icon" aria-hidden="true">
@@ -395,7 +551,7 @@
                   <path d="M12 3v10M3 8l9 5 9-5M12 13v8" opacity="0.55"/>
                 </svg>
               </span>
-              <span class="card-num" aria-hidden="true">02</span>
+              <span class="card-num" aria-hidden="true">03</span>
             </div>
             <span class="card-tag lat">3D VISUALIZER</span>
             <h2>振り向き3Dビジュアライザー</h2>
@@ -407,7 +563,7 @@
             </a>
           </li>
 
-          <!-- 3. クロスヘアメーカー -->
+          <!-- 4. クロスヘアメーカー -->
           <li class="card" data-ink="dark" style="--card-accent:#6db3ff">
             <div class="card-head">
               <span class="icon" aria-hidden="true">
@@ -416,7 +572,7 @@
                   <path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>
                 </svg>
               </span>
-              <span class="card-num" aria-hidden="true">03</span>
+              <span class="card-num" aria-hidden="true">04</span>
             </div>
             <span class="card-tag lat">CROSSHAIR</span>
             <h2>クロスヘアメーカー</h2>
@@ -428,7 +584,7 @@
             </a>
           </li>
 
-          <!-- 4. VALORANTエージェント適性診断 -->
+          <!-- 5. VALORANTエージェント適性診断 -->
           <li class="card" data-ink="dark" style="--card-accent:#a3e635">
             <div class="card-head">
               <span class="icon" aria-hidden="true">
@@ -439,7 +595,7 @@
                   <path d="M8.8 17.2h6.4" opacity="0.55"/>
                 </svg>
               </span>
-              <span class="card-num" aria-hidden="true">04</span>
+              <span class="card-num" aria-hidden="true">05</span>
             </div>
             <span class="card-tag lat">DIAGNOSIS</span>
             <h2>VALORANTエージェント適性診断</h2>
@@ -451,7 +607,7 @@
             </a>
           </li>
 
-          <!-- 5. Valo Planet -->
+          <!-- 6. Valo Planet -->
           <li class="card" data-ink="dark" style="--card-accent:#ffb648">
             <div class="card-head">
               <span class="icon" aria-hidden="true">
@@ -480,5 +636,27 @@
         <span class="f-note">ゲームをもっと快適にする小ツール集</span>
       </footer>
     </div>
+    <script>
+      /* テーマ切替：選択を localStorage（manalab.theme）に保存し、全ツールで共有する */
+      (function () {
+        var root = document.documentElement;
+        var opts = document.querySelectorAll(".theme-opt");
+        function sync() {
+          var current = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+          opts.forEach(function (btn) {
+            btn.setAttribute("aria-pressed", btn.getAttribute("data-set-theme") === current ? "true" : "false");
+          });
+        }
+        opts.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var t = btn.getAttribute("data-set-theme");
+            root.setAttribute("data-theme", t);
+            try { localStorage.setItem("manalab.theme", t); } catch (e) {}
+            sync();
+          });
+        });
+        sync();
+      })();
+    </script>
   </body>
 </html>

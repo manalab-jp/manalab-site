@@ -4,9 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <script>(function(){try{var t=localStorage.getItem("manalab.theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
     <link rel="icon" href="data:," />
-    <title>クロスヘアメーカー by ManaLab | VALORANT クロスヘア作成・プロ設定コード集</title>
-<meta name="description" content="VALORANTのクロスヘアをスライダーで自由に作成し、設定コードの生成・読み込みができる無料ツール。プロ選手の最新設定コード集つき。"><meta property="og:title" content="クロスヘアメーカー by ManaLab | VALORANT クロスヘア作成・プロ設定コード集"><meta property="og:description" content="VALORANTのクロスヘアをスライダーで自由に作成し、設定コードの生成・読み込みができる無料ツール。プロ選手の最新設定コード集つき。"><meta property="og:type" content="website">
+    <title>クロスヘアメーカー by ManaLab</title>
+<meta name="description" content="VALORANT用クロスヘアをスライダーで作成し、コード生成・読み込み・画像保存ができる無料メーカー。プロのプリセット付き。ManaLab。"><meta property="og:title" content="クロスヘアメーカー by ManaLab"><meta property="og:description" content="VALORANT用クロスヘアをスライダーで作成し、コード生成・読み込み・画像保存ができる無料メーカー。プロのプリセット付き。ManaLab。"><meta property="og:type" content="website">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -14,43 +15,54 @@
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
       * { box-sizing: border-box; }
       :root {
-        --bg: #ece8e1;
+        --bg: #eef1f8;
+        --bg-2: #f7f9fd;
         --surface: #ffffff;
-        --surface-2: #f4f1ea;
-        --ink: #0f1923;
-        --ink-2: #46525e;
-        --line: #d5cfc2;
+        --surface-2: #eef1f8;
+        --ink: #1c2434;
+        --ink-2: #55617a;
+        --line: #d9dfea;
         --accent: #ff4655;
         --accent-dark: #d63a47;
         --accent-ink: #ffffff;
+        --cyan: #0e7490;
+        --holo: #00a6d6;
+        --holo-bright: #3ec6eb;
+        --holo-deep: #0077a8;
+        --holo-line: rgba(0, 166, 214, .55);
+        --holo-soft: rgba(0, 166, 214, .14);
+        --panel: rgba(255, 255, 255, .86);
         --ok: #0e7a4f;
         --err: #c22730;
-        --chip: #0f1923;
-        --chip-ink: #ece8e1;
-        --shadow: 0 10px 28px rgba(15, 25, 35, .10);
+        --chip: #1c2434;
+        --chip-ink: #f7f9fd;
+        --shadow: 0 10px 28px rgba(28, 36, 52, .10);
+        color-scheme: light;
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0f1923;
-          --surface: #182635;
-          --surface-2: #1f3042;
-          --ink: #ece8e1;
-          --ink-2: #a7b4c0;
-          --line: #2c4257;
-          --accent: #ff4655;
-          --accent-dark: #ff5c6a;
-          --accent-ink: #ffffff;
-          --ok: #3ecf8e;
-          --err: #ff7a82;
-          --chip: #ece8e1;
-          --chip-ink: #0f1923;
-          --shadow: 0 10px 28px rgba(0, 0, 0, .35);
-        }
+      [data-theme="dark"] {
+        --bg: #0f1923;
+        --bg-2: #0f1923;
+        --surface: #182635;
+        --surface-2: #1f3042;
+        --ink: #ece8e1;
+        --ink-2: #a7b4c0;
+        --line: #2c4257;
+        --accent: #ff4655;
+        --accent-dark: #ff5c6a;
+        --accent-ink: #ffffff;
+        --cyan: #22d3ee;
+        --ok: #3ecf8e;
+        --err: #ff7a82;
+        --chip: #ece8e1;
+        --chip-ink: #0f1923;
+        --shadow: 0 10px 28px rgba(0, 0, 0, .35);
+        color-scheme: dark;
       }
       html { -webkit-text-size-adjust: 100%; }
       body {
         margin: 0;
-        background: var(--bg);
+        background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 420px, var(--bg-2) 100%);
+        background-color: var(--bg);
         color: var(--ink);
         font-family: "Noto Sans JP", system-ui, sans-serif;
         font-size: 15px;
@@ -70,6 +82,25 @@
       header.top h1 .accent { color: var(--accent); }
       .byline { font-size: 13px; color: var(--ink-2); font-weight: 500; }
       .byline b { color: var(--ink); }
+      /* ---------- theme toggle (ManaLab共通) ---------- */
+      .theme-toggle {
+        margin-left: auto; display: inline-flex; align-items: center; gap: 0;
+        background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+        padding: 3px; flex: none; align-self: center;
+      }
+      .theme-toggle button {
+        display: inline-flex; align-items: center; gap: 6px;
+        border: 0; background: transparent; color: var(--ink-2);
+        font: inherit; font-size: 13px; font-weight: 700; line-height: 1;
+        padding: 8px 12px; min-height: 36px; cursor: pointer; white-space: nowrap;
+      }
+      .theme-toggle button svg { width: 16px; height: 16px; flex: none; }
+      .theme-toggle button[aria-pressed="true"] { background: var(--chip); color: var(--chip-ink); }
+      .theme-toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      @media (max-width: 560px) {
+        .theme-toggle { margin-left: 0; }
+        .theme-toggle button { padding: 8px 10px; font-size: 12.5px; }
+      }
       .lede { color: var(--ink-2); margin: 10px 0 20px; max-width: 46em; }
 
       .layout { display: grid; grid-template-columns: 400px 1fr; gap: 22px; align-items: start; }
@@ -235,6 +266,115 @@
       }
       .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
       @media (prefers-reduced-motion: reduce) { .toast { transition: none; } .btn:active { transform: none; } }
+
+      /* ================================================================
+         ライトテーマ：SAOメニューUI風（白基調＋水色ホログラム）
+         ダークテーマには一切適用しない
+         ================================================================ */
+      /* 背景：明るいグラデーション＋薄いHUDグリッドライン */
+      html:not([data-theme="dark"]) body {
+        background-image:
+          linear-gradient(rgba(0, 166, 214, .055) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 166, 214, .055) 1px, transparent 1px),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 420px, var(--bg-2) 100%);
+        background-size: 52px 52px, 52px 52px, 100% 100%;
+      }
+      /* ページ先頭：システムウィンドウ風ヘッダーバー */
+      html:not([data-theme="dark"]) header.top {
+        background: linear-gradient(90deg, rgba(255,255,255,.94), rgba(224,246,255,.78));
+        border: 1px solid var(--holo-line);
+        border-bottom: 3px solid var(--holo);
+        box-shadow: 0 0 18px rgba(0, 166, 214, .20), 0 8px 22px rgba(28, 36, 52, .07);
+        padding: 14px 16px 12px;
+      }
+      html:not([data-theme="dark"]) .theme-toggle {
+        background: rgba(255,255,255,.88); border-color: var(--holo-line);
+        box-shadow: 0 0 12px rgba(0, 166, 214, .18);
+      }
+      html:not([data-theme="dark"]) .theme-toggle button[aria-pressed="true"] {
+        background: linear-gradient(180deg, var(--holo-deep), #005b80); color: #ffffff;
+        box-shadow: 0 0 10px rgba(0, 166, 214, .45);
+      }
+      /* 半透明パネル＋ホログラム枠＋発光＋コーナー括弧 */
+      html:not([data-theme="dark"]) .preview-card,
+      html:not([data-theme="dark"]) section.panel,
+      html:not([data-theme="dark"]) .preset-card {
+        background-color: var(--panel);
+        -webkit-backdrop-filter: blur(9px) saturate(1.25);
+        backdrop-filter: blur(9px) saturate(1.25);
+        border: 1px solid var(--holo-line);
+        box-shadow: 0 0 0 1px rgba(255,255,255,.65) inset, 0 0 20px rgba(0, 166, 214, .18), 0 10px 28px rgba(28, 36, 52, .09);
+        background-image:
+          linear-gradient(90deg, var(--holo), var(--holo)),
+          linear-gradient(180deg, var(--holo), var(--holo)),
+          linear-gradient(90deg, var(--holo), var(--holo)),
+          linear-gradient(180deg, var(--holo), var(--holo)),
+          linear-gradient(90deg, var(--holo), var(--holo)),
+          linear-gradient(180deg, var(--holo), var(--holo)),
+          linear-gradient(90deg, var(--holo), var(--holo)),
+          linear-gradient(180deg, var(--holo), var(--holo));
+        background-size: 18px 2px, 2px 18px, 18px 2px, 2px 18px, 18px 2px, 2px 18px, 18px 2px, 2px 18px;
+        background-position:
+          left 5px top 5px, left 5px top 5px,
+          right 5px top 5px, right 5px top 5px,
+          left 5px bottom 5px, left 5px bottom 5px,
+          right 5px bottom 5px, right 5px bottom 5px;
+        background-repeat: no-repeat;
+      }
+      /* パネル見出し：システムウィンドウ風ヘッダーバー（帯＋下線＋HUDライン） */
+      html:not([data-theme="dark"]) section.panel > h2,
+      html:not([data-theme="dark"]) section.panel .panel-head {
+        margin: -16px -16px 12px;
+        padding: 10px 16px;
+        background: linear-gradient(90deg, rgba(0,166,214,.20), rgba(0,166,214,.05) 62%, rgba(0,166,214,0));
+        border-bottom: 1px solid var(--holo-line);
+      }
+      html:not([data-theme="dark"]) section.panel > h2::before,
+      html:not([data-theme="dark"]) .presets-subhead h3::before {
+        background: var(--holo); transform: rotate(45deg);
+        box-shadow: 0 0 8px rgba(0, 166, 214, .75);
+      }
+      html:not([data-theme="dark"]) section.panel > h2::after {
+        content: ""; flex: 1; height: 1px; min-width: 24px;
+        background: linear-gradient(90deg, var(--holo-line), rgba(0,166,214,0));
+      }
+      /* プレビュー：上辺のホログラムラインとシアン枠 */
+      html:not([data-theme="dark"]) .preview-card { border-top: 2px solid var(--holo); }
+      html:not([data-theme="dark"]) .pv-box canvas { border-color: var(--holo-line); box-shadow: 0 0 10px rgba(0, 166, 214, .15); }
+      html:not([data-theme="dark"]) .seg { border-color: var(--holo-line); }
+      html:not([data-theme="dark"]) .seg button + button { border-left-color: var(--holo-line); }
+      html:not([data-theme="dark"]) .seg button[aria-pressed="true"] {
+        background: linear-gradient(180deg, var(--holo-deep), #005b80); color: #ffffff;
+      }
+      /* 操作系：赤はポイントに留め、スライダー／スイッチ／選択リングはシアンへ */
+      html:not([data-theme="dark"]) .row input[type="range"] { accent-color: var(--holo-deep); }
+      html:not([data-theme="dark"]) .switch input:checked { background: var(--holo-deep); border-color: var(--holo-deep); box-shadow: 0 0 8px rgba(0, 166, 214, .4); }
+      html:not([data-theme="dark"]) .switch input:focus-visible,
+      html:not([data-theme="dark"]) .btn:focus-visible { outline-color: var(--holo-deep); }
+      html:not([data-theme="dark"]) .swatch[aria-pressed="true"] {
+        border-color: var(--holo-deep); box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--holo-deep), 0 0 12px rgba(0, 166, 214, .45);
+      }
+      html:not([data-theme="dark"]) .btn:not(.primary) {
+        border-color: rgba(0, 119, 168, .55); background: rgba(255,255,255,.88);
+        box-shadow: 0 0 10px rgba(0, 166, 214, .12);
+      }
+      html:not([data-theme="dark"]) .code-out,
+      html:not([data-theme="dark"]) .row input[type="number"],
+      html:not([data-theme="dark"]) .custom-color input[type="color"] {
+        border-color: var(--holo-line); background: rgba(238, 248, 253, .85);
+      }
+      html:not([data-theme="dark"]) .import-row input[type="text"] { border-color: var(--holo-line); background: rgba(255,255,255,.9); }
+      /* コード集の見出しと区切りもホログラムラインに */
+      html:not([data-theme="dark"]) .presets-head h2 { border-bottom: 2px solid var(--holo); box-shadow: 0 10px 12px -12px rgba(0, 166, 214, .8); padding-bottom: 10px; }
+      html:not([data-theme="dark"]) .preset-card canvas { border-color: var(--holo-line); }
+      /* Valo Planetバナー：ライトでは暗い塊にせず、白＋シアンの案内ウィンドウに */
+      html:not([data-theme="dark"]) .valo-banner {
+        background: linear-gradient(90deg, rgba(255,255,255,.94), rgba(224,246,255,.85));
+        color: var(--ink); border: 1px solid var(--holo-line);
+        box-shadow: 0 0 18px rgba(0, 166, 214, .18);
+      }
+      html:not([data-theme="dark"]) .valo-banner .vb-badge { color: var(--holo-deep); border-color: var(--holo-deep); }
+      html:not([data-theme="dark"]) footer { border-top-color: var(--holo-line); }
     </style>
   </head>
   <body>
@@ -242,6 +382,16 @@
       <header class="top">
         <h1>クロスヘア<span class="accent">メーカー</span></h1>
         <span class="byline">VALORANT用クロスヘア作成ツール ／ by <b>ManaLab</b></span>
+        <div class="theme-toggle" role="group" aria-label="テーマ切替">
+          <button type="button" id="themeLight" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            ライト
+          </button>
+          <button type="button" id="themeDark" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+            ダーク
+          </button>
+        </div>
       </header>
       <p class="lede">スライダーを動かすだけで、VALORANTのクロスヘアをプレビューしながら作れます。できあがったらコードをコピーして、ゲーム内の「設定 → クロスヘア → コードをインポート」に貼るだけ。手持ちのコードを読み込んで調整し直すこともできます。</p>
 
@@ -968,6 +1118,22 @@
           presetCanvases.forEach(drawPresetCanvas);
         }, 150);
       });
+
+      /* ============ theme toggle (ManaLab共通: manalab.theme) ============ */
+      function syncThemeToggle() {
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        document.getElementById("themeLight").setAttribute("aria-pressed", String(!dark));
+        document.getElementById("themeDark").setAttribute("aria-pressed", String(dark));
+      }
+      function setTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        try { localStorage.setItem("manalab.theme", t); } catch (e) {}
+        syncThemeToggle();
+      }
+      document.getElementById("themeLight").addEventListener("click", function () { setTheme("light"); });
+      document.getElementById("themeDark").addEventListener("click", function () { setTheme("dark"); });
+      syncThemeToggle();
+
       refresh(true);
     </script>
   </body>

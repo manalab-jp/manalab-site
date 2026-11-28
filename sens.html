@@ -1,62 +1,114 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<script>
+/* テーマのチラつき防止：描画前に保存済みテーマ（manalab.theme）を適用する。未保存ならライトがデフォルト */
+(function(){try{var t=localStorage.getItem("manalab.theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();
+</script>
 <link rel="icon" href="data:," />
 <title>センシ変換ツール by ManaLab — VALORANT / Apex / CS2 / OW2 感度変換</title>
-<meta name="description" content="VALORANT・Apex・CS2・Overwatch 2など主要FPS 10タイトルのマウス感度（センシ）を一括変換。cm/360・eDPIも表示。インストール不要・無料。"><meta property="og:title" content="センシ変換ツール by ManaLab — VALORANT / Apex / CS2 / OW2 感度変換"><meta property="og:description" content="VALORANT・Apex・CS2・Overwatch 2など主要FPS 10タイトルのマウス感度（センシ）を一括変換。cm/360・eDPIも表示。インストール不要・無料。"><meta property="og:type" content="website">
+<meta name="description" content="VALORANT・Apex・CS2など主要FPS10タイトル間のセンシ（感度）を一括変換。eDPI・cm/360表示、タップでコピー。ManaLabの無料ツール。"><meta property="og:title" content="センシ変換ツール by ManaLab — VALORANT / Apex / CS2 / OW2 感度変換"><meta property="og:description" content="VALORANT・Apex・CS2など主要FPS10タイトル間のセンシ（感度）を一括変換。eDPI・cm/360表示、タップでコピー。ManaLabの無料ツール。"><meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
+  /* テーマはCSS変数で切替。デフォルトはライト、[data-theme="dark"] でダーク。
+     選択は localStorage の manalab.theme に保存され、ManaLab全ツール共通で引き継がれる */
   :root{
     color-scheme: light;
-    --bg:#f4f4f2;
+    --bg:#f7f9fd;
+    --bg-grad:linear-gradient(165deg,#eef1f8 0%,#f4f7fc 45%,#f7f9fd 100%);
     --surface:#ffffff;
-    --surface-2:#ececea;
-    --surface-3:#e2e2de;
-    --ink:#14161a;
-    --ink-2:#3d4149;
-    --muted:#6d727c;
-    --line:#d9d9d3;
+    --surface-2:#eceff6;
+    --surface-3:#e0e6f1;
+    --ink:#1c2434;
+    --ink-2:#3c4763;
+    --muted:#55617a;
+    --line:#d9dfea;
     --accent:#ff4655;
     --accent-dark:#d92f3e;
     --accent-soft:#ffe9eb;
     --teal:#0e7a6d;
     --teal-soft:#e0f2ef;
-    --amber:#b97a0f;
+    --amber:#9c6608;
     --amber-soft:#fdf0d5;
-    --shadow:0 10px 30px rgba(20,22,26,.08);
+    --shadow:0 10px 30px rgba(28,36,52,.09);
     --radius:14px;
   }
-  @media (prefers-color-scheme: dark){
-    :root{
-      color-scheme: dark;
-      --bg:#0f1115;
-      --surface:#171a20;
-      --surface-2:#1f232c;
-      --surface-3:#262b36;
-      --ink:#f2f3f5;
-      --ink-2:#c9cdd4;
-      --muted:#969ca8;
-      --line:#2c313d;
-      --accent:#ff4655;
-      --accent-dark:#ff5c6a;
-      --accent-soft:#3a1d22;
-      --teal:#2fbfa9;
-      --teal-soft:#14332f;
-      --amber:#e0a83e;
-      --amber-soft:#38300f;
-      --shadow:0 10px 30px rgba(0,0,0,.35);
-    }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --bg:#0f1115;
+    --bg-grad:linear-gradient(165deg,#0f1115 0%,#0f1115 100%);
+    --surface:#171a20;
+    --surface-2:#1f232c;
+    --surface-3:#262b36;
+    --ink:#f2f3f5;
+    --ink-2:#c9cdd4;
+    --muted:#969ca8;
+    --line:#2c313d;
+    --accent:#ff4655;
+    --accent-dark:#ff5c6a;
+    --accent-soft:#3a1d22;
+    --teal:#2fbfa9;
+    --teal-soft:#14332f;
+    --amber:#e0a83e;
+    --amber-soft:#38300f;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
   }
+
+  /* ===== ライトテーマの世界観：SAOのシステムウィンドウ（白基調＋水色ホログラム） =====
+     ダーク側は従来の見た目を維持するため、装飾はすべて [data-theme="light"] に限定する */
+  :root[data-theme="light"] body{
+    background-image:
+      linear-gradient(rgba(14,116,144,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(14,116,144,.05) 1px, transparent 1px),
+      var(--bg-grad);
+    background-size:44px 44px, 44px 44px, cover;
+    background-attachment:fixed;
+  }
+  :root[data-theme="light"] header{
+    background:linear-gradient(90deg, rgba(47,179,230,.55), rgba(47,179,230,0) 62%) left bottom / 100% 1px no-repeat;
+  }
+  /* 半透明の白パネル＋ホログラムのフレーム発光 */
+  :root[data-theme="light"] .card{
+    position:relative;
+    background:rgba(255,255,255,.87);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    border-color:#a9d9ee;
+    box-shadow:0 10px 30px rgba(28,36,52,.09), 0 0 0 1px rgba(69,189,233,.14), 0 0 24px rgba(69,189,233,.10);
+  }
+  /* コーナーの括弧装飾（HUDフレーム） */
+  :root[data-theme="light"] .card::before,
+  :root[data-theme="light"] .card::after{
+    content:"";position:absolute;width:16px;height:16px;pointer-events:none;
+    filter:drop-shadow(0 0 4px rgba(56,182,232,.75));
+  }
+  :root[data-theme="light"] .card::before{top:6px;left:6px;border-top:2px solid #35b2e6;border-left:2px solid #35b2e6}
+  :root[data-theme="light"] .card::after{bottom:6px;right:6px;border-bottom:2px solid #35b2e6;border-right:2px solid #35b2e6}
+  /* システムウィンドウ風ヘッダーバー */
+  :root[data-theme="light"] .card h2{
+    background:linear-gradient(90deg, rgba(69,189,233,.22), rgba(69,189,233,.05) 72%, transparent);
+    border-left:3px solid #2fb3e6;
+    padding:6px 10px;margin:-2px -4px 8px;border-radius:0 6px 6px 0;letter-spacing:.04em;
+  }
+  :root[data-theme="light"] .stat{border:1px solid rgba(47,179,230,.18)}
+  :root[data-theme="light"] select:focus,
+  :root[data-theme="light"] input:focus{border-color:#2fb3e6;box-shadow:0 0 0 3px rgba(47,179,230,.18)}
+  :root[data-theme="light"] input[type="range"]{accent-color:#0e9cc4}
+  :root[data-theme="light"] .chip.on{border-color:#2fb3e6;background:#e1f4fd;color:#0b6e8f}
+  :root[data-theme="light"] .tool-link{
+    background:rgba(225,244,253,.88);border:1px solid rgba(47,179,230,.5);
+    box-shadow:0 0 18px rgba(47,179,230,.13);
+  }
+  :root[data-theme="light"] .tool-link-arrow{color:#0e9cc4}
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0;
-    background:var(--bg);
+    background:var(--bg-grad) fixed, var(--bg);
     color:var(--ink);
     font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
     line-height:1.6;
@@ -68,6 +120,20 @@
 
   /* ---------- header ---------- */
   header{padding:28px 0 6px}
+  .head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  /* theme switch (ManaLab共通仕様：ヘッダー右上に固定配置) */
+  .theme-switch{
+    display:inline-flex;gap:4px;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:999px;padding:4px;flex:none;
+  }
+  .theme-switch button{
+    display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--muted);
+    font-size:13px;font-weight:700;border-radius:999px;padding:7px 14px;min-height:40px;line-height:1;
+  }
+  .theme-switch button svg{width:16px;height:16px;flex:none}
+  .theme-switch button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.16)}
+  .theme-switch button[aria-pressed="true"] .ic-sun{color:var(--amber)}
+  .theme-switch button[aria-pressed="true"] .ic-moon{color:var(--accent)}
   .kicker{
     display:inline-flex;align-items:center;gap:8px;
     font-family:"JetBrains Mono",ui-monospace,monospace;
@@ -147,9 +213,13 @@
 
   /* result */
   .result-hero{
-    background:var(--ink);color:var(--bg);border-radius:12px;padding:18px;text-align:center;margin-bottom:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(219,242,252,.88));
+    border:1.5px solid #45bde9;color:var(--ink);border-radius:12px;padding:18px;text-align:center;margin-bottom:14px;
+    box-shadow:0 0 0 1px rgba(69,189,233,.22),0 0 26px rgba(69,189,233,.20),inset 0 0 20px rgba(69,189,233,.07);
   }
-  @media (prefers-color-scheme: dark){ .result-hero{background:#232833;color:var(--ink)} }
+  :root[data-theme="light"] .result-hero .r-label{color:#0e7490;opacity:.92}
+  :root[data-theme="light"] .result-hero .r-value{text-shadow:0 0 22px rgba(56,182,232,.35)}
+  :root[data-theme="dark"] .result-hero{background:#232833;color:var(--ink);border-color:transparent;box-shadow:none}
   .result-hero .r-label{font-size:12px;font-weight:700;letter-spacing:.1em;opacity:.65;margin:0}
   .result-hero .r-value{
     font-family:"JetBrains Mono",monospace;font-size:clamp(44px,9vw,60px);font-weight:800;line-height:1.1;margin:2px 0 0;
@@ -247,7 +317,19 @@
 <div class="wrap">
 
   <header>
-    <span class="kicker">Mana<em>Lab</em></span>
+    <div class="head-row">
+      <span class="kicker">Mana<em>Lab</em></span>
+      <div class="theme-switch" role="group" aria-label="テーマ切替">
+        <button type="button" id="themeLight" aria-pressed="true">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>
+          ライト
+        </button>
+        <button type="button" id="themeDark" aria-pressed="false">
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 0 0 10.8 10.8z"/></svg>
+          ダーク
+        </button>
+      </div>
+    </div>
     <h1>センシ変換ツール<br><span class="thin">ゲームを変えても、振り向きは同じ。</span></h1>
     <p class="lead">対応ゲームは<strong>主要FPSの10タイトルだけ</strong>に厳選。感度を<strong>入力した瞬間に変換</strong>され、全ゲーム分が大きな文字の一覧で一目で読めます。変換ボタンも登録もなし、タップでそのままコピーできます。</p>
   </header>
@@ -473,6 +555,22 @@
 
   var mode = "game"; // "game" | "cm"
   var toastTimer = null;
+
+  // ---- theme (ManaLab共通仕様: デフォルトはライト、選択は localStorage "manalab.theme" に保存) ----
+  var themeLightBtn=$("themeLight"), themeDarkBtn=$("themeDark");
+  function syncThemeButtons(){
+    var dark=document.documentElement.getAttribute("data-theme")==="dark";
+    themeLightBtn.setAttribute("aria-pressed", dark ? "false":"true");
+    themeDarkBtn.setAttribute("aria-pressed", dark ? "true":"false");
+  }
+  function setTheme(t){
+    document.documentElement.setAttribute("data-theme", t);
+    try{ localStorage.setItem("manalab.theme", t); }catch(e){}
+    syncThemeButtons();
+  }
+  themeLightBtn.addEventListener("click", function(){ setTheme("light"); });
+  themeDarkBtn.addEventListener("click", function(){ setTheme("dark"); });
+  syncThemeButtons();
 
   ORDER.forEach(function(id){
     var o1=document.createElement("option"); o1.value=id; o1.textContent=GAMES[id].name; fromGame.appendChild(o1);
