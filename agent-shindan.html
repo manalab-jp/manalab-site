@@ -294,6 +294,32 @@
         box-shadow: 0 0 18px -4px var(--role-color, var(--red));
       }
       .result-role-icon svg { display: block; width: 100%; height: 100%; }
+      /* Official full-body portrait (main result) — fixed-height area, contain fit */
+      .result-portrait {
+        flex: 0 1 216px; min-width: 168px; height: 344px;
+        position: relative; overflow: hidden; border-radius: var(--radius);
+        border: 1px solid var(--line);
+        background: radial-gradient(120% 90% at 50% 100%, var(--holo-soft), transparent 65%), var(--icon-bg);
+        display: flex; align-items: flex-end; justify-content: center;
+      }
+      .result-portrait .portrait-fallback { position: absolute; inset: 0; display: grid; place-items: center; }
+      .result-portrait .portrait-fallback .agent-motif { width: 104px; height: 104px; }
+      .result-portrait img.portrait-img {
+        position: relative; z-index: 1; display: block;
+        width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
+      }
+      /* Small official portrait thumbnails (runners / worst) */
+      .agent-portrait {
+        flex: none; width: 64px; height: 86px; position: relative; overflow: hidden;
+        border-radius: 4px; border: 1px solid var(--line); background: var(--icon-bg);
+        display: flex; align-items: flex-end; justify-content: center;
+      }
+      .agent-portrait .portrait-fallback { position: absolute; inset: 0; display: grid; place-items: center; }
+      .agent-portrait .portrait-fallback .agent-motif { width: 44px; height: 44px; }
+      .agent-portrait img.portrait-img {
+        position: relative; z-index: 1; display: block;
+        width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
+      }
       .agent-motif { flex: none; border-radius: 50%; overflow: hidden; }
       .agent-motif svg { display: block; width: 100%; height: 100%; }
       .agent-motif--sm { width: 52px; height: 52px; }
@@ -503,6 +529,7 @@
         .role-chip { padding: 10px 12px; gap: 9px; }
         .score-row { grid-template-columns: 118px 1fr 28px; gap: 9px; }
         .result-role-icon { width: 84px; height: 84px; }
+        .result-portrait { flex: 1 1 100%; min-width: 0; height: 300px; }
         .result-role-head { gap: 12px; }
         .agent-motif--sm { width: 48px; height: 48px; }
       }
@@ -559,7 +586,7 @@
         <p class="result-label">Your Agent — あなたにおすすめの1人</p>
         <div class="result-role-card" id="result-role-card">
           <div class="result-role-head">
-            <div class="result-role-icon" id="result-role-icon"></div>
+            <div class="result-portrait" id="result-role-icon"></div>
             <div>
               <h2 class="main-agent-name" id="result-agent-name"></h2>
               <p class="main-agent-meta" id="result-agent-meta"></p>
@@ -599,6 +626,7 @@
       <div class="footer-inner">
         <p class="footer-brand">MANA<span>LAB</span></p>
         <p class="footer-note">ManaLabは、ゲームをもっと楽しむための無料Webツール集です。</p>
+        <p class="footer-note">VALORANTエージェント適性診断は、Riot Gamesの「Legal Jibber Jabber」ポリシーに基づき、Riot Gamesが所有する素材を使用して作成されました。Riot Gamesはこのプロジェクトを推奨・後援していません。エージェントの立ち絵は、VALORANT公式サイト（playvalorant.com）が配信している公式画像を直接参照して表示しています。</p>
         <nav class="footer-links">
           <a href="https://manazzi.github.io/manalab-site/sens.html" target="_blank" rel="noopener">センシ変換ツール</a>
           <a href="https://manazzi.github.io/manalab-site/crosshair.html" target="_blank" rel="noopener">クロスヘアメーカー</a>
@@ -839,6 +867,49 @@
           + '<circle cx="50" cy="50" r="48" fill="' + c.bg + '"/>'
           + '<circle cx="50" cy="50" r="44.5" fill="none" stroke="' + c.f + '" stroke-opacity=".28" stroke-width="1.6"/>'
           + art + '</svg>';
+      }
+      /* Official portraits: direct references to the image URLs served by the official
+         VALORANT site (playvalorant.com agents index, Riot's cmsassets.rgpub.io CDN).
+         No local copies and no datamined / community-API assets are used. */
+      var AGENT_PORTRAITS = {
+        "ジェット": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/d41286dc9017bf79c0b4d907b7a260c27b0adb69-616x822.png?accountingTag=VAL",
+        "レイズ": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/40b4b242b68afe30d21e7f95bdcacaebca46ea60-616x822.png?accountingTag=VAL",
+        "ネオン": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/14145d7bf9be17afa80c04ee4fbe200076cc1769-616x822.png?accountingTag=VAL",
+        "アイソ": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/2c35cef9c38283f8478d1e808b1c129f371e50b3-616x822.png?accountingTag=VAL",
+        "ヨル": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/05e1a996814dd10d7179efee327d29a7be00e912-616x822.png?accountingTag=VAL",
+        "レイナ": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/7cb513c9b3eae3286449776e85753138436d553c-616x822.png?accountingTag=VAL",
+        "フェニックス": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/47387e354c34d51b84066bc47af3c5755b92b9c5-616x822.png?accountingTag=VAL",
+        "ソーヴァ": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/08b3d8822544bd327ebed0768c8b90fcec83d1a5-616x822.png?accountingTag=VAL",
+        "フェイド": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/e7099cc13a665ed2b556d514e50984393ed49967-616x822.png?accountingTag=VAL",
+        "ゲッコー": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/8d88f133f735f6a9077679b1ece754e5624c728e-616x822.png?accountingTag=VAL",
+        "スカイ": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/37ea1466beebb54aad4f16efbad184566cb80368-616x822.png?accountingTag=VAL",
+        "KAY/O": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/fe52e0efac73ec782b19a54e98a4658b03677407-616x822.png?accountingTag=VAL",
+        "ブリーチ": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/e435c3378b7999a3338b408dbb5da8ba63f91150-616x822.png?accountingTag=VAL",
+        "アストラ": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/ba51d43803082941b0274b66413b0acc972546dd-616x822.png?accountingTag=VAL",
+        "ヴァイパー": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/152244f121e61ca32bdd2bea9fc5370e315664fb-616x822.png?accountingTag=VAL",
+        "クローヴ": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/9f02060077f9d61dbe89555a339e6231006d9b7b-616x822.png?accountingTag=VAL",
+        "ブリムストーン": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/51e62f3c74356a7501d06feba42ac643133257d7-616x822.png?accountingTag=VAL",
+        "オーメン": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/015a083717e9687de8a741cfceddb836775b5f9f-616x822.png?accountingTag=VAL",
+        "ハーバー": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/1246b5c517f6c8fa660e884a7032c1c54994003e-616x822.png?accountingTag=VAL",
+        "サイファー": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/4a648cdbcbbeef137050deefeaf6a1369c606666-616x822.png?accountingTag=VAL",
+        "キルジョイ": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/820d36d431fff77b1e1ece39ad6f007746bd31f6-616x822.png?accountingTag=VAL",
+        "セージ": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/58a180961a14beb631877921e647c233804853c1-616x822.png?accountingTag=VAL",
+        "チェンバー": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/0f5b668b77499c0051201389d6ac5e7343c9727f-616x822.png?accountingTag=VAL",
+        "ヴァイス": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/370e4b820670ef0bac7e685f6e8c5e64d19f1890-587x900.png?accountingTag=VAL",
+        "デッドロック": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/477284dfe402a85abcf6b07512bcd6f01c8fe60e-616x822.png?accountingTag=VAL"
+      };
+      function portraitURL(name) {
+        return AGENT_PORTRAITS[name] || "";
+      }
+      /* Portrait with motif fallback: if the image fails, it removes itself and the motif underneath shows. */
+      function portraitInnerHTML(name, alt) {
+        var url = portraitURL(name);
+        if (!url) return agentMotifHTML(name, "agent-motif--sm");
+        return '<span class="portrait-fallback" aria-hidden="true">' + agentMotifHTML(name, "") + "</span>" +
+          '<img class="portrait-img" src="' + url + '" alt="' + alt + '" loading="lazy" onload="var f=this.previousElementSibling;if(f){f.style.display=\'none\';}" onerror="this.remove()" />';
+      }
+      function agentPortraitHTML(name) {
+        return '<span class="agent-portrait">' + portraitInnerHTML(name, name + "の公式立ち絵") + "</span>";
       }
       function agentMotifHTML(name, cls) {
         var svg = agentIconSVG(name, false);
@@ -1361,7 +1432,7 @@
 
         var card = $("result-role-card");
         card.style.setProperty("--role-color", role.color);
-        $("result-role-icon").innerHTML = agentIconSVG(r.mainAgent.name, false) || roleIcon(r.top, 38);
+        $("result-role-icon").innerHTML = portraitInnerHTML(r.mainAgent.name, r.mainAgent.name + "の公式立ち絵");
         $("result-agent-name").textContent = r.mainAgent.name;
         $("result-agent-meta").innerHTML = '<span class="role-meta-icon">' + roleIcon(r.top, 18) + "</span>ロール：<b>" + role.name + "</b>（" + role.en + "）";
         $("result-role-en").textContent = "YOUR AGENT";
@@ -1369,7 +1440,7 @@
         var ex = AGENT_EXTRA[r.mainAgent.name] || {};
         $("result-vibe").innerHTML = '<span class="vb-label">実際の使用感・評判</span>' + (ex.vibe || "");
         var wx = AGENT_EXTRA[r.worst.agent.name] || {};
-        $("worst-card").innerHTML = '<div class="worst-inner">' + agentMotifHTML(r.worst.agent.name, "agent-motif--sm") +
+        $("worst-card").innerHTML = '<div class="worst-inner">' + agentPortraitHTML(r.worst.agent.name) +
           '<div class="worst-text"><p class="w-label">Avoid — このキャラはやめとけ</p>' +
           '<p class="w-name">' + r.worst.agent.name + ' <span style="font-size:14px;color:var(--muted);font-weight:700">' + ROLES[r.worst.roleKey].name + "</span></p>" +
           '<p class="w-reason">' + (wx.pitfall || r.worst.agent.reason) + "</p></div></div>";
@@ -1386,7 +1457,7 @@
         $("agents").innerHTML = r.runners.map(function (a, i) {
           return '<div class="agent-card" style="--role-color:' + role.color + '">' +
             '<div class="agent-rank">' + (i + 2) + "</div>" +
-            agentMotifHTML(a.name, "agent-motif--sm") +
+            agentPortraitHTML(a.name) +
             '<div><p class="agent-name">' + a.name + '</p>' +
             '<p class="agent-reason">' + a.reason + "</p></div></div>";
         }).join("");
@@ -1435,21 +1506,36 @@
       $("btn-save-image").addEventListener("click", function () {
         if (!lastResult) return;
         drawShareImage(lastResult);
-        drawAgentIconOnShare(lastResult, exportShareCanvas);
+        /* 公式立ち絵はクロスオリジン画像（CORSヘッダーなし）のためCanvasに入れると
+           汚染されて保存自体が失敗する。シェア画像は従来どおりモチーフアイコン＋文字のみで描く。 */
+        drawAgentIconOnShare(lastResult, function () {
+          exportShareCanvas();
+        });
       });
       function exportShareCanvas() {
         var canvas = $("share-canvas");
-        if (canvas.toBlob) {
-          canvas.toBlob(function (blob) {
-            if (!blob) return;
-            var url = URL.createObjectURL(blob);
-            triggerDownload(url, "valorant-agent-shindan.png");
-            setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        try {
+          if (canvas.toBlob) {
+            canvas.toBlob(function (blob) {
+              if (!blob) { showToast("画像の保存に失敗しました"); return; }
+              var url = URL.createObjectURL(blob);
+              triggerDownload(url, "valorant-agent-shindan.png");
+              setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+              showToast("画像を保存しました");
+            }, "image/png");
+          } else {
+            triggerDownload(canvas.toDataURL("image/png"), "valorant-agent-shindan.png");
             showToast("画像を保存しました");
-          }, "image/png");
-        } else {
-          triggerDownload(canvas.toDataURL("image/png"), "valorant-agent-shindan.png");
-          showToast("画像を保存しました");
+          }
+        } catch (e) {
+          /* Canvasが汚染されていた場合はテキストのみで描き直して保存を成立させる */
+          if (lastResult) {
+            try {
+              drawShareImage(lastResult);
+              triggerDownload(canvas.toDataURL("image/png"), "valorant-agent-shindan.png");
+              showToast("画像を保存しました");
+            } catch (e2) { showToast("画像の保存に失敗しました"); }
+          }
         }
       }
       /* おすすめエージェントのモチーフアイコンをSVG→Image経由でシェア画像に描く */

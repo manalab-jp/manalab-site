@@ -833,17 +833,27 @@
         .squad-grid .agent-name { font-size: 19px; }
       }
 
-      /* ---------- Legend motif icons (キャラモチーフアイコン集より移植) ---------- */
-      .result-legend-icon { flex: none; width: 104px; height: 104px; }
-      .result-legend-icon svg { width: 100%; height: 100%; display: block; }
-      .agent-icon { flex: none; width: 52px; height: 52px; }
-      .agent-icon svg { width: 100%; height: 100%; display: block; }
+      /* ---------- Official legend art (EA公式サイト掲載画像への参照) ----------
+         Artwork is referenced from EA's official Apex Legends legends pages
+         (drop-assets.ea.com). If an image fails to load, JS swaps in the
+         self-drawn motif icon (see legendArtError). Fixed-height boxes with
+         object-fit keep the layout — and the legend name's width — stable. */
+      .result-legend-art { flex: none; width: 208px; height: 233px; border-radius: 6px; overflow: hidden; background: #26262b; }
+      .result-legend-art img { width: 100%; height: 100%; object-fit: contain; display: block; }
+      .result-legend-art svg { width: 100%; height: 100%; display: block; }
+      .result-head-text { flex: 1 1 auto; min-width: 0; }
+      .agent-art { flex: none; width: 48px; height: 64px; border-radius: 4px; overflow: hidden; background: #26262b; }
+      .agent-art img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+      .agent-art svg { width: 100%; height: 100%; display: block; }
       .worst-flex { display: flex; gap: 14px; align-items: flex-start; }
-      .worst-icon { flex: none; width: 52px; height: 52px; margin-top: 2px; }
-      .worst-icon svg { width: 100%; height: 100%; display: block; }
+      .worst-art { flex: none; width: 48px; height: 64px; border-radius: 4px; overflow: hidden; background: #26262b; margin-top: 2px; }
+      .worst-art img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+      .worst-art svg { width: 100%; height: 100%; display: block; }
       .result-agent-meta { display: flex; align-items: center; gap: 7px; }
+      .footer-ea { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; }
       @media (max-width: 560px) {
-        .result-legend-icon { width: 88px; height: 88px; }
+        .result-role-head { flex-direction: column; align-items: flex-start; }
+        .result-legend-art { width: 168px; height: 188px; }
       }
     </style>
   </head>
@@ -905,8 +915,8 @@
         <div class="squad-grid">
         <div class="result-role-card" id="result-role-card">
           <div class="result-role-head">
-            <div class="result-legend-icon" id="result-legend-icon"></div>
-            <div>
+            <div class="result-legend-art" id="result-legend-icon"></div>
+            <div class="result-head-text">
               <h2 class="main-agent-name" id="result-agent-name"></h2>
               <p class="main-agent-meta" id="result-agent-meta"></p>
               <p class="result-role-en" id="result-role-en"></p>
@@ -942,7 +952,8 @@
     <footer>
       <div class="footer-inner">
         <p class="footer-brand">MANA<span>LAB</span></p>
-        <p class="footer-note">ManaLabは、ゲームをもっと楽しむための無料Webツール集です。本診断は非公式のファンツールです。</p>
+        <p class="footer-note">ManaLabは、ゲームをもっと楽しむための無料Webツール集です。本診断は非公式のファンツールです。結果画面のレジェンド画像は、EA公式サイト（ea.com）が公開している画像を参照して表示しています。</p>
+        <p class="footer-ea">This website is not endorsed by or affiliated with EA or its licensors.</p>
         <nav class="footer-links">
           <a href="https://manazzi.github.io/manalab-site/agent-shindan.html" target="_blank" rel="noopener">VALORANTエージェント適性診断</a>
           <a href="https://manazzi.github.io/manalab-site/sens.html" target="_blank" rel="noopener">センシ変換ツール</a>
@@ -1559,6 +1570,51 @@
           + ICON_ART[c.art](c.f, c.a) + '</svg>';
       }
 
+      /* ================= Official legend art =================
+         Standing artwork as published on EA's official Apex Legends legends
+         pages (ea.com characters hub, served from drop-assets.ea.com).
+         Referenced by URL only — never copied, never datamined assets.
+         Any image that fails to load is swapped for the motif icon above. */
+      var LEGEND_ART = {
+        "バンガロール": "https://drop-assets.ea.com/images/59uaaKwAaQVFS2Z5o6JPoM/788687f62d13fdfd3afd71639dcea271/apex-grid-tile-legends-Bangalore.jpg",
+        "レヴナント": "https://drop-assets.ea.com/images/40px8AHVKdZDFzG0v2IHSl/ae12ef0b2b3aa82d113d06f78885b345/apex-grid-tile-legends-Revenant.jpg",
+        "ヒューズ": "https://drop-assets.ea.com/images/1ed5jzmnEE2F3VYADHiAb1/e2a5e038f7fe26d8cd1b6eab882e5247/apex-grid-tile-legends-Fuse.jpg",
+        "マッドマギー": "https://drop-assets.ea.com/images/4X6EN7HLCByvyHbSVi5I6C/c881852cfd2ca864f578134212a23d55/apex-grid-tile-legends-MadMaggie.jpg",
+        "バリスティック": "https://drop-assets.ea.com/images/2GzrmZx2WNaOzbrdvxf1XB/f7d4fe018c53977c08347bb4f8d92e0d/apex-grid-tile-legends-Ballistic.jpg",
+        "パスファインダー": "https://drop-assets.ea.com/images/6zanV6x46IQntfmXVJuxWs/08090312744a04dc243b138d0e8fe72a/apex-grid-tile-legends-Pathfinder.jpg",
+        "レイス": "https://drop-assets.ea.com/images/4J0UloeNHP6KD21QNrgMcj/cec0cb8949bb3cfe2149a6ca7c2d8a5d/apex-grid-tile-legends-Wraith.jpg",
+        "オクタン": "https://drop-assets.ea.com/images/15R4OhvkVEF8UgnM2x6iGO/cbfbadf786010c548a900b7cb2cc5960/apex-grid-tile-legends-Octane.jpg",
+        "ホライゾン": "https://drop-assets.ea.com/images/3wEl6hnRZRfE0kpIhHe16Y/3dc98b90c70516c9a3ee563586c28d63/apex-grid-tile-legends-Horizon.jpg",
+        "アッシュ": "https://drop-assets.ea.com/images/4WVk1SMnlzgjk2E3T7f7HC/2db236ad12e23d7a953fa5278b641d5d/apex-grid-tile-legends-Ash.jpg",
+        "オルター": "https://drop-assets.ea.com/images/2IfZi30O5KjeTbAHqMGPys/dbd942301f0b723e4f3e30ce27569824/apex-grid-tile-legends-Alter.jpg",
+        "アクセル": "https://drop-assets.ea.com/images/6qfSn0cTb5QKHs9YnQEvXI/e4dcb18fd400ea18b7e0cb3ccfba02e0/apex-grid-tile-legends-Axle.jpg",
+        "ブラッドハウンド": "https://drop-assets.ea.com/images/57Lw4lAodWsiNYTO1zvT6I/ec740d776b1d24172f5c9ed65f6d71af/apex-grid-tile-legends-Bloodhound.jpg",
+        "クリプト": "https://drop-assets.ea.com/images/xnWqynrhqueemWjVw44E9/a39d43a0bf4d58a040f3d1a51815f899/apex-grid-tile-legends-Crypto.jpg",
+        "ヴァルキリー": "https://drop-assets.ea.com/images/4FPEvAK1WOqJbMeQhaaGkq/cf3a24ed788f219b79974f20c1ef84f8/apex-grid-tile-legends-Valkyrie.jpg",
+        "シア": "https://drop-assets.ea.com/images/4Lv7MVV4qMAK4elah1iZoz/10466b756099f26a00aff51cf23bd2f0/apex-grid-tile-legends-Seer.jpg",
+        "ヴァンテージ": "https://drop-assets.ea.com/images/6wNJrehz7BfFeKFwWINpCD/e25ce64fad589ca8fee6e4024119cd92/apex-grid-tile-legends-Vantage.jpg",
+        "スパロー": "https://drop-assets.ea.com/images/ZpRorS2mnGb98mIt53sy9/0962732ad880c5f42754776e035316cc/apex-grid-tile-legends-sparrow.jpg",
+        "ジブラルタル": "https://drop-assets.ea.com/images/2uZ8i6QAJcG0twyVOIjC5S/80185d7d5cd8373684bf268c13f07fe0/apex-grid-tile-legends-Gibraltar.jpg",
+        "ライフライン": "https://drop-assets.ea.com/images/2CB26KqVrs5AahlXuSCSgl/c1b815b029a81b654a1ea34497cf8926/apex-grid-tile-legends-Lifeline.jpg",
+        "ミラージュ": "https://drop-assets.ea.com/images/JVVgPeCz9D5hCuzdltvTW/8de2e63ef240ab578ff2cab7905918c9/apex-grid-tile-legends-Mirage.jpg",
+        "ローバ": "https://drop-assets.ea.com/images/5sYrsr2r1tJSjCGM9nwODq/40d430203a315af1900431e26a288619/apex-grid-tile-legends-Loba.jpg",
+        "ニューキャッスル": "https://drop-assets.ea.com/images/2aqce7tHWCzjdVxcHl0iaS/dd4e76b7c8b007d5bcde01d4e4cae00f/apex-grid-tile-legends-Newcastle.jpg",
+        "コンジット": "https://drop-assets.ea.com/images/4Ksr2ZX6ImduJHxxeYONtU/277537c176c74b951319f92d86f4698e/apex-grid-tile-legends-Conduit.jpg",
+        "コースティック": "https://drop-assets.ea.com/images/30vsaqTmflB9MEo7GTcgXB/96eb6e78a15a275cd7e85040986985f8/apex-grid-tile-legends-Caustic.jpg",
+        "ワットソン": "https://drop-assets.ea.com/images/35A7Ebi3AQ5jtXhZlXcgfm/ddc8902fd90e0cf669e9ce4182ab8e1f/apex-grid-tile-legends-Wattson.jpg",
+        "ランパート": "https://drop-assets.ea.com/images/21QdZAxCn7qZWCLNPR4X3C/ec7c5e4cbf7a2aad48702b4fb4103878/apex-grid-tile-legends-Rampart.jpg",
+        "カタリスト": "https://drop-assets.ea.com/images/I01amfukfvzrqbSSg1xQB/6147400ff2102b3ddd5f5c931a374be8/apex-grid-tile-legends-Catalyst.jpg"
+      };
+      function legendArtImg(name) {
+        var url = LEGEND_ART[name];
+        if (!url) return legendIconSVG(name);
+        return '<img src="' + url + '" alt="' + name + 'の公式イラスト" loading="lazy" data-legend="' + name + '" onerror="legendArtError(this)">';
+      }
+      function legendArtError(img) {
+        var box = img.parentNode;
+        if (box) box.innerHTML = legendIconSVG(img.getAttribute("data-legend"));
+      }
+
       /* Diagnostic comment phrases per tendency tag */
       var TAG_PHRASES = {
         bold: "迷ったら自分から動いて決める",
@@ -1764,7 +1820,7 @@
 
         var card = $("result-role-card");
         card.style.setProperty("--role-color", role.color);
-        $("result-legend-icon").innerHTML = legendIconSVG(r.mainAgent.name);
+        $("result-legend-icon").innerHTML = legendArtImg(r.mainAgent.name);
         $("result-agent-name").textContent = r.mainAgent.name;
         $("result-agent-meta").innerHTML = roleIcon(r.top, 20) + "<span>クラス：<b>" + role.name + "</b>（" + role.en + "）</span>";
         $("result-role-en").textContent = "Legendary Pick — Your Legend";
@@ -1772,7 +1828,7 @@
         var ex = AGENT_EXTRA[r.mainAgent.name] || {};
         $("result-vibe").innerHTML = '<span class="vb-label">実際の使用感・評判</span>' + (ex.vibe || "");
         var wx = AGENT_EXTRA[r.worst.agent.name] || {};
-        $("worst-card").innerHTML = '<div class="worst-flex"><div class="worst-icon">' + legendIconSVG(r.worst.agent.name) + '</div><div>' +
+        $("worst-card").innerHTML = '<div class="worst-flex"><div class="worst-art">' + legendArtImg(r.worst.agent.name) + '</div><div>' +
           '<p class="w-label">Avoid — このレジェンドはやめとけ</p>' +
           '<p class="w-name">' + r.worst.agent.name + ' <span style="font-size:14px;color:var(--muted);font-weight:700">' + ROLES[r.worst.roleKey].name + "</span></p>" +
           '<p class="w-reason">' + (wx.pitfall || r.worst.agent.reason) + "</p></div></div>";
@@ -1789,7 +1845,7 @@
         $("agents").innerHTML = r.runners.map(function (a, i) {
           return '<div class="agent-card" style="--role-color:' + role.color + '">' +
             '<div class="agent-rank">' + (i + 2) + "</div>" +
-            '<div class="agent-icon">' + legendIconSVG(a.name) + "</div>" +
+            '<div class="agent-art">' + legendArtImg(a.name) + "</div>" +
             '<div><p class="agent-name">' + a.name + '</p>' +
             '<p class="agent-reason">' + a.reason + "</p></div></div>";
         }).join("");
@@ -1839,17 +1895,21 @@
         if (!lastResult) return;
         drawShareImage(lastResult, function () {
           var canvas = $("share-canvas");
-          if (canvas.toBlob) {
-            canvas.toBlob(function (blob) {
-              if (!blob) return;
-              var url = URL.createObjectURL(blob);
-              triggerDownload(url, "apex-legend-shindan.png");
-              setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          try {
+            if (canvas.toBlob) {
+              canvas.toBlob(function (blob) {
+                if (!blob) return;
+                var url = URL.createObjectURL(blob);
+                triggerDownload(url, "apex-legend-shindan.png");
+                setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+                showToast("画像を保存しました");
+              }, "image/png");
+            } else {
+              triggerDownload(canvas.toDataURL("image/png"), "apex-legend-shindan.png");
               showToast("画像を保存しました");
-            }, "image/png");
-          } else {
-            triggerDownload(canvas.toDataURL("image/png"), "apex-legend-shindan.png");
-            showToast("画像を保存しました");
+            }
+          } catch (e) {
+            showToast("画像を生成できませんでした");
           }
         });
       });
@@ -1931,16 +1991,34 @@
         ctx.font = "500 21px " + JP;
         ctx.fillText("APEX レジェンド適性診断", 218, H - 63);
 
-        /* Recommended legend's motif icon, drawn from the same SVG as the result screen */
-        var svg = legendIconSVG(r.mainAgent.name, true);
-        if (!svg) { done(); return; }
-        var img = new Image();
-        img.onload = function () {
-          ctx.drawImage(img, W - 72 - 210, 140, 210, 210);
+        /* Recommended legend: official art first. EA's CDN sends
+           Access-Control-Allow-Origin: *, so drawing it with
+           crossOrigin="anonymous" keeps the canvas exportable.
+           If the art cannot be loaded, fall back to the motif icon. */
+        function drawIcon() {
+          var svg = legendIconSVG(r.mainAgent.name, true);
+          if (!svg) { done(); return; }
+          var img = new Image();
+          img.onload = function () {
+            ctx.drawImage(img, W - 72 - 210, 140, 210, 210);
+            done();
+          };
+          img.onerror = function () { done(); };
+          img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        }
+        var artUrl = LEGEND_ART[r.mainAgent.name];
+        if (!artUrl) { drawIcon(); return; }
+        var art = new Image();
+        art.crossOrigin = "anonymous";
+        art.onload = function () {
+          var boxW = 248, boxH = 277, boxX = W - 72 - boxW, boxY = 118;
+          var sc = Math.min(boxW / art.naturalWidth, boxH / art.naturalHeight);
+          var dw = Math.round(art.naturalWidth * sc), dh = Math.round(art.naturalHeight * sc);
+          ctx.drawImage(art, boxX + Math.round((boxW - dw) / 2), boxY + Math.round((boxH - dh) / 2), dw, dh);
           done();
         };
-        img.onerror = function () { done(); };
-        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        art.onerror = function () { drawIcon(); };
+        art.src = artUrl;
       }
     </script>
   </body>
