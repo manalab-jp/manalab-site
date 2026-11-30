@@ -1711,7 +1711,7 @@ return param ? SHARE_BASE + "?team=" + param : SHARE_BASE;
    punctuation ranges count 1, everything else (Japanese, emoji, …)
    counts 2, and any URL counts as a flat 23 (t.co length). Mirrors
    twitter-text's default weighting so the share text can be checked
-   against the 280 limit before it is handed to the compose screen. */
+   against the 250 limit before it is handed to the compose screen. */
 function xWeightedLength(text) {
 var urls = text.match(/https?:\/\/\S+/g) || [];
 var rest = text.replace(/https?:\/\/\S+/g, "");
@@ -1755,7 +1755,7 @@ function shareText(team, info) {
 var text = "";
 for (var level = 0; level <= 4; level++) {
 text = buildShareText(team, info, level);
-if (xWeightedLength(text) <= 280) return text;
+if (xWeightedLength(text) <= 250) return text;
 }
 return text;
 }
