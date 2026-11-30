@@ -1,0 +1,1765 @@
+<!doctype html>
+<html lang="ja" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>VCTドリームチームガチャ【VALORANT】プロ選手で夢の5人を編成 | ManaLab</title>
+<meta name="description" content="VCT・VCJのプロ選手でドリームチームを組む無料ガチャ。国内ver（VCJ）と国際ver（VCT）の2種、ロール別に5人を引いて総合ランクを競おう。結果は画像でシェア可能。ManaLabの無料Webツール。">
+    <style>
+      :root {
+        --bg: #f4f5f7;
+        --surface: #ffffff;
+        --surface-2: #eceef1;
+        --ink: #171a21;
+        --ink-2: #4c5563;
+        --ink-3: #7d8694;
+        --line: #d9dde3;
+        --accent: #e63329;
+        --accent-ink: #ffffff;
+        --gold: #b8860b;
+        --focus: #2563eb;
+        --shadow: 0 2px 10px rgba(20, 24, 33, 0.08);
+      }
+      [data-theme="dark"] {
+        --bg: #0e1013;
+        --surface: #171a1f;
+        --surface-2: #1f232a;
+        --ink: #eef0f3;
+        --ink-2: #b7bec9;
+        --ink-3: #828b99;
+        --line: #2c313a;
+        --accent: #ff4655;
+        --accent-ink: #ffffff;
+        --gold: #e3b341;
+        --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      }
+      /* Rarity palette (shared across themes, tuned for contrast) */
+      :root {
+        --r-lr-1: #ff3d68; --r-lr-2: #ff9f1c; --r-lr-3: #ffe93d; --r-lr-4: #3ddc84; --r-lr-5: #3da9fc; --r-lr-6: #b13dfc;
+        --r-ur: #c9920e;
+        --r-ssr: #c2188f;
+        --r-sr: #2470c9;
+        --r-r: #6d7684;
+      }
+      [data-theme="dark"] {
+        --r-ur: #e8b93e;
+        --r-ssr: #e044b0;
+        --r-sr: #4f9cf0;
+        --r-r: #98a1af;
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
+        line-height: 1.6;
+      }
+      button { font: inherit; cursor: pointer; }
+      button, [role="button"] { min-height: 2.25rem; }
+      :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 48px; }
+
+      header.top {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; padding: 14px 0 6px;
+      }
+      .brand { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-2); }
+      .brand b { color: var(--accent); font-weight: 800; }
+      #themeToggle {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--surface); color: var(--ink-2);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 6px 14px; font-size: 13px; font-weight: 600;
+      }
+
+      h1 {
+        font-size: clamp(26px, 6vw, 38px); line-height: 1.25; margin: 10px 0 6px;
+        font-weight: 800; letter-spacing: 0.01em;
+      }
+      h1 .en { color: var(--accent); }
+      .lede { color: var(--ink-2); font-size: 15px; margin: 0 0 20px; max-width: 40em; }
+
+      /* Version switch */
+      .ver-switch {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 12px; padding: 4px; margin-bottom: 10px;
+      }
+      .ver-switch button {
+        border: 0; border-radius: 9px; background: transparent; color: var(--ink-2);
+        font-weight: 700; font-size: 15px; padding: 10px 8px; min-height: 44px;
+      }
+      .ver-switch button[aria-pressed="true"] {
+        background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
+      }
+      .ver-switch .sub { display: block; font-size: 11.5px; font-weight: 500; color: var(--ink-3); margin-top: 1px; }
+      .ver-switch button[aria-pressed="true"] .sub { color: var(--ink-2); }
+      .pool-note { font-size: 13px; color: var(--ink-3); margin: 0 2px 18px; }
+
+      /* Draw button */
+      .draw-btn {
+        width: 100%; border: 0; border-radius: 14px;
+        background: var(--accent); color: var(--accent-ink);
+        font-size: 19px; font-weight: 800; letter-spacing: 0.04em;
+        padding: 16px; min-height: 60px;
+        box-shadow: 0 6px 18px rgba(230, 51, 41, 0.28);
+        transition: transform 0.08s ease, filter 0.15s ease;
+      }
+      .draw-btn:hover { filter: brightness(1.06); }
+      .draw-btn:active { transform: scale(0.99); }
+      .draw-btn:disabled { opacity: 0.55; cursor: wait; }
+
+      /* Result */
+      #result { margin-top: 26px; }
+      #result[hidden] { display: none; }
+      .rank-banner {
+        display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        padding: 16px 20px; box-shadow: var(--shadow);
+      }
+      .rank-big {
+        font-size: 54px; font-weight: 900; line-height: 1; letter-spacing: 0.01em;
+        font-family: "Arial Black", "Hiragino Kaku Gothic ProN", sans-serif;
+      }
+      .rank-meta { min-width: 200px; flex: 1; }
+      .rank-stage { font-size: 17px; font-weight: 800; margin: 0 0 2px; }
+      .rank-comment { font-size: 14px; color: var(--ink-2); margin: 0; }
+      .rank-note { font-size: 11.5px; color: var(--ink-3); margin: 5px 0 0; }
+      .rank-lr .rank-big { background: linear-gradient(90deg, var(--r-lr-1), var(--r-lr-2), var(--r-lr-4), var(--r-lr-5), var(--r-lr-6)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .rank-ur .rank-big { color: var(--r-ur); }
+      .rank-ss .rank-big, .rank-s .rank-big { color: var(--accent); }
+
+      .cards {
+        display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px;
+      }
+      @media (max-width: 760px) {
+        .cards { grid-template-columns: repeat(2, 1fr); }
+        .cards .card:last-child { grid-column: 1 / -1; }
+      }
+      @keyframes lr-slide { to { background-position: 200% 0; } }
+      .card .role {
+        font-size: 11.5px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.06em; margin-top: 4px;
+      }
+      .card .pname {
+        font-size: 21px; font-weight: 800; line-height: 1.25; margin: 2px 0 2px;
+        white-space: nowrap; overflow: hidden; max-width: 100%;
+      }
+      .card .team { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; min-height: 2.6em; }
+      .card .agents { font-size: 11.5px; color: var(--ink-3); margin-top: 6px; line-height: 1.5; }
+      .rar-badge {
+        display: inline-block; font-weight: 900; font-size: 13px; letter-spacing: 0.08em;
+        padding: 2px 9px; border-radius: 6px; color: #fff; background: var(--rc, var(--r-r));
+        font-family: "Arial", sans-serif;
+      }
+      .rar-LR .rar-badge {
+        background: linear-gradient(90deg, var(--r-lr-1), var(--r-lr-2), var(--r-lr-4), var(--r-lr-5), var(--r-lr-6));
+        background-size: 200% 100%; animation: lr-slide 3s linear infinite;
+      }
+      .rar-UR { --rc: var(--r-ur); }
+      .rar-SSR { --rc: var(--r-ssr); }
+      .rar-SR { --rc: var(--r-sr); }
+      .rar-R { --rc: var(--r-r); }
+
+      @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: none; } }
+      .rank-banner.reveal { animation: pop 0.4s ease both; }
+      .rank-banner[hidden], .actions[hidden], .open-all-row[hidden] { display: none; }
+
+      /* Gacha controls (presentation mode + sound) */
+      .gacha-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+      .mode-label { font-size: 12.5px; font-weight: 700; color: var(--ink-3); }
+      .mode-switch { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+      .mode-switch button { border: 0; background: transparent; color: var(--ink-2); border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 700; min-height: 36px; }
+      .mode-switch button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+      #soundToggle {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--surface); color: var(--ink-2);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 6px 14px; font-size: 13px; font-weight: 600; min-height: 36px;
+      }
+
+      /* Flip cards */
+      .card { height: 198px; perspective: 800px; position: relative; }
+      .card-inner {
+        position: relative; width: 100%; height: 100%;
+        transform-style: preserve-3d;
+        transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.3, 1);
+      }
+      .card.flipped .card-inner { transform: rotateY(180deg); }
+      body.mode-skip .card-inner { transition-duration: 0.22s; }
+      .face {
+        position: absolute; inset: 0;
+        backface-visibility: hidden; -webkit-backface-visibility: hidden;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        box-shadow: var(--shadow); padding: 12px 12px 14px; overflow: hidden;
+      }
+      .face-front {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 7px; cursor: pointer; text-align: center;
+      }
+      .front-mark {
+        width: 52px; height: 52px; border-radius: 50%;
+        background: var(--surface-2); color: var(--ink-3);
+        font-size: 26px; font-weight: 900; font-family: "Arial", sans-serif;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .front-role { font-size: 16.5px; font-weight: 800; }
+      .front-hint { font-size: 11.5px; color: var(--ink-3); }
+      .face-back { transform: rotateY(180deg); }
+      .face-back::before {
+        content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--rc, var(--r-r));
+      }
+      .rar-LR .face-back::before {
+        background: linear-gradient(90deg, var(--r-lr-1), var(--r-lr-2), var(--r-lr-3), var(--r-lr-4), var(--r-lr-5), var(--r-lr-6));
+        background-size: 200% 100%;
+        animation: lr-slide 3s linear infinite;
+      }
+      /* Charge-up before a high-rarity flip */
+      .card.charging { z-index: 3; }
+      .card.charging .card-inner { animation: charge-shake 0.1s linear infinite; }
+      .card.charging .face-front { box-shadow: 0 0 0 2px var(--rc, var(--ink-3)), 0 0 28px var(--rc, var(--ink-3)); }
+      .card.rar-LR.charging .face-front { animation: lr-charge 0.45s linear infinite alternate; }
+      @keyframes charge-shake {
+        0% { transform: translate(0, 0); }
+        25% { transform: translate(1.5px, -1px) rotate(0.6deg); }
+        75% { transform: translate(-1.5px, 1px) rotate(-0.6deg); }
+        100% { transform: translate(0, 0); }
+      }
+      @keyframes lr-charge {
+        from { box-shadow: 0 0 0 2px var(--r-lr-1), 0 0 30px var(--r-lr-1); }
+        to { box-shadow: 0 0 0 2px var(--r-lr-6), 0 0 34px var(--r-lr-5); }
+      }
+      .card.glow .face-back { animation: backglow 1s ease-out; }
+      @keyframes backglow {
+        0% { box-shadow: 0 0 0 2px var(--rc, var(--ink-3)), 0 0 34px var(--rc, var(--ink-3)); }
+        100% { box-shadow: var(--shadow); }
+      }
+      .card.rar-LR.glow .face-back { animation: lr-backglow 1.3s ease-out; }
+      @keyframes lr-backglow {
+        0% { box-shadow: 0 0 0 2px var(--r-lr-2), 0 0 44px var(--r-lr-1); }
+        50% { box-shadow: 0 0 0 2px var(--r-lr-5), 0 0 40px var(--r-lr-6); }
+        100% { box-shadow: var(--shadow); }
+      }
+
+      .open-all-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+      #openAllBtn { border-radius: 10px; padding: 10px 18px; font-weight: 700; font-size: 14.5px; min-height: 44px; }
+      #remainNote { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+
+      /* Full-screen flash + LR stamp */
+      #flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 60; }
+      #flash.on { animation: flashfade 0.55s ease-out; }
+      @keyframes flashfade { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+      #stamp {
+        position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+        pointer-events: none; opacity: 0; z-index: 61;
+      }
+      #stamp span {
+        font-size: clamp(96px, 24vw, 180px); font-weight: 900; line-height: 1;
+        font-family: "Arial Black", "Arial", sans-serif;
+        background: linear-gradient(90deg, var(--r-lr-1), var(--r-lr-2), var(--r-lr-3), var(--r-lr-4), var(--r-lr-5), var(--r-lr-6));
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+      }
+      #stamp.on { animation: stampfade 1.15s ease-out; }
+      #stamp.on span { animation: stampzoom 1.15s cubic-bezier(0.2, 1.4, 0.4, 1); }
+      @keyframes stampfade { 0% { opacity: 0; } 15% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+      @keyframes stampzoom {
+        0% { transform: scale(0.4) rotate(-8deg); }
+        30% { transform: scale(1.08) rotate(2deg); }
+        55% { transform: scale(1); }
+        100% { transform: scale(1.02); }
+      }
+
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+      .actions button, .actions a.btn {
+        border-radius: 10px; padding: 10px 18px; font-weight: 700; font-size: 14.5px;
+        min-height: 44px; display: inline-flex; align-items: center; gap: 6px;
+        text-decoration: none;
+      }
+      .btn-primary { background: var(--ink); color: var(--bg); border: 1px solid var(--ink); }
+      .btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+      .btn-x { background: #000; color: #fff; border: 1px solid #000; }
+      [data-theme="dark"] .btn-x { background: #fff; color: #000; border-color: #fff; }
+
+      .history { margin-top: 30px; }
+      .history h2, .info h2 { font-size: 17px; font-weight: 800; margin: 0 0 10px; }
+      .history ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .history li {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+        padding: 10px 14px; font-size: 13.5px; color: var(--ink-2);
+        display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
+      }
+      .history .h-rank { font-weight: 900; font-size: 15px; color: var(--ink); }
+      .history .h-ver { font-size: 11.5px; font-weight: 700; color: var(--ink-3); border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; }
+      .history[hidden] { display: none; }
+
+      .info { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 22px; }
+      .info h3 { font-size: 14.5px; font-weight: 800; margin: 20px 0 6px; }
+      .info p, .info li { font-size: 13.5px; color: var(--ink-2); }
+      .info ul { margin: 6px 0; padding-left: 1.3em; }
+      .rate-table { border-collapse: collapse; margin: 8px 0 4px; font-size: 13.5px; }
+      .rate-table th, .rate-table td { border: 1px solid var(--line); padding: 5px 12px; text-align: left; }
+      .rate-table th { background: var(--surface-2); font-weight: 700; }
+      .rate-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+
+      footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 14px; }
+      footer p { font-size: 12px; color: var(--ink-3); margin: 4px 0; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .rank-banner.reveal { animation: none; }
+        .rar-LR .rar-badge, .rar-LR .face-back::before { animation: none; }
+        .card-inner { transition: none; }
+        .card.charging .card-inner, .card.charging .face-front, .card.glow .face-back,
+        #flash.on, #stamp.on, #stamp.on span { animation: none; }
+      }
+
+      /* ============ LUXURY OVERHAUL ============ */
+      :root{
+        --stage-glow: rgba(255,70,85,.14);
+      }
+      [data-theme="dark"]{ --stage-glow: rgba(255,70,85,.22); }
+      body{ position:relative; overflow-x:hidden; }
+      body::before{
+        content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+        background:
+          radial-gradient(ellipse 60% 42% at 18% -6%, rgba(255,196,64,.20), transparent 62%),
+          radial-gradient(ellipse 55% 40% at 82% -6%, rgba(61,169,252,.16), transparent 62%),
+          radial-gradient(ellipse 70% 50% at 50% -12%, var(--stage-glow), transparent 65%),
+          radial-gradient(ellipse 90% 55% at 50% 112%, rgba(177,61,252,.10), transparent 60%);
+      }
+      [data-theme="dark"] body::before, body::before{}
+      .arena-bg{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+      .arena-bg i{
+        position:absolute; bottom:-12px; border-radius:50%;
+        background: radial-gradient(circle, rgba(255,210,90,.85), rgba(255,210,90,0) 68%);
+        opacity:.0; animation: floatUp linear infinite;
+      }
+      .arena-bg i:nth-child(1){ left:8%; width:9px;height:9px; animation-duration:11s; animation-delay:0s; }
+      .arena-bg i:nth-child(2){ left:22%; width:6px;height:6px; animation-duration:14s; animation-delay:2s; background:radial-gradient(circle, rgba(120,200,255,.9), transparent 68%); }
+      .arena-bg i:nth-child(3){ left:38%; width:7px;height:7px; animation-duration:12s; animation-delay:5s; }
+      .arena-bg i:nth-child(4){ left:55%; width:5px;height:5px; animation-duration:16s; animation-delay:1s; background:radial-gradient(circle, rgba(255,120,180,.9), transparent 68%); }
+      .arena-bg i:nth-child(5){ left:68%; width:8px;height:8px; animation-duration:13s; animation-delay:3.5s; }
+      .arena-bg i:nth-child(6){ left:84%; width:6px;height:6px; animation-duration:15s; animation-delay:6s; background:radial-gradient(circle, rgba(140,255,190,.9), transparent 68%); }
+      .arena-bg i:nth-child(7){ left:47%; width:5px;height:5px; animation-duration:10s; animation-delay:7s; }
+      .arena-bg i:nth-child(8){ left:92%; width:7px;height:7px; animation-duration:12.5s; animation-delay:4s; }
+      @keyframes floatUp{
+        0%{ transform:translateY(0) translateX(0); opacity:0; }
+        12%{ opacity:.75; }
+        55%{ opacity:.5; transform:translateY(-52vh) translateX(14px); }
+        100%{ transform:translateY(-104vh) translateX(-10px); opacity:0; }
+      }
+      .spotlights{ position:relative; padding:26px 18px 20px; margin:6px -6px 4px; border-radius:20px; overflow:hidden;
+        background: linear-gradient(180deg, rgba(14,16,22,.94), rgba(24,20,34,.92));
+        box-shadow: 0 18px 44px rgba(10,8,24,.28), inset 0 1px 0 rgba(255,255,255,.14);
+        border:1px solid rgba(255,205,90,.28);
+      }
+      .spotlights::before{ content:""; position:absolute; inset:0; pointer-events:none;
+        background:
+          conic-gradient(from 168deg at 18% -18%, transparent 0deg, rgba(255,214,100,.20) 14deg, transparent 30deg),
+          conic-gradient(from 192deg at 82% -18%, transparent 0deg, rgba(120,200,255,.16) 14deg, transparent 30deg),
+          radial-gradient(ellipse 70% 60% at 50% 0%, rgba(255,70,85,.22), transparent 65%);
+      }
+      .spotlights::after{ content:""; position:absolute; left:8%; right:8%; bottom:0; height:1px;
+        background: linear-gradient(90deg, transparent, rgba(255,205,90,.75), transparent); }
+      .spotlights h1{ color:#fff; margin-top:2px; text-shadow:0 2px 18px rgba(255,70,85,.45); position:relative; z-index:1; }
+      .spotlights h1 .en{ color:#ff5a68; }
+      .spotlights .lede{ color:#c9cedb; position:relative; z-index:1; margin-bottom:2px; }
+      .spotlights .lede strong{ color:#ffd76a; }
+
+      /* Draw button — headliner */
+      .draw-btn{
+        position:relative; overflow:hidden; isolation:isolate;
+        font-size:22px; padding:20px 16px; min-height:72px; border-radius:16px; letter-spacing:.10em;
+        background: linear-gradient(135deg,#ff2e3e 0%, #e63329 38%, #b3122e 72%, #7d0f2e 100%);
+        box-shadow: 0 14px 34px rgba(230,51,41,.42), 0 0 0 1px rgba(255,205,90,.55) inset, 0 2px 0 rgba(255,255,255,.28) inset, 0 -10px 24px rgba(0,0,0,.22) inset;
+        text-shadow:0 1px 6px rgba(0,0,0,.35);
+      }
+      .draw-btn::before{ content:""; position:absolute; inset:0; z-index:-1;
+        background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.38) 48%, transparent 66%);
+        transform:translateX(-120%); animation: btnShine 3.2s ease-in-out infinite; }
+      @keyframes btnShine{ 0%,55%{ transform:translateX(-120%);} 85%,100%{ transform:translateX(120%);} }
+      .draw-btn::after{ content:"★ 5人を一気に召喚 ★"; display:block; font-size:11.5px; font-weight:700; letter-spacing:.22em; color:rgba(255,235,170,.95); margin-top:3px; text-shadow:none; }
+      .draw-btn:hover{ filter:brightness(1.10) saturate(1.08); transform:translateY(-1px); box-shadow:0 18px 40px rgba(230,51,41,.5), 0 0 0 1px rgba(255,205,90,.7) inset, 0 2px 0 rgba(255,255,255,.3) inset; }
+      .draw-btn:active{ transform:scale(.985); }
+
+      /* Cards grid breathing room */
+      .cards{ gap:14px; margin-top:18px; perspective:1200px; }
+      .card{ height:292px; perspective:900px; container-type:inline-size; }
+      @media (max-width:760px){ .card{ height:282px; } }
+      .card{ animation: cardIn .55s cubic-bezier(.2,.9,.3,1.15) both; animation-delay: calc(var(--i,0) * 90ms); }
+      @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) rotateX(10deg) scale(.94);} to{ opacity:1; transform:none;} }
+
+      /* ---- Trading-card frames per rarity ---- */
+      .card{ --frame: linear-gradient(160deg,#e8c07a,#fff3d6 28%,#b98a3e 55%,#f3d894 78%,#8a6428); --cardbg: linear-gradient(165deg,#fdf6e3,#f3e2b8 55%,#e9d29a); --glowc:#d9a441; --chip:#7a5a1e; --inkcard:#3a2c10; }
+      .rar-R{ --frame: linear-gradient(160deg,#d9b078,#f7e8c8 25%,#a87f45 52%,#ecd28f 75%,#8a6530); --cardbg: linear-gradient(165deg,#fffaf0,#f6e7c3 52%,#ecd9a8); --glowc:#c9973f; --chip:#8a6428; --inkcard:#43320f; }
+      .rar-SR{ --frame: linear-gradient(160deg,#7fc2ff,#e6f4ff 26%,#2470c9 55%,#9fd4ff 78%,#174e8f); --cardbg: linear-gradient(165deg,#eef7ff,#cfe8ff 55%,#a9d2f7); --glowc:#3f8fe8; --chip:#174e8f; --inkcard:#102c4d; }
+      .rar-SSR{ --frame: linear-gradient(160deg,#ff7ad9,#ffe3f6 24%,#c2188f 52%,#ff9ae2 76%,#7d0f5c); --cardbg: linear-gradient(165deg,#fff0fa,#ffd3ef 55%,#f7a8dc); --glowc:#e044b0; --chip:#8f116d; --inkcard:#4d0f3a; }
+      .rar-UR{ --frame: linear-gradient(160deg,#ffe27a,#fffbe0 22%,#c9920e 48%,#ffe98f 70%,#8a5f00 92%); --cardbg: linear-gradient(165deg,#fffbe8,#ffedb0 55%,#f7d774); --glowc:#e8b93e; --chip:#7a5200; --inkcard:#453100; }
+      .rar-LR{ --frame: linear-gradient(110deg,#ff3d68,#ff9f1c,#ffe93d,#3ddc84,#3da9fc,#b13dfc,#ff3d68); --cardbg: linear-gradient(165deg,#ffffff,#ffeef6 30%,#e8f6ff 65%,#fff6d8); --glowc:#b13dfc; --chip:#5b21a8; --inkcard:#2b1450; }
+
+      .face{ border-radius:16px; padding:0; border:0; }
+      .face-back{
+        background: var(--frame); background-size:220% 220%;
+        padding:4px; box-shadow: 0 14px 30px rgba(15,12,30,.28), 0 0 22px color-mix(in srgb, var(--glowc) 45%, transparent);
+      }
+      .rar-LR .face-back{ animation: lrFrameFlow 4s linear infinite; }
+      @keyframes lrFrameFlow{ to{ background-position:220% 0; } }
+      .card-inner-frame{
+        position:relative; height:100%; border-radius:12px; overflow:hidden;
+        background: var(--cardbg); color:var(--inkcard);
+        padding:12px 8px; display:flex; flex-direction:column;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -14px 26px rgba(0,0,0,.07);
+      }
+      .card-inner-frame::before{ /* diagonal holo texture */
+        content:""; position:absolute; inset:0; pointer-events:none; opacity:.35; mix-blend-mode:overlay;
+        background: repeating-linear-gradient(115deg, rgba(255,255,255,.35) 0 2px, transparent 2px 9px);
+      }
+      .card-inner-frame::after{ /* shine sweep */
+        content:""; position:absolute; inset:-20% -60%; pointer-events:none;
+        background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.65) 50%, transparent 58%);
+        transform:translateX(-70%); animation: holoSweep 3.8s ease-in-out infinite; animation-delay: calc(var(--i,0)*.35s);
+      }
+      @keyframes holoSweep{ 0%,58%{ transform:translateX(-70%);} 88%,100%{ transform:translateX(70%);} }
+      .rar-UR .card-inner-frame, .rar-LR .card-inner-frame{ box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 0 0 0 1px rgba(255,255,255,.35), inset 0 -14px 26px rgba(0,0,0,.08); }
+      .tc-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:4px; flex-wrap:wrap; position:relative; z-index:1; }
+      .tc-rar{
+        font-family:"Arial Black","Arial",sans-serif; font-weight:900; font-size:15px; font-size:clamp(11px,8cqw,15px); letter-spacing:.05em; line-height:1;
+        color:#fff; padding:.38em .6em .34em; border-radius:9px; flex:0 0 auto;
+        background: linear-gradient(160deg, var(--glowc), color-mix(in srgb, var(--glowc) 55%, #000));
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--glowc) 55%, transparent), inset 0 1px 0 rgba(255,255,255,.5);
+        text-shadow:0 1px 3px rgba(0,0,0,.35);
+      }
+      .rar-LR .tc-rar{ background: linear-gradient(90deg,#ff3d68,#ff9f1c,#3ddc84,#3da9fc,#b13dfc); background-size:200% 100%; animation: lr-slide 3s linear infinite; font-size:17px; font-size:clamp(12px,9cqw,17px); }
+      .tc-role-chip{
+        font-size:10px; font-size:clamp(8px,5.7cqw,10.5px); font-weight:800; letter-spacing:.01em; color:#fff;
+        background: var(--chip); padding:.45em .7em; border-radius:999px; white-space:nowrap; min-width:0;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      .tc-orn{ text-align:center; font-size:12px; letter-spacing:.5em; color:var(--chip); opacity:.85; margin:7px 0 0; position:relative; z-index:1; }
+      .card .pname{ font-size:27px; font-weight:900; line-height:1.12; margin:4px 0 2px; color:var(--inkcard); letter-spacing:.01em; position:relative; z-index:1; text-shadow:0 1px 0 rgba(255,255,255,.6); white-space:nowrap; overflow:hidden; max-width:100%; }
+      .rar-LR .pname, .rar-UR .pname{ font-size:29px; }
+      .tc-team{ position:relative; z-index:1; margin-top:2px; }
+      .tc-team span{ display:inline-block; font-size:12px; font-weight:700; color:var(--inkcard); background:rgba(255,255,255,.62); border:1px solid color-mix(in srgb, var(--chip) 45%, transparent); padding:3px 7px; border-radius:999px; line-height:1.35; white-space:nowrap; max-width:100%; }
+      .tc-agents{ position:relative; z-index:1; margin-top:auto; padding-top:9px; border-top:1px dashed color-mix(in srgb, var(--chip) 45%, transparent); }
+      .tc-agents .lbl{ display:block; font-size:10px; font-weight:800; letter-spacing:.14em; color:var(--chip); margin-bottom:2px; }
+      .tc-agents .val{ font-size:12.5px; font-weight:600; line-height:1.45; color:var(--inkcard); }
+      .tc-trivia{ position:relative; z-index:1; margin-top:8px; background:rgba(255,255,255,.78); border:1px solid color-mix(in srgb, var(--chip) 55%, transparent); border-radius:8px; padding:6px 7px 7px; box-shadow: inset 0 1px 0 rgba(255,255,255,.8); }
+      .tc-trivia .lbl{ display:block; font-size:9.5px; font-weight:900; letter-spacing:.12em; color:var(--chip); margin-bottom:1px; }
+      .tc-trivia .val{ display:block; font-size:10.8px; font-weight:600; line-height:1.5; color:var(--inkcard); }
+      .card.has-trivia{ height:348px; }
+      @media (max-width:760px){ .card.has-trivia{ height:338px; } }
+      .tc-stars{ position:relative; z-index:1; font-size:13px; letter-spacing:.18em; color:var(--chip); margin-top:6px; }
+      /* keep old classes harmless */
+      .face-back::before{ display:none; }
+      .rar-badge{ display:none; }
+
+      /* Card front — premium card back */
+      .face-front{
+        background:
+          radial-gradient(ellipse 80% 55% at 50% 0%, rgba(255,205,90,.22), transparent 60%),
+          repeating-linear-gradient(45deg, rgba(255,255,255,.045) 0 8px, transparent 8px 16px),
+          linear-gradient(165deg,#23202e,#12101a 55%,#1d0f18);
+        border:1px solid rgba(255,205,90,.4);
+        box-shadow: 0 14px 30px rgba(10,8,24,.35), inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 5px rgba(0,0,0,.22), inset 0 0 0 6px rgba(255,205,90,.22);
+        color:#f2ecd9; overflow:hidden;
+      }
+      .face-front::after{ content:""; position:absolute; inset:0; pointer-events:none;
+        background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.20) 50%, transparent 58%);
+        transform:translateX(-80%); animation: holoSweep 4.6s ease-in-out infinite; animation-delay: calc(var(--i,0)*.4s); }
+      .front-mark{
+        width:64px;height:64px; font-size:32px; color:#ffd76a;
+        background: radial-gradient(circle at 35% 30%, #3a3348, #17141f 70%);
+        border:2px solid rgba(255,205,90,.65);
+        box-shadow: 0 0 22px rgba(255,190,60,.35), inset 0 1px 0 rgba(255,255,255,.25);
+      }
+      .front-role{ color:#fff; font-size:18px; text-shadow:0 2px 10px rgba(0,0,0,.6); }
+      .front-hint{ color:#ffd76a; font-weight:700; letter-spacing:.08em; }
+      .front-sub{ font-size:10.5px; letter-spacing:.28em; color:rgba(240,235,220,.55); font-weight:700; }
+      .card.charging .face-front{ box-shadow: 0 0 0 2px var(--glowc), 0 0 38px var(--glowc), inset 0 0 0 5px rgba(0,0,0,.22), inset 0 0 0 6px rgba(255,205,90,.3); }
+
+      /* Particles burst */
+      .burst{ position:absolute; inset:0; pointer-events:none; z-index:5; overflow:visible; }
+      .burst i{ position:absolute; left:50%; top:46%; width:8px; height:8px; border-radius:50%;
+        background: var(--glowc); box-shadow:0 0 10px var(--glowc);
+        animation: burstFly .95s cubic-bezier(.15,.8,.3,1) forwards; }
+      .burst i:nth-child(odd){ border-radius:2px; transform:rotate(45deg); }
+      @keyframes burstFly{
+        0%{ opacity:1; transform:translate(0,0) scale(1); }
+        100%{ opacity:0; transform:translate(var(--dx), var(--dy)) scale(.35) rotate(160deg); }
+      }
+      .card.glow .face-back{ animation: backglowLux 1.15s ease-out; }
+      @keyframes backglowLux{
+        0%{ box-shadow: 0 0 0 3px var(--glowc), 0 0 54px var(--glowc); }
+        100%{ box-shadow: 0 14px 30px rgba(15,12,30,.28), 0 0 22px color-mix(in srgb, var(--glowc) 45%, transparent); }
+      }
+
+      /* Rank banner — ceremony */
+      .rank-banner{
+        position:relative; overflow:hidden; border-radius:18px; padding:22px 22px;
+        background: linear-gradient(140deg,#17141f,#241a2e 55%,#17141f);
+        border:1px solid rgba(255,205,90,.5); color:#f4f1e6;
+        box-shadow: 0 20px 46px rgba(12,8,26,.35), inset 0 1px 0 rgba(255,255,255,.14);
+      }
+      .rank-banner::before{ content:""; position:absolute; inset:0; pointer-events:none;
+        background: radial-gradient(ellipse 55% 90% at 12% 50%, rgba(255,190,60,.22), transparent 65%), linear-gradient(105deg, transparent 42%, rgba(255,255,255,.13) 50%, transparent 58%);
+        background-size:auto, 220% 100%; animation: bannerShine 3.4s ease-in-out infinite; }
+      @keyframes bannerShine{ 0%,50%{ background-position:0 0, -120% 0;} 90%,100%{ background-position:0 0, 120% 0;} }
+      .rank-big{
+        font-size:clamp(64px,13vw,92px);
+        background: linear-gradient(180deg,#fff6c8 8%,#ffd76a 38%,#d99a16 62%,#ffe98f 92%);
+        -webkit-background-clip:text; background-clip:text; color:transparent;
+        filter: drop-shadow(0 3px 10px rgba(232,160,30,.45));
+      }
+      .rank-lr .rank-big{ background: linear-gradient(90deg,#ff3d68,#ff9f1c,#ffe93d,#3ddc84,#3da9fc,#b13dfc); -webkit-background-clip:text; background-clip:text; color:transparent; background-size:200% 100%; animation: lr-slide 3s linear infinite; }
+      .rank-ur .rank-big{ background: linear-gradient(180deg,#fff6c8,#ffd76a 40%,#c9920e 70%,#ffe98f); -webkit-background-clip:text; background-clip:text; color:transparent; }
+      .rank-stage{ color:#fff; font-size:19px; }
+      .rank-comment{ color:#c9cedb; }
+      .rank-note{ color:#9aa3b2; }
+      .rank-banner.reveal{ animation: rankCeremony .65s cubic-bezier(.2,1.3,.35,1) both; }
+      @keyframes rankCeremony{ 0%{ opacity:0; transform:scale(.9) translateY(16px);} 60%{ transform:scale(1.025);} 100%{ opacity:1; transform:none;} }
+      .rank-sparks{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+      .rank-sparks i{ position:absolute; top:-8px; width:7px; height:7px; border-radius:50%; background:#ffd76a; box-shadow:0 0 9px #ffd76a; opacity:0; animation: sparkFall 1.5s ease-in forwards; }
+      @keyframes sparkFall{ 0%{ opacity:0; transform:translateY(0);} 15%{ opacity:1;} 100%{ opacity:0; transform:translateY(190px) translateX(18px);} }
+
+      .ver-switch, .mode-switch{ box-shadow: var(--shadow); }
+      #openAllBtn{ background: linear-gradient(135deg,#2b2738,#17141f); color:#ffd76a; border:1px solid rgba(255,205,90,.5); box-shadow:0 8px 20px rgba(12,8,26,.3); }
+      .history li{ border-left:4px solid rgba(255,190,60,.65); }
+
+      @media (prefers-reduced-motion: reduce){
+        .arena-bg i, .draw-btn::before, .card-inner-frame::after, .face-front::after, .rank-banner::before, .card{ animation:none !important; }
+        .burst i, .rank-sparks i{ display:none; }
+      }
+
+      /* ============ LUXURY OVERHAUL 2 — GRAND STAGE ============ */
+      :root{
+        --gold-1:#8a5f00; --gold-2:#c9920e; --gold-3:#f3d894; --gold-4:#fff3c4; --gold-5:#b8860b;
+        --gold-grad: linear-gradient(100deg,#8a5f00 0%,#c9920e 22%,#ffe98f 45%,#fffbe0 52%,#e8b93e 62%,#8a5f00 100%);
+        --stage-line: rgba(184,134,11,.45);
+      }
+      [data-theme="dark"]{
+        --gold-1:#a97b12; --gold-2:#e3b341; --gold-3:#ffe98f; --gold-4:#fffbe0; --gold-5:#e3b341;
+        --stage-line: rgba(227,179,65,.5);
+      }
+
+      /* --- Stage background: depth, radial light, gold frame --- */
+      body::before{
+        background:
+          radial-gradient(ellipse 46% 30% at 12% -4%, rgba(255,205,90,.34), transparent 62%),
+          radial-gradient(ellipse 46% 30% at 88% -4%, rgba(120,190,255,.20), transparent 62%),
+          radial-gradient(ellipse 62% 34% at 50% -8%, rgba(255,70,85,.20), transparent 66%),
+          radial-gradient(ellipse 55% 38% at 8% 108%, rgba(177,61,252,.12), transparent 60%),
+          radial-gradient(ellipse 55% 38% at 92% 108%, rgba(61,220,132,.10), transparent 60%),
+          radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(90,64,10,.10) 100%);
+      }
+      [data-theme="dark"] body::before{
+        background:
+          radial-gradient(ellipse 46% 30% at 12% -4%, rgba(255,190,60,.26), transparent 62%),
+          radial-gradient(ellipse 46% 30% at 88% -4%, rgba(90,160,255,.18), transparent 62%),
+          radial-gradient(ellipse 62% 34% at 50% -8%, rgba(255,70,85,.28), transparent 66%),
+          radial-gradient(ellipse 55% 38% at 8% 108%, rgba(177,61,252,.16), transparent 60%),
+          radial-gradient(ellipse 55% 38% at 92% 108%, rgba(61,220,132,.12), transparent 60%),
+          radial-gradient(ellipse 120% 90% at 50% 40%, transparent 50%, rgba(0,0,0,.5) 100%);
+      }
+      body::after{ /* fixed double gold frame around the whole stage */
+        content:""; position:fixed; inset:7px; z-index:40; pointer-events:none; border-radius:18px;
+        border:1px solid var(--stage-line);
+        box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px color-mix(in srgb, var(--gold-2) 26%, transparent);
+      }
+      @media (max-width:560px){ body::after{ inset:4px; border-radius:12px; } }
+
+      /* --- Floating particles: more, slower, softer --- */
+      .arena-bg i{ filter: blur(.4px); }
+      .arena-bg i:nth-child(9){ left:15%; width:5px;height:5px; animation-duration:17s; animation-delay:1.5s; }
+      .arena-bg i:nth-child(10){ left:30%; width:8px;height:8px; animation-duration:15s; animation-delay:6.5s; background:radial-gradient(circle, rgba(255,220,130,.9), transparent 68%); }
+      .arena-bg i:nth-child(11){ left:44%; width:6px;height:6px; animation-duration:18s; animation-delay:3s; background:radial-gradient(circle, rgba(170,215,255,.9), transparent 68%); }
+      .arena-bg i:nth-child(12){ left:61%; width:5px;height:5px; animation-duration:14.5s; animation-delay:8s; }
+      .arena-bg i:nth-child(13){ left:74%; width:9px;height:9px; animation-duration:16.5s; animation-delay:.8s; background:radial-gradient(circle, rgba(255,190,220,.85), transparent 68%); }
+      .arena-bg i:nth-child(14){ left:88%; width:5px;height:5px; animation-duration:13.5s; animation-delay:5.5s; }
+      .arena-bg i:nth-child(15){ left:4%; width:6px;height:6px; animation-duration:15.5s; animation-delay:9s; background:radial-gradient(circle, rgba(170,255,205,.85), transparent 68%); }
+      .arena-bg i:nth-child(16){ left:97%; width:6px;height:6px; animation-duration:17.5s; animation-delay:2.6s; }
+
+      /* --- Hero stage: stronger beams, double gold trim, corner gems --- */
+      .spotlights{
+        padding:34px 22px 26px; border-radius:22px;
+        border:1px solid rgba(255,205,90,.65);
+        box-shadow: 0 24px 54px rgba(10,8,24,.34), inset 0 1px 0 rgba(255,255,255,.18),
+          inset 0 0 0 4px rgba(10,8,20,.55), inset 0 0 0 5px rgba(255,205,90,.38),
+          inset 0 -30px 50px rgba(0,0,0,.35);
+        background:
+          radial-gradient(ellipse 75% 62% at 50% -10%, rgba(255,70,85,.30), transparent 62%),
+          linear-gradient(180deg, #191423, #100d18 58%, #1a1020);
+      }
+      .spotlights::before{
+        background:
+          conic-gradient(from 164deg at 14% -20%, transparent 0deg, rgba(255,214,100,.30) 13deg, rgba(255,214,100,.05) 22deg, transparent 32deg),
+          conic-gradient(from 176deg at 50% -24%, transparent 0deg, rgba(255,236,170,.20) 10deg, transparent 22deg),
+          conic-gradient(from 196deg at 86% -20%, transparent 0deg, rgba(130,205,255,.24) 13deg, rgba(130,205,255,.05) 22deg, transparent 32deg),
+          radial-gradient(ellipse 70% 60% at 50% 0%, rgba(255,70,85,.20), transparent 65%);
+        animation: beamSway 9s ease-in-out infinite alternate;
+        transform-origin: 50% 0%;
+      }
+      @keyframes beamSway{ from{ transform: rotate(-.7deg) scale(1.02);} to{ transform: rotate(.7deg) scale(1.02);} }
+      .hero-crown{
+        position:relative; z-index:1; text-align:center; margin-bottom:8px;
+        font-size:12px; letter-spacing:.55em; text-indent:.55em; color:#ffd76a;
+        text-shadow:0 0 12px rgba(255,190,60,.8);
+      }
+      .hero-rule{
+        position:relative; z-index:1; display:flex; align-items:center; gap:12px; margin:14px auto 4px; max-width:520px;
+      }
+      .hero-rule::before,.hero-rule::after{
+        content:""; flex:1; height:1px;
+        background: linear-gradient(90deg, transparent, rgba(255,205,90,.85));
+      }
+      .hero-rule::after{ background: linear-gradient(90deg, rgba(255,205,90,.85), transparent); }
+      .hero-rule span{ color:#ffd76a; font-size:13px; letter-spacing:.4em; text-indent:.4em; text-shadow:0 0 10px rgba(255,190,60,.7); }
+      .spotlights h1{
+        text-align:center; font-size:clamp(32px,7.4vw,50px); letter-spacing:.03em; line-height:1.2;
+        background: linear-gradient(180deg,#fffbe8 5%,#ffe98f 34%,#e8b93e 58%,#fff3c4 82%,#c9920e 100%);
+        -webkit-background-clip:text; background-clip:text; color:transparent;
+        filter: drop-shadow(0 3px 14px rgba(232,160,30,.35)) drop-shadow(0 1px 2px rgba(0,0,0,.55));
+        text-shadow:none;
+      }
+      .spotlights h1 .en{
+        background: linear-gradient(180deg,#ffb3ba 0%,#ff5a68 45%,#d21f2e 80%);
+        -webkit-background-clip:text; background-clip:text; color:transparent;
+      }
+      .spotlights .lede{ text-align:center; margin-left:auto; margin-right:auto; }
+      .brand{ font-size:14px; letter-spacing:.22em; text-transform:uppercase; }
+      .brand b{
+        background: var(--gold-grad); background-size:200% 100%;
+        -webkit-background-clip:text; background-clip:text; color:transparent;
+      }
+      #themeToggle{ border-color: var(--stage-line); box-shadow: 0 4px 14px rgba(120,84,0,.14), inset 0 1px 0 rgba(255,255,255,.6); }
+
+      /* --- Version switch: gold-rimmed luxury tabs --- */
+      .ver-switch{
+        padding:5px; border-radius:16px; gap:5px; display:grid;
+        background: linear-gradient(160deg, color-mix(in srgb, var(--gold-3) 34%, var(--surface)), var(--surface-2));
+        border:1px solid var(--stage-line);
+        box-shadow: 0 10px 24px rgba(120,84,0,.14), inset 0 1px 0 rgba(255,255,255,.65);
+      }
+      .ver-switch button{ border-radius:12px; padding:12px 8px; position:relative; }
+      .ver-switch button[aria-pressed="true"]{
+        background: linear-gradient(165deg,#241b31,#14101e 60%,#1d1426);
+        color:#ffe98f;
+        box-shadow: 0 8px 20px rgba(15,10,28,.35), inset 0 0 0 1px rgba(255,205,90,.65), inset 0 1px 0 rgba(255,255,255,.22);
+      }
+      .ver-switch button[aria-pressed="true"] .sub{ color:#cbbd8f; }
+      .ver-switch button[aria-pressed="false"]:hover{ background: color-mix(in srgb, var(--gold-3) 30%, transparent); }
+
+      /* --- Mode / sound pills: subtle gold trim --- */
+      .mode-switch{ border-color: var(--stage-line); }
+      #soundToggle{ border-color: var(--stage-line); }
+      #soundToggle[aria-pressed="true"]{ color: var(--gold-1); font-weight:800; }
+
+      /* --- Draw button: grand gold headliner --- */
+      .draw-btn{
+        font-size:24px; min-height:84px; padding:22px 16px 20px; border-radius:18px; letter-spacing:.14em;
+        color:#3d2a00;
+        background: linear-gradient(165deg,#fff3b0 0%,#ffe27a 22%,#e8b93e 48%,#c9920e 68%,#f7d774 88%,#a97b12 100%);
+        background-size:160% 160%;
+        box-shadow:
+          0 18px 42px rgba(201,146,14,.45),
+          0 0 34px rgba(255,205,90,.40),
+          0 0 0 1px rgba(138,95,0,.55),
+          inset 0 2px 0 rgba(255,255,255,.85),
+          inset 0 -12px 26px rgba(122,82,0,.35),
+          inset 0 0 0 4px rgba(255,251,224,.35);
+        text-shadow:0 1px 0 rgba(255,251,224,.8);
+        animation: btnGlowPulse 2.8s ease-in-out infinite;
+      }
+      @keyframes btnGlowPulse{
+        0%,100%{ box-shadow: 0 18px 42px rgba(201,146,14,.42), 0 0 26px rgba(255,205,90,.32), 0 0 0 1px rgba(138,95,0,.55), inset 0 2px 0 rgba(255,255,255,.85), inset 0 -12px 26px rgba(122,82,0,.35), inset 0 0 0 4px rgba(255,251,224,.35); }
+        50%{ box-shadow: 0 20px 48px rgba(201,146,14,.55), 0 0 48px rgba(255,205,90,.58), 0 0 0 1px rgba(138,95,0,.6), inset 0 2px 0 rgba(255,255,255,.9), inset 0 -12px 26px rgba(122,82,0,.32), inset 0 0 0 4px rgba(255,251,224,.45); }
+      }
+      .draw-btn::before{
+        background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,.75) 48%, rgba(255,255,255,.25) 54%, transparent 68%);
+        animation-duration:2.6s;
+      }
+      .draw-btn::after{ content:"★ 5人を一気に召喚 ★"; color:#6b4d00; font-size:12px; letter-spacing:.26em; }
+      .draw-btn:hover{ filter:brightness(1.07) saturate(1.05); transform:translateY(-2px); }
+      .draw-btn:disabled{ animation:none; }
+
+      /* --- Cards: foil frame, jewel badge, crest back --- */
+      .face-back{
+        padding:5px;
+        box-shadow: 0 16px 34px rgba(15,12,30,.30), 0 0 26px color-mix(in srgb, var(--glowc) 50%, transparent), inset 0 1px 0 rgba(255,255,255,.6);
+      }
+      .card-inner-frame{
+        border-radius:11px;
+        background:
+          radial-gradient(circle at 18% 12%, rgba(255,255,255,.55), transparent 42%),
+          repeating-linear-gradient(0deg, rgba(255,255,255,.10) 0 1px, transparent 1px 5px),
+          var(--cardbg);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.8), inset 0 0 0 1px rgba(255,255,255,.45), inset 0 -16px 28px rgba(0,0,0,.08);
+      }
+      .card-inner-frame::before{ opacity:.5; }
+      .tc-rar{
+        border-radius:10px; position:relative;
+        background:
+          radial-gradient(circle at 30% 22%, rgba(255,255,255,.85), rgba(255,255,255,0) 46%),
+          linear-gradient(160deg, color-mix(in srgb, var(--glowc) 82%, #fff), var(--glowc) 52%, color-mix(in srgb, var(--glowc) 52%, #000));
+        box-shadow:
+          0 6px 14px color-mix(in srgb, var(--glowc) 60%, transparent),
+          inset 0 2px 2px rgba(255,255,255,.65),
+          inset 0 -3px 5px rgba(0,0,0,.35),
+          inset 2px 0 3px rgba(255,255,255,.25), inset -2px 0 3px rgba(0,0,0,.2);
+        text-shadow:0 1px 3px rgba(0,0,0,.45), 0 0 8px rgba(255,255,255,.25);
+      }
+      .rar-LR .tc-rar{
+        background:
+          radial-gradient(circle at 30% 22%, rgba(255,255,255,.9), rgba(255,255,255,0) 46%),
+          linear-gradient(90deg,#ff3d68,#ff9f1c,#3ddc84,#3da9fc,#b13dfc);
+        background-size:auto,200% 100%;
+      }
+      .tc-role-chip{ box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 3px rgba(0,0,0,.25), 0 3px 8px rgba(0,0,0,.18); }
+      .tc-orn{ font-size:13px; opacity:1; text-shadow:0 0 8px color-mix(in srgb, var(--glowc) 65%, transparent); }
+      .card .pname{ text-shadow:0 1px 0 rgba(255,255,255,.65), 0 2px 10px color-mix(in srgb, var(--glowc) 30%, transparent); }
+      .tc-stars{ text-shadow:0 0 9px color-mix(in srgb, var(--glowc) 70%, transparent); }
+
+      /* Card back (unopened): patterned crest design */
+      .face-front{
+        background:
+          radial-gradient(ellipse 85% 55% at 50% 0%, rgba(255,205,90,.30), transparent 60%),
+          repeating-linear-gradient(45deg, rgba(255,205,90,.07) 0 2px, transparent 2px 14px),
+          repeating-linear-gradient(-45deg, rgba(255,205,90,.07) 0 2px, transparent 2px 14px),
+          radial-gradient(circle at 50% 44%, #2c2438 0%, #17131f 58%, #100c16 100%);
+        border:1px solid rgba(255,205,90,.65);
+        box-shadow: 0 16px 34px rgba(10,8,24,.38), inset 0 1px 0 rgba(255,255,255,.16),
+          inset 0 0 0 5px rgba(0,0,0,.25), inset 0 0 0 6px rgba(255,205,90,.35),
+          inset 0 0 0 11px rgba(0,0,0,.14), inset 0 0 0 12px rgba(255,205,90,.16),
+          inset 0 0 44px rgba(255,190,60,.10);
+      }
+      .face-front::before{
+        content:"◆"; position:absolute; top:10px; left:50%; transform:translateX(-50%);
+        font-size:11px; color:rgba(255,215,106,.85); text-shadow:0 0 10px rgba(255,190,60,.8); letter-spacing:0;
+      }
+      .front-mark{
+        width:76px; height:76px; font-size:36px;
+        border:2px solid rgba(255,215,106,.9); border-radius:50%;
+        background:
+          radial-gradient(circle at 34% 28%, rgba(255,235,170,.35), transparent 46%),
+          radial-gradient(circle at 50% 50%, #3d3350, #171320 72%);
+        box-shadow: 0 0 0 5px rgba(255,205,90,.16), 0 0 30px rgba(255,190,60,.5),
+          inset 0 2px 3px rgba(255,255,255,.35), inset 0 -6px 12px rgba(0,0,0,.55);
+      }
+      .front-sub{ color:rgba(255,215,106,.75); }
+
+      /* --- Reveal: light pillar + convergence charge --- */
+      .pillar{
+        position:absolute; left:50%; top:-46%; width:56%; height:190%; z-index:4; pointer-events:none;
+        transform:translateX(-50%); opacity:0;
+        background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--glowc) 55%, #fff) 50%, transparent);
+        mix-blend-mode:screen; filter:blur(2px);
+        animation: pillarFlash .85s ease-out forwards;
+      }
+      @keyframes pillarFlash{ 0%{ opacity:0; transform:translateX(-50%) scaleX(.25);} 22%{ opacity:.95;} 100%{ opacity:0; transform:translateX(-50%) scaleX(1.25);} }
+      .card.charging .face-front{
+        animation: chargeConverge .5s ease-in-out infinite alternate;
+      }
+      @keyframes chargeConverge{
+        from{ box-shadow: 0 0 0 2px var(--glowc), 0 0 18px var(--glowc), inset 0 0 0 5px rgba(0,0,0,.22), inset 0 0 12px color-mix(in srgb, var(--glowc) 40%, transparent); }
+        to{ box-shadow: 0 0 0 3px var(--glowc), 0 0 52px var(--glowc), inset 0 0 0 5px rgba(0,0,0,.22), inset 0 0 46px color-mix(in srgb, var(--glowc) 75%, transparent); }
+      }
+      .card.charging{ animation: chargePull .45s ease-in-out infinite alternate; }
+      @keyframes chargePull{ from{ transform:scale(1);} to{ transform:scale(1.035);} }
+      .burst i{ box-shadow:0 0 12px var(--glowc), 0 0 4px #fff; }
+
+      /* --- Rank ceremony: rays, confetti, grander gold --- */
+      .rank-banner{
+        padding:28px 24px; border-radius:20px;
+        border:1px solid rgba(255,205,90,.75);
+        box-shadow: 0 26px 56px rgba(12,8,26,.42), inset 0 1px 0 rgba(255,255,255,.18),
+          inset 0 0 0 4px rgba(8,6,16,.5), inset 0 0 0 5px rgba(255,205,90,.35),
+          0 0 44px rgba(255,190,60,.18);
+      }
+      .rank-banner::after{
+        content:""; position:absolute; inset:-40% -10%; pointer-events:none; opacity:.5;
+        background: repeating-conic-gradient(from 0deg at 16% 50%, rgba(255,215,106,.10) 0deg 7deg, transparent 7deg 20deg);
+        animation: raysSpin 26s linear infinite;
+      }
+      @keyframes raysSpin{ to{ transform:rotate(360deg);} }
+      .rank-big{
+        font-size:clamp(76px,15vw,110px); position:relative; z-index:1;
+        filter: drop-shadow(0 4px 16px rgba(232,160,30,.6)) drop-shadow(0 0 26px rgba(255,205,90,.35));
+      }
+      .rank-meta{ position:relative; z-index:1; }
+      .rank-stage{ font-size:20px; }
+      .confetti-piece{
+        position:absolute; top:-10px; width:8px; height:13px; border-radius:2px; opacity:0; z-index:2;
+        animation: confettiFall 1.9s cubic-bezier(.2,.7,.4,1) forwards;
+      }
+      @keyframes confettiFall{
+        0%{ opacity:0; transform:translateY(0) rotate(0deg); }
+        12%{ opacity:1; }
+        100%{ opacity:0; transform:translateY(230px) translateX(var(--cx,10px)) rotate(560deg); }
+      }
+
+      /* --- Section headings & info: gold ceremony accents --- */
+      .info h2, .history h2{
+        display:flex; align-items:center; gap:12px; font-size:19px;
+      }
+      .info h2::after, .history h2::after{
+        content:""; flex:1; height:1px;
+        background: linear-gradient(90deg, var(--stage-line), transparent);
+      }
+      .info h2::before, .history h2::before{
+        content:"◆"; color:var(--gold-2); font-size:12px; text-shadow:0 0 8px rgba(255,190,60,.6);
+      }
+      .info h3{ color:var(--gold-1); letter-spacing:.04em; }
+      .rate-table th{ background: linear-gradient(160deg, color-mix(in srgb, var(--gold-3) 45%, var(--surface-2)), var(--surface-2)); }
+      .rate-table{ box-shadow:0 8px 20px rgba(120,84,0,.10); }
+      .btn-primary{
+        background: linear-gradient(160deg,#2b2138,#14101e); color:#ffe98f; border:1px solid rgba(255,205,90,.6);
+        box-shadow:0 10px 22px rgba(12,8,26,.3), inset 0 1px 0 rgba(255,255,255,.2);
+      }
+      .btn-ghost{ border-color: var(--stage-line); }
+      footer{ border-top-color: var(--stage-line); }
+
+      @media (prefers-reduced-motion: reduce){
+        .spotlights::before, .draw-btn, .rank-banner::after, .card.charging, .card.charging .face-front{ animation:none !important; }
+        .pillar, .confetti-piece{ display:none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="arena-bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <header class="top">
+        <div class="brand">Mana<b>Lab</b></div>
+        <button id="themeToggle" type="button" aria-label="テーマを切り替える">🌙 ダーク</button>
+      </header>
+
+      <main>
+        <div class="spotlights">
+          <div class="hero-crown" aria-hidden="true">✦ ✦ ✦</div>
+          <h1><span class="en">VCT</span>ドリームチームガチャ</h1>
+          <div class="hero-rule" aria-hidden="true"><span>◆ ◆ ◆</span></div>
+          <p class="lede">ガチャを引くと、ロールごとに1人ずつ、実在のVALORANTプロ選手が5人出てきてドリームチームが完成します。<strong>カードは1枚ずつめくってお楽しみください。</strong>国内ver（VCJ中心）と国際ver（VCT中心）の2種類から選べます。</p>
+        </div>
+
+        <div class="ver-switch" role="group" aria-label="バージョン選択">
+          <button type="button" id="verJp" aria-pressed="true">国内ver<span class="sub">VCJ中心</span></button>
+          <button type="button" id="verIntl" aria-pressed="false">国際ver<span class="sub">VCT中心</span></button>
+        </div>
+        <p class="pool-note" id="poolNote"></p>
+
+        <div class="gacha-controls">
+          <span class="mode-label" id="modeLabel">演出</span>
+          <div class="mode-switch" role="group" aria-labelledby="modeLabel">
+            <button type="button" id="modeAll" aria-pressed="true">全部見る</button>
+            <button type="button" id="modeRare" aria-pressed="false">SSR以上のみ</button>
+            <button type="button" id="modeSkip" aria-pressed="false">スキップ</button>
+          </div>
+          <button type="button" id="soundToggle" aria-pressed="true">🔊 音ON</button>
+        </div>
+
+        <button class="draw-btn" id="drawBtn" type="button">✦ ガチャを引く ✦</button>
+
+        <section id="result" hidden aria-live="polite">
+          <div class="rank-banner" id="rankBanner">
+            <div class="rank-big" id="rankBig">SS</div>
+            <div class="rank-meta">
+              <p class="rank-stage" id="rankStage"></p>
+              <p class="rank-comment" id="rankComment"></p>
+              <p class="rank-note">※ドリームチームとしての評価です</p>
+            </div>
+          </div>
+          <div class="open-all-row" id="openAllRow" hidden>
+            <button class="btn-ghost" id="openAllBtn" type="button">まとめて開く</button>
+            <span id="remainNote" aria-live="polite"></span>
+          </div>
+          <div class="cards" id="cards"></div>
+          <div class="actions" id="resultActions" hidden>
+            <button class="btn-primary" id="againBtn" type="button">もう一度引く</button>
+            <button class="btn-ghost" id="saveImgBtn" type="button">結果を画像で保存</button>
+            <a class="btn-x" id="shareX" href="#" target="_blank" rel="noopener">𝕏 でシェア</a>
+          </div>
+        </section>
+
+        <section class="history" id="history" hidden>
+          <h2>これまでのチーム</h2>
+          <ol id="historyList"></ol>
+        </section>
+
+        <section class="info">
+          <h2>仕組み</h2>
+          <h3>排出率</h3>
+          <p>まずレアリティを確率で決め、その段階の対象選手から等確率で1人を選びます。そのロールの枠に対象選手がいない段階は除外し、残りの段階で確率を割り直します。</p>
+          <table class="rate-table">
+            <thead><tr><th>レアリティ</th><th>排出率</th></tr></thead>
+            <tbody>
+              <tr><td><span class="rate-dot" style="background:linear-gradient(90deg,#ff3d68,#ff9f1c,#3ddc84,#3da9fc,#b13dfc)"></span>LR</td><td>1%</td></tr>
+              <tr><td><span class="rate-dot" style="background:var(--r-ur)"></span>UR</td><td>3%</td></tr>
+              <tr><td><span class="rate-dot" style="background:var(--r-ssr)"></span>SSR</td><td>14%</td></tr>
+              <tr><td><span class="rate-dot" style="background:var(--r-sr)"></span>SR</td><td>52%</td></tr>
+              <tr><td><span class="rate-dot" style="background:var(--r-r)"></span>R</td><td>30%</td></tr>
+            </tbody>
+          </table>
+          <h3>演出モード</h3>
+          <p>カードはレアリティごとに異なる金属・宝石風フレームのトレーディングカードとして表示され、裏向きで並んだものを1枚ずつタップ（クリック）でめくる方式です。めくるたびにレアリティに応じた光の粒子が舞います。SSR以上はめくる前に溜め演出が入ります。「演出：全部見る」は全カードにレアリティに応じた演出、「SSR以上のみ」はSSR以上のカードだけ溜め演出、「スキップ」は演出なしでめくれます。「まとめて開く」で残りのカードを一括で開くこともできます。効果音は「音ON／音OFF」ボタンで切り替えられます。</p>
+          <h3>レアリティの決め方</h3>
+          <p>レアリティは「実力」を主観で決めるのではなく、大会スタッツと実績をもとに、同じロール同士の相対評価で決めています。</p>
+          <ul>
+            <li><strong>共通指標</strong>：KAST（ラウンド関与率）と大会実績（世界大会の優勝・決勝進出・MVP、地域リーグ優勝など）</li>
+            <li><strong>ロール別指標</strong>：デュエリスト＝ACSとファーストブラッド／イニシエーター＝アシストとKAST／コントローラー＝KAST・アシスト・クラッチ／センチネル＝KAST・クラッチ</li>
+            <li><strong>段階の目安</strong>：LR＝世界タイトルを持ち時代を作った別格のレジェンド／UR＝世界大会優勝・MVP級／SSR＝そのロールでトップ級／SR＝リーグ主力級／R＝一般収録</li>
+            <li><strong>例外枠</strong>：IGLとしての実績など、スタッツに表れない価値が別格の選手は理由を明記したうえで引き上げています（Boaster、FNS、Absol）</li>
+          </ul>
+          <h3>ロールの適格について</h3>
+          <p>各選手は、公式大会で一度でも使ったことのあるエージェントのロールすべての枠から出現します（フレックス枠は、適格ロールにフレックスが含まれる選手が対象です）。ロール情報が確認できなかった選手は、推測でロールを作らないため、データには収録していますが排出対象からは外しています。所属は2026年11月30日時点の情報です。カードの「使用エージェント」は、引かれたロールのエージェントを優先して表示します（そのロールのエージェントが一覧に無い場合は一覧全体を表示）。</p>
+          <h3>オフロール豆知識「実は…」</h3>
+          <p>普段のメインロールとは違う枠で引かれた場合、そのロールでの大会使用実績が検証できている選手には、カードに「実は…」欄が表示され、使用エージェント・マップ数・Rating・主な時代が出ます。たとえばMeiyがイニシエーターで出た場合は、CR時代のスカイ使用実績（通算26マップ／Rating 1.06、ソーヴァは4マップ／Rating 1.15）などが表示されます。実績の数字が確認できていない選手については、数字を作らず欄自体を表示しません。</p>
+        </section>
+      </main>
+
+      <footer>
+        <p>本ツールは非公式ファンメイドです。Riot Gamesおよび各チームとは関係ありません。</p>
+        <p>選手データはLiquipedia、vlr.gg等の公開情報と各チームの公式発表をもとに作成しています。</p>
+        <p>選手の所属やレアリティなど、問題点や気になる点があれば <a href="https://x.com/ManaLabOfficial" target="_blank" rel="noopener">X（@ManaLabOfficial）</a> まで教えてください。</p>
+      </footer>
+    </div>
+
+    <div id="flash" aria-hidden="true"></div>
+    <div id="stamp" aria-hidden="true"><span>LR</span></div>
+
+    <canvas id="shareCanvas" width="1200" height="630" hidden></canvas>
+
+    <script>
+      "use strict";
+      /* ===== Theme (shared with other ManaLab tools) ===== */
+      var THEME_KEY = "manalab.theme";
+      var rootEl = document.documentElement;
+      function applyTheme(t) {
+        rootEl.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+        document.getElementById("themeToggle").textContent = t === "dark" ? "☀️ ライト" : "🌙 ダーク";
+      }
+      var savedTheme = null;
+      try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) { savedTheme = null; }
+      applyTheme(savedTheme === "dark" ? "dark" : "light");
+      document.getElementById("themeToggle").addEventListener("click", function () {
+        var next = rootEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      });
+
+      /* ===== Player data =====
+         Source: player-pool-draft.md (2026-11-30). Roles: D=デュエリスト I=イニシエーター
+         C=コントローラー S=センチネル F=フレックス. Players whose roles could not be
+         verified are listed with r:[] and never appear in draws. */
+      var ROLES = [
+        { code: "D", name: "デュエリスト" },
+        { code: "I", name: "イニシエーター" },
+        { code: "C", name: "コントローラー" },
+        { code: "S", name: "センチネル" },
+        { code: "F", name: "フレックス" }
+      ];
+      var RARITY_ORDER = ["LR", "UR", "SSR", "SR", "R"];
+      var RATES = { LR: 1, UR: 3, SSR: 14, SR: 52, R: 30 };
+      var POINTS = { LR: 6, UR: 5, SSR: 4, SR: 3, R: 2 };
+
+      /* ===== Agent -> official role master =====
+         Used to show, on each card, the player's agents that belong to the
+         role slot they were drawn into (so a Duelist draw never shows only
+         Initiator/Sentinel agents). */
+      var AGENT_ROLE = {
+        "ジェット": "D", "レイズ": "D", "ネオン": "D", "ヨル": "D", "レイナ": "D",
+        "フェニックス": "D", "アイソ": "D", "ウェイレイ": "D",
+        "ソーヴァ": "I", "スカイ": "I", "ブリーチ": "I", "フェイド": "I",
+        "KAY/O": "I", "ゲッコー": "I", "テホ": "I",
+        "オーメン": "C", "アストラ": "C", "ヴァイパー": "C", "ブリムストーン": "C",
+        "ハーバー": "C", "クローヴ": "C",
+        "キルジョイ": "S", "サイファー": "S", "セージ": "S", "チェンバー": "S",
+        "デッドロック": "S", "ヴァイス": "S", "ヴェト": "S"
+      };
+      /* Agents to display for a player drawn into roleCode: only the agents
+         of that role, in the player's original list order. Flex slot, or no
+         agent of that role in the list, falls back to the full list. */
+      function displayAgents(player, roleCode) {
+        if (!player.a) return "";
+        if (roleCode === "F") return player.a;
+        var all = player.a.split("/").map(function (s) { return s.trim(); }).filter(function (s) { return s; });
+        var matched = all.filter(function (name) { return AGENT_ROLE[name] === roleCode; });
+        if (matched.length > 0) return matched.join(" / ");
+        /* No agent of this role in the list: if a verified off-role record
+           exists (the 「実は…」 trivia), show those agents so the card and
+           the trivia agree (e.g. Meiy as Initiator -> スカイ / ソーヴァ). */
+        var note = (typeof OFFROLE_NOTES !== "undefined" && OFFROLE_NOTES[player.n]) ? OFFROLE_NOTES[player.n][roleCode] : null;
+        if (note && note.agents && note.agents.length > 0) {
+          return note.agents.map(function (a) { return a.name; }).join(" / ");
+        }
+        return player.a;
+      }
+
+      /* ===== Off-role trivia (verified data only) =====
+         Keyed by player name -> slot role code -> record for that off-role.
+         A player's main role is r[0]; trivia is shown only when the player is
+         drawn into a different role slot AND a verified record exists here.
+         Numbers come only from sourced stats — never invent them. To add a
+         player later, just add an entry in this shape:
+         "PlayerName": { "I": { era: "CR時代", agents: [{ name: "スカイ", maps: 26, rating: "1.06" }] } }
+         Meiy / Initiator: VLR career stats — Skye 26 maps (Rating 1.06),
+         Sova 4 maps (Rating 1.15); Skye was used in official play on Haven
+         in a 2022 domestic event while he was on Crazy Raccoon (CR). */
+      var OFFROLE_NOTES = {
+        "Meiy": {
+          "I": {
+            era: "CR時代",
+            agents: [
+              { name: "スカイ", maps: 26, rating: "1.06" },
+              { name: "ソーヴァ", maps: 4, rating: "1.15" }
+            ]
+          }
+        }
+      };
+      function offRoleNote(player, roleCode) {
+        if (!player || !player.r || player.r.length === 0) return null;
+        if (player.r[0] === roleCode) return null;
+        var byRole = OFFROLE_NOTES[player.n];
+        if (!byRole) return null;
+        return byRole[roleCode] || null;
+      }
+      function offRoleText(player, role) {
+        var note = offRoleNote(player, role.code);
+        if (!note) return "";
+        var parts = note.agents.map(function (a, idx) {
+          return a.name + "（" + (idx === 0 ? "通算" : "") + a.maps + "マップ／Rating " + a.rating + "）";
+        }).join("、");
+        return "実は" + role.name + "経験あり。" + note.era + "に" + parts + "を使用。";
+      }
+
+      var POOL_JP = [
+        { n: "eKo", t: "ZETA DIVISION", r: ["D"], a: "", q: "SSR" },
+        { n: "Absol", t: "ZETA DIVISION", r: ["D"], a: "ネオン / ヨル / レイズ", q: "SSR" },
+        { n: "SyouTa", t: "ZETA DIVISION", r: ["C", "S", "D", "F"], a: "ヴァイパー / サイファー / ヴァイス / レイズ", q: "SSR" },
+        { n: "KEN", t: "ZETA DIVISION", r: [], a: "", q: "SR" },
+        { n: "yatsuka", t: "ZETA DIVISION", r: ["D", "I", "S", "F"], a: "ネオン / レイズ / ソーヴァ / キルジョイ", q: "SSR" },
+        { n: "SSeeS", t: "DetonatioN FocusMe", r: ["C", "S"], a: "オーメン / アストラ / ヴァイパー / セージ", q: "SSR" },
+        { n: "Meiy", t: "フリーエージェント", r: ["D", "I"], a: "ジェット / レイズ / ネオン", q: "UR" },
+        { n: "Akame", t: "フリーエージェント", r: ["I", "D"], a: "ソーヴァ / フェイド / KAY/O / ネオン", q: "SSR" },
+        { n: "SugarZ3ro", t: "フリーエージェント", r: ["C"], a: "オーメン / アストラ / ハーバー", q: "SSR" },
+        { n: "CLZ", t: "フリーエージェント", r: ["C", "I", "D", "F"], a: "ヴァイパー / テホ / アストラ / ジェット", q: "SSR" },
+        { n: "Aace", t: "フリーエージェント", r: ["D", "I", "S", "C", "F"], a: "ソーヴァ / セージ / フェニックス / ヴァイパー", q: "SSR" },
+        { n: "Hals", t: "FENNEL", r: ["D", "C"], a: "ネオン / ヨル / ヴァイパー", q: "SR" },
+        { n: "JoXJo", t: "FENNEL", r: [], a: "", q: "SR" },
+        { n: "muto", t: "FENNEL", r: ["C", "I"], a: "オーメン / アストラ / ブリムストーン / フェイド", q: "SR" },
+        { n: "Magnyi", t: "FENNEL", r: ["D"], a: "ネオン / ウェイレイ", q: "SR" },
+        { n: "yutaro", t: "FENNEL", r: [], a: "", q: "SR" },
+        { n: "Minty", t: "フリーエージェント", r: ["C"], a: "オーメン / アストラ", q: "SR" },
+        { n: "gyen", t: "フリーエージェント", r: ["C"], a: "オーメン / ヴァイパー / アストラ", q: "SSR" },
+        { n: "Medusa", t: "フリーエージェント", r: ["S"], a: "キルジョイ / サイファー / チェンバー", q: "SSR" },
+        { n: "zepher", t: "SCARZ", r: [], a: "", q: "SR" },
+        { n: "Gwangboong", t: "フリーエージェント", r: ["D"], a: "", q: "SR" },
+        { n: "gray", t: "SCARZ", r: [], a: "", q: "SR" },
+        { n: "Dep", t: "REJECT", r: ["D"], a: "ジェット / ヨル", q: "UR" },
+        { n: "BRIAN", t: "REJECT", r: ["D", "S", "I", "F"], a: "ヨル / レイズ / チェンバー / ソーヴァ", q: "SSR" },
+        { n: "Yoshiii", t: "REJECT", r: ["D", "I", "C", "S", "F"], a: "キルジョイ / サイファー / レイズ / ソーヴァ / ヴァイパー", q: "SSR" },
+        { n: "Jremy", t: "REJECT", r: ["D"], a: "ヨル / アイソ / ウェイレイ", q: "SSR" },
+        { n: "Pkm", t: "REJECT", r: ["D"], a: "ネオン / ウェイレイ / ヨル", q: "SSR" },
+        { n: "MrTenzouEz", t: "MURASH GAMING", r: ["I", "S"], a: "フェイド / ソーヴァ / テホ / キルジョイ", q: "SSR" },
+        { n: "Xdll", t: "MURASH GAMING", r: ["I", "S"], a: "ソーヴァ / フェイド / セージ", q: "SSR" },
+        { n: "Seoldam", t: "MURASH GAMING", r: ["D"], a: "ネオン / ジェット / ヨル", q: "SSR" },
+        { n: "Caedye", t: "MURASH GAMING", r: ["S", "C"], a: "ヴァイパー / サイファー / キルジョイ", q: "SSR" },
+        { n: "HoneyBunny", t: "MURASH GAMING", r: ["D", "S"], a: "", q: "SR" },
+        { n: "Kippei", t: "QT DIG∞", r: ["C"], a: "オーメン / アストラ / ハーバー", q: "SR" },
+        { n: "Misaya", t: "QT DIG∞", r: ["I"], a: "スカイ / フェイド / ソーヴァ", q: "SR" },
+        { n: "yuran", t: "QT DIG∞", r: ["D"], a: "レイズ / フェニックス", q: "SR" },
+        { n: "Meteor", t: "QT DIG∞", r: ["D", "S", "C", "F"], a: "キルジョイ / ヴァイパー / チェンバー / ジェット", q: "UR" },
+        { n: "TenTen", t: "QT DIG∞", r: ["D", "S"], a: "", q: "SR" },
+        { n: "popogachi", t: "IGZIST", r: [], a: "", q: "SR" },
+        { n: "oitaN", t: "IGZIST", r: [], a: "", q: "SR" },
+        { n: "Frxeez", t: "IGZIST", r: [], a: "", q: "SR" },
+        { n: "kAyle", t: "IGZIST", r: [], a: "", q: "SR" },
+        { n: "SID", t: "IGZIST", r: [], a: "", q: "SR" },
+        { n: "Luca", t: "INSOMNIA", r: [], a: "", q: "SR" },
+        { n: "BlackWiz", t: "フリーエージェント", r: [], a: "", q: "SR" },
+        { n: "Esperanza", t: "引退", r: ["I", "S"], a: "ソーヴァ / フェイド / スカイ / セージ", q: "SR" },
+        { n: "Yowamu", t: "Team Z", r: [], a: "", q: "SR" },
+        { n: "bazz", t: "フリーエージェント", r: [], a: "", q: "SR" },
+        { n: "sakurai", t: "所属なし", r: [], a: "", q: "R" },
+        { n: "Brofeld", t: "所属なし", r: [], a: "", q: "R" },
+        { n: "NOBITA", t: "フリーエージェント", r: [], a: "", q: "SR" },
+        { n: "Sayaplayer", t: "フリーエージェント", r: ["D", "S"], a: "ジェット / レイズ / ウェイレイ / チェンバー", q: "SSR" },
+        { n: "Hate", t: "フリーエージェント", r: ["I", "S", "C", "F"], a: "スカイ / キルジョイ / ソーヴァ / ヴァイパー", q: "SR" },
+        { n: "TENNN", t: "フリーエージェント", r: ["D", "I", "C", "S", "F"], a: "レイズ / キルジョイ / スカイ / ソーヴァ / ヴァイパー / アイソ", q: "SSR" },
+        { n: "Ask", t: "フリーエージェント", r: [], a: "", q: "SR" },
+        { n: "L0B", t: "フリーエージェント", r: [], a: "", q: "SR" },
+        { n: "Anthem", t: "フリーエージェント", r: ["I"], a: "フェイド / ソーヴァ / スカイ", q: "SSR" },
+        { n: "Jinboong", t: "VARREL", r: ["I", "S"], a: "KAY/O / ヴァイス / フェイド", q: "SSR" },
+        { n: "Art", t: "引退（コーチ転向）", r: ["I", "S", "C", "F"], a: "ソーヴァ / キルジョイ / オーメン", q: "SR" },
+        { n: "Laz", t: "ZETA DIVISION（引退）", r: ["S", "C", "I", "F"], a: "サイファー / キルジョイ / ヴァイパー / ソーヴァ", q: "LR" },
+        { n: "Reita", t: "MURASH GAMING（引退）", r: ["D", "I", "C", "S", "F"], a: "ジェット / ソーヴァ / オーメン / キルジョイ", q: "SSR" },
+        { n: "Fisker", t: "元NOEZ FOXX", r: ["D"], a: "ジェット / レイナ / レイズ", q: "SSR" },
+        { n: "takej", t: "引退", r: ["D", "I", "S", "F"], a: "レイナ / スカイ / レイズ / セージ", q: "SR" },
+        { n: "crow", t: "ZETA DIVISION（引退）", r: ["I", "D"], a: "ブリーチ / ソーヴァ / スカイ / レイズ", q: "SSR" },
+        { n: "rion", t: "Crazy Raccoon（引退）", r: [], a: "", q: "R" },
+        { n: "barce", t: "引退", r: ["C"], a: "オーメン / ブリムストーン", q: "R" },
+        { n: "makiba", t: "Crazy Raccoon（引退）", r: ["C"], a: "アストラ / ヴァイパー", q: "SSR" },
+        { n: "neth", t: "Crazy Raccoon（引退）", r: [], a: "", q: "SSR" },
+        { n: "GON", t: "引退", r: [], a: "", q: "SR" }
+      ];
+
+      var POOL_INTL = [
+        { n: "zekken", t: "フリーエージェント", r: ["D", "I"], a: "ジェット / レイズ / ネオン / ソーヴァ", q: "UR" },
+        { n: "yay", t: "無所属スタック", r: ["D", "S", "C", "F"], a: "チェンバー / ジェット / サイファー / クローヴ", q: "UR" },
+        { n: "Demon1", t: "フリーエージェント", r: ["D", "S", "C", "F"], a: "ジェット / チェンバー / アストラ", q: "UR" },
+        { n: "Ethan", t: "NRG", r: ["I", "C"], a: "スカイ / KAY/O / オーメン", q: "UR" },
+        { n: "s0m", t: "NRG退団（活動休止中）", r: ["C"], a: "オーメン / ハーバー / ヴァイパー", q: "UR" },
+        { n: "trent", t: "G2 Esports", r: ["I", "C"], a: "ソーヴァ / フェイド / テホ / ヴァイパー", q: "SSR" },
+        { n: "leaf", t: "G2 Esports", r: ["D", "S", "C", "F"], a: "ヴァイパー / ヴァイス / キルジョイ / フェニックス", q: "SSR" },
+        { n: "bang", t: "100 Thieves", r: ["C"], a: "オーメン / ヴァイパー / アストラ", q: "SR" },
+        { n: "Asuna", t: "100 Thieves", r: ["D", "I"], a: "レイズ / KAY/O / ネオン", q: "SR" },
+        { n: "eeiu", t: "NRG", r: ["I"], a: "ソーヴァ / フェイド / テホ", q: "SR" },
+        { n: "Cryocells", t: "100 Thieves", r: ["D", "S", "C", "F"], a: "ジェット / チェンバー / オーメン", q: "SR" },
+        { n: "Saadhak", t: "無所属スタック", r: ["I", "C"], a: "KAY/O / ブリーチ / ヴァイパー", q: "UR" },
+        { n: "keznit", t: "フリーエージェント", r: ["D", "S"], a: "レイズ / ジェット / ネオン / サイファー", q: "SR" },
+        { n: "Shyy", t: "フリーエージェント", r: ["S"], a: "キルジョイ / サイファー / ヴァイス", q: "SR" },
+        { n: "Mazino", t: "MIBR（inactive）", r: ["C", "I"], a: "ハーバー / ブリーチ / オーメン", q: "SR" },
+        { n: "Less", t: "KRÜ Esports（ベンチ）", r: ["S", "C"], a: "キルジョイ / ヴァイパー / サイファー", q: "UR" },
+        { n: "FNS", t: "NRG（引退）", r: ["S", "C", "I", "F"], a: "キルジョイ / ヴァイパー / ブリーチ", q: "SSR" },
+        { n: "ShahZaM", t: "Team Liquid（クリエイター）", r: ["I", "D"], a: "ソーヴァ / ジェット / ブリーチ", q: "SR" },
+        { n: "mada", t: "NRG", r: ["D"], a: "ジェット / レイズ / ヨル", q: "SSR" },
+        { n: "skuba", t: "NRG", r: ["S", "C"], a: "ヴァイパー / サイファー / キルジョイ", q: "SR" },
+        { n: "OXY", t: "Sentinels", r: ["D"], a: "ジェット / ヨル / レイズ", q: "SSR" },
+        { n: "brawk", t: "Sentinels", r: ["I"], a: "ソーヴァ / フェイド", q: "UR" },
+        { n: "johnqt", t: "Sentinels", r: ["S", "C"], a: "キルジョイ / ヴァイパー / サイファー", q: "SSR" },
+        { n: "keiko", t: "Sentinels", r: ["C", "D", "S", "F"], a: "オーメン / ジェット / チェンバー", q: "SR" },
+        { n: "canezerra", t: "Sentinels", r: ["D"], a: "", q: "SR" },
+        { n: "erde", t: "LOUD", r: ["C", "S"], a: "オーメン / セージ", q: "UR" },
+        { n: "lukxo", t: "LOUD", r: ["S"], a: "", q: "SSR" },
+        { n: "tkzin", t: "LOUD", r: ["D"], a: "ネオン / ウェイレイ", q: "SSR" },
+        { n: "Darker", t: "LOUD", r: ["C", "S", "F"], a: "オーメン / ヴァイパー / サイファー", q: "SR" },
+        { n: "DaviH", t: "LOUD", r: ["I"], a: "フェイド / ソーヴァ", q: "SR" },
+        { n: "aspas", t: "FUT Esports", r: ["D"], a: "ジェット / レイズ / レイナ", q: "LR" },
+        { n: "Chronicle", t: "Team Vitality", r: ["D", "I", "C", "S", "F"], a: "ソーヴァ / ヴァイパー / ブリーチ / ネオン / チェンバー", q: "LR" },
+        { n: "Alfajer", t: "Gentle Mates", r: ["S", "D"], a: "キルジョイ / サイファー / レイズ", q: "UR" },
+        { n: "Leo", t: "Fnatic（引退）", r: ["I", "S"], a: "ソーヴァ / フェイド / ブリーチ / セージ", q: "UR" },
+        { n: "Derke", t: "Aurora Gaming", r: ["D", "S"], a: "レイズ / ジェット / ヨル / チェンバー", q: "UR" },
+        { n: "nAts", t: "Team Liquid", r: ["S", "C"], a: "サイファー / ヴァイパー / キルジョイ", q: "UR" },
+        { n: "cNed", t: "フリーエージェント", r: ["D", "S"], a: "ジェット / セージ / レイズ", q: "UR" },
+        { n: "Boaster", t: "Gentle Mates", r: ["C"], a: "オーメン / アストラ / ブリムストーン", q: "UR" },
+        { n: "kaajak", t: "Fnatic", r: ["D"], a: "ヨル / ネオン / レイズ", q: "SSR" },
+        { n: "Sayf", t: "活動休止中", r: ["D", "S"], a: "ジェット / レイズ / サイファー", q: "SR" },
+        { n: "wo0t", t: "FUT Esports", r: ["D", "I", "C", "S", "F"], a: "オーメン / ヴァイパー / ブリーチ / レイズ / チェンバー", q: "SSR" },
+        { n: "MiniBoo", t: "Mandatory", r: ["D"], a: "ネオン / レイズ / ヨル", q: "SR" },
+        { n: "benjyfishy", t: "Team Heretics", r: ["S", "C"], a: "サイファー / キルジョイ / ヴァイパー", q: "SR" },
+        { n: "RieNs", t: "Team Heretics", r: ["I"], a: "ソーヴァ / フェイド / ゲッコー", q: "SR" },
+        { n: "jawgemo", t: "Team Vitality", r: ["D"], a: "ヨル / ネオン / レイズ", q: "UR" },
+        { n: "valyn", t: "Fnatic", r: ["C", "S"], a: "オーメン / アストラ / ハーバー / セージ", q: "SSR" },
+        { n: "ardiis", t: "フリーエージェント", r: ["D", "I", "S", "F"], a: "チェンバー / ジェット / KAY/O", q: "SSR" },
+        { n: "SUYGETSU", t: "Karmine Corp", r: ["S", "C"], a: "ヴァイパー / キルジョイ / セージ", q: "SSR" },
+        { n: "ANGE1", t: "引退（コーチ転向）", r: ["C", "I"], a: "オーメン / ヴァイパー / ブリムストーン / ソーヴァ", q: "SR" },
+        { n: "ScreaM", t: "フリーエージェント", r: ["D", "I"], a: "レイナ / ジェット / レイズ / KAY/O", q: "R" },
+        { n: "Jamppi", t: "Team Vitality", r: ["D", "I", "C", "S", "F"], a: "ソーヴァ / ジェット / チェンバー / オーメン", q: "SR" },
+        { n: "Cloud", t: "Fnatic", r: ["I"], a: "ソーヴァ / フェイド", q: "SR" },
+        { n: "marteen", t: "Fnatic", r: ["D"], a: "ヨル / ネオン", q: "SR" },
+        { n: "TenZ", t: "T1", r: ["D", "C"], a: "ジェット / レイナ / オーメン", q: "LR" },
+        { n: "t3xture", t: "Gen.G", r: ["D", "S"], a: "ジェット / レイズ / ネオン / チェンバー", q: "UR" },
+        { n: "Meteor", t: "QT DIG∞", r: ["D", "S", "C", "F"], a: "キルジョイ / ヴァイパー / チェンバー / ジェット", q: "UR" },
+        { n: "f0rsakeN", t: "Paper Rex", r: ["D", "I", "C", "S", "F"], a: "ジェット / オーメン / ネオン / KAY/O / キルジョイ", q: "UR" },
+        { n: "something", t: "Paper Rex", r: ["D", "I"], a: "ジェット / ヨル / レイナ / ゲッコー", q: "UR" },
+        { n: "BuZz", t: "T1", r: ["D"], a: "ジェット / レイズ / ネオン", q: "SSR" },
+        { n: "stax", t: "T1", r: ["I", "C"], a: "スカイ / ブリーチ / KAY/O / オーメン", q: "SR" },
+        { n: "iZu", t: "T1", r: ["D", "I", "S", "F"], a: "ヨル / ソーヴァ / フェイド / サイファー", q: "SR" },
+        { n: "Munchkin", t: "フリーエージェント", r: ["I", "C", "S", "F"], a: "ヴァイパー / KAY/O / キルジョイ", q: "SSR" },
+        { n: "Karon", t: "Gen.G", r: ["C", "S"], a: "オーメン / アストラ / ヴァイパー / キルジョイ", q: "SSR" },
+        { n: "Lakia", t: "フリーエージェント", r: ["I"], a: "ソーヴァ / スカイ / フェイド", q: "R" },
+        { n: "d4v41", t: "フリーエージェント", r: ["D", "I", "C", "S", "F"], a: "スカイ / ヴァイパー / ジェット / ヴァイス", q: "SR" },
+        { n: "mindfreak", t: "Weibo Gaming", r: ["C", "S"], a: "オーメン / ヴァイパー / アストラ / サイファー", q: "SR" },
+        { n: "PatMen", t: "Paper Rex", r: ["I", "C"], a: "フェイド / ヴァイパー / オーメン", q: "SR" },
+        { n: "primmie", t: "Paper Rex", r: ["D", "S"], a: "ジェット / ヨル / ウェイレイ / デッドロック", q: "SSR" },
+        { n: "Jemkin", t: "Rex Regum Qeon", r: ["D", "S"], a: "ジェット / ヨル / レイズ / チェンバー", q: "SR" },
+        { n: "Monyet", t: "Rex Regum Qeon", r: ["C", "D"], a: "オーメン / ネオン / レイズ", q: "SR" },
+        { n: "xffero", t: "Rex Regum Qeon", r: ["S", "C"], a: "サイファー / ヴァイパー / キルジョイ", q: "SR" },
+        { n: "Kushy", t: "Rex Regum Qeon（inactive）", r: ["I"], a: "ソーヴァ / フェイド / スカイ", q: "SR" },
+        { n: "invy", t: "Paper Rex", r: ["I"], a: "ソーヴァ / ブリーチ / フェイド", q: "SR" },
+        { n: "crashies", t: "T1", r: ["I"], a: "ソーヴァ / フェイド / KAY/O", q: "SR" },
+        { n: "Dambi", t: "Gen.G", r: ["D"], a: "ネオン", q: "SR" },
+        { n: "MaKo", t: "Gen.G", r: ["C"], a: "オーメン / アストラ / ヴァイパー", q: "SSR" },
+        { n: "HYUNMIN", t: "フリーエージェント", r: ["D"], a: "レイズ / ウェイレイ / ジェット", q: "SSR" },
+        { n: "crazyguy", t: "GAM Esports", r: ["I", "C"], a: "ソーヴァ / フェイド / オーメン", q: "SR" },
+        { n: "ZmjjKK", t: "フリーエージェント", r: ["D", "S"], a: "ジェット / レイズ / チェンバー", q: "UR" },
+        { n: "Jinggg", t: "All Gamers", r: ["D", "S", "C", "F"], a: "レイズ / レイナ / セージ / オーメン", q: "UR" },
+        { n: "nobody", t: "Trace Esports", r: ["I"], a: "ソーヴァ / フェイド / スカイ", q: "SSR" },
+        { n: "CHICHOO", t: "Trace Esports", r: ["C", "S"], a: "ヴァイパー / キルジョイ / サイファー", q: "SSR" },
+        { n: "Smoggy", t: "Bilibili Gaming", r: ["D", "I", "C", "S", "F"], a: "ジェット / オーメン / レイズ / ブリーチ / キルジョイ", q: "SR" },
+        { n: "Life", t: "Dragon Ranger Gaming", r: ["D"], a: "ネオン / ジェット / ヨル", q: "R" },
+        { n: "vo0kashu", t: "Dragon Ranger Gaming", r: ["S", "C"], a: "サイファー / ヴァイパー / ヴァイス", q: "SR" },
+        { n: "Kai", t: "Trace Esports", r: ["D"], a: "ネオン / ジェット / ウェイレイ", q: "R" },
+        { n: "FengF", t: "Trace Esports", r: ["D", "I", "S", "F"], a: "ソーヴァ / レイズ / ネオン / キルジョイ", q: "SR" },
+        { n: "whzy", t: "Bilibili Gaming", r: ["D"], a: "ネオン / レイズ / ジェット", q: "SR" },
+        { n: "Knight", t: "Bilibili Gaming", r: ["I", "C", "S", "F"], a: "フェイド / ソーヴァ / テホ / オーメン / サイファー", q: "SR" },
+        { n: "Yosemite", t: "Wolves Esports", r: ["S", "C"], a: "ヴァイス / サイファー / キルジョイ / ヴァイパー", q: "R" },
+        { n: "Nicc", t: "Trace Esports", r: [], a: "", q: "SR" },
+        { n: "stew", t: "EDward Gaming", r: ["D"], a: "", q: "SR" },
+        { n: "Meiy", t: "フリーエージェント", r: ["D", "I"], a: "ジェット / レイズ / ネオン", q: "SSR" },
+        { n: "Dep", t: "REJECT", r: ["D"], a: "ジェット / ヨル", q: "SSR" },
+        { n: "SugarZ3ro", t: "フリーエージェント", r: ["C"], a: "オーメン / アストラ / ハーバー", q: "SSR" },
+        { n: "Laz", t: "ZETA DIVISION（引退）", r: ["S", "C", "I", "F"], a: "サイファー / キルジョイ / ヴァイパー / ソーヴァ", q: "SSR" }
+      ];
+
+/* ===== Gacha logic ===== */
+var state = { ver: "jp", lastTeam: null, mode: "all", sound: true, revealed: 0, slots: []};
+var POOLS = { jp: POOL_JP, intl: POOL_INTL};
+var VER_LABEL = { jp: "国内ver", intl: "国際ver"};
+
+function drawableCount(pool) {
+return pool.filter(function (p) { return p.r.length > 0;}).length;
+}
+function updatePoolNote() {
+var pool = POOLS[state.ver];
+document.getElementById("poolNote").textContent =
+VER_LABEL[state.ver] + "：収録 " + pool.length + "名／排出対象 " + drawableCount(pool) + "名（ロール未確認の選手は推測でロールを作らないため対象外）";
+}
+
+function pickForRole(pool, roleCode, used) {
+var byRarity = {};
+pool.forEach(function (p) {
+if (used[p.n]) return;
+if (p.r.indexOf(roleCode) === -1) return;
+if (!byRarity[p.q]) byRarity[p.q] = [];
+byRarity[p.q].push(p);
+});
+var tiers = RARITY_ORDER.filter(function (q) { return byRarity[q] && byRarity[q].length > 0;});
+if (tiers.length === 0) return null;
+var total = tiers.reduce(function (s, q) { return s + RATES[q];}, 0);
+var roll = Math.random() * total;
+var chosen = tiers[tiers.length - 1];
+for (var i = 0; i < tiers.length; i++) {
+roll -= RATES[tiers[i]];
+if (roll <= 0) { chosen = tiers[i]; break;}
+}
+var cands = byRarity[chosen];
+return cands[Math.floor(Math.random() * cands.length)];
+}
+
+function drawTeam() {
+var pool = POOLS[state.ver];
+var used = {};
+var team = [];
+ROLES.forEach(function (role) {
+var p = pickForRole(pool, role.code, used);
+if (p) { used[p.n] = true; team.push({ player: p, role: role});}
+});
+return team;
+}
+
+function teamRank(team) {
+var score = team.reduce(function (s, m) { return s + POINTS[m.player.q];}, 0);
+if (score >= 24) return { rank: "SS", stage: "Champions優勝も夢じゃない編成", cls: "rank-ss"};
+if (score >= 21) return { rank: "S", stage: "国際大会の決勝で見てみたい編成", cls: "rank-s"};
+if (score >= 18) return { rank: "A", stage: "国際大会で見てみたい編成", cls: ""};
+if (score >= 15) return { rank: "B", stage: "国内リーグを沸かせる編成", cls: ""};
+return { rank: "C", stage: "夢の共演を楽しむ編成", cls: ""};
+}
+
+function teamComment(team) {
+var qs = team.map(function (m) { return m.player.q;});
+var lr = team.filter(function (m) { return m.player.q === "LR";});
+var urCount = qs.filter(function (q) { return q === "UR";}).length;
+var ssrUp = qs.filter(function (q) { return q === "LR" || q === "UR" || q === "SSR";}).length;
+var rCount = qs.filter(function (q) { return q === "R";}).length;
+if (lr.length > 0) return lr[0].player.n + "を引き当てるなんて事件。時代を作ったレジェンドと一緒に戦える、夢のようなチーム。";
+if (urCount >= 2) return "世界大会優勝経験者が" + urCount + "人もいる豪華布陣。こんな共演、ずっと見てみたかった。";
+if (urCount === 1) {
+var ur = team.filter(function (m) { return m.player.q === "UR";})[0];
+return "世界王者の" + ur.player.n + "を中心に据えた夢の編成。どんな化学反応が起きるか楽しみ。";
+}
+if (ssrUp >= 3) return "各ロールのトップ級が揃ったバランス型。息の合ったプレーを期待したい編成。";
+if (rCount >= 2) return "伏兵多めのワクワク編成。ハマったときの爆発力に期待したい。";
+if (ssrUp === 0) return "全員がリーグ主力級の玄人好み編成。堅実な戦いを見せてくれそう。";
+return "主力級を中心に据えた堅実な編成。大舞台でどんな姿を見せてくれるか楽しみ。";
+}
+
+function rarityClass(team) {
+var qs = team.map(function (m) { return m.player.q;});
+if (qs.indexOf("LR")!== -1) return "rank-lr";
+if (qs.indexOf("UR")!== -1) return "rank-ur";
+return "";
+}
+
+var RAR_COLORS = { UR: "#e8b93e", SSR: "#e044b0", SR: "#4f9cf0", R: "#98a1af"};
+
+/* ===== Sound (Web Audio; context created/resumed on user gestures only) ===== */
+var audioCtx = null;
+function initAudio() {
+if (!audioCtx) {
+try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+}
+if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function ac() {
+if (!state.sound) return null;
+initAudio();
+return audioCtx;
+}
+function tone(freq, delay, dur, type, vol, slideTo) {
+var ctx = ac(); if (!ctx) return;
+var t = ctx.currentTime + delay;
+var o = ctx.createOscillator(), g = ctx.createGain();
+o.type = type || "triangle";
+o.frequency.setValueAtTime(freq, t);
+if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+g.gain.setValueAtTime(0.0001, t);
+g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.012);
+g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+o.connect(g); g.connect(ctx.destination);
+o.start(t); o.stop(t + dur + 0.05);
+}
+function sfxFlip() { tone(420, 0, 0.07, "triangle", 0.12, 180); tone(760, 0.02, 0.05, "sine", 0.06); }
+function sfxCharge(ms) { tone(140, 0, ms / 1000, "sawtooth", 0.04, 640); }
+function sfxFanfare(q) {
+var notes = [523.25, 659.25, 783.99];
+if (q === "UR") notes = [523.25, 659.25, 783.99, 1046.5];
+if (q === "LR") notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
+notes.forEach(function (f, i) { tone(f, i * 0.09, 0.22, "triangle", 0.16); });
+if (q === "LR") {
+tone(261.63, notes.length * 0.09, 0.5, "triangle", 0.1);
+tone(1046.5, notes.length * 0.09, 0.5, "sine", 0.12);
+}
+}
+function sfxRank(rank) {
+if (rank === "SS") { sfxFanfare("UR"); return; }
+if (rank === "S") { sfxFanfare("SSR"); return; }
+tone(392, 0, 0.16, "triangle", 0.1);
+tone(587.33, 0.1, 0.2, "triangle", 0.1);
+}
+
+/* ===== Reveal presentation ===== */
+var reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+var drawSeq = 0;
+var openingAll = false;
+
+function chargeMs(q) {
+if (reducedMotion || state.mode === "skip") return 0;
+if (state.mode === "rare" && (q === "R" || q === "SR")) return 0;
+return { R: 200, SR: 300, SSR: 550, UR: 900, LR: 1350 }[q] || 0;
+}
+function updateRemain() {
+var left = state.slots.length - state.revealed;
+document.getElementById("remainNote").textContent = left > 0 ? "あと " + left + " 枚" : "";
+}
+function flash(q) {
+if (reducedMotion) return;
+var f = document.getElementById("flash");
+f.style.background = q === "LR"
+? "linear-gradient(120deg, rgba(255,61,104,.4), rgba(255,159,28,.4), rgba(61,220,132,.4), rgba(61,169,252,.4), rgba(177,61,252,.4))"
+: "radial-gradient(circle at 50% 42%, rgba(232,185,62,.5), rgba(232,185,62,.12) 60%, transparent 75%)";
+f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
+}
+function stampLR() {
+if (reducedMotion) return;
+var s = document.getElementById("stamp");
+s.classList.remove("on"); void s.offsetWidth; s.classList.add("on");
+}
+
+function spawnBurst(el, q) {
+  if (reducedMotion) return;
+  if (q === "SSR" || q === "UR" || q === "LR") {
+    var pillar = document.createElement("div");
+    pillar.className = "pillar"; pillar.setAttribute("aria-hidden", "true");
+    el.appendChild(pillar);
+    setTimeout(function () { if (pillar.parentNode) pillar.parentNode.removeChild(pillar); }, 1000);
+  }
+  var counts = { R: 12, SR: 14, SSR: 22, UR: 30, LR: 42 };
+  var n = counts[q] || 10;
+  var burst = document.createElement("div");
+  burst.className = "burst"; burst.setAttribute("aria-hidden", "true");
+  for (var k = 0; k < n; k++) {
+    var dot = document.createElement("i");
+    var ang = (Math.PI * 2 * k) / n + Math.random() * 0.5;
+    var dist = 62 + Math.random() * (q === "LR" ? 110 : q === "UR" ? 92 : 66);
+    dot.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+    dot.style.setProperty("--dy", Math.sin(ang) * dist - 22 + "px");
+    dot.style.width = dot.style.height = (5 + Math.random() * 6) + "px";
+    dot.style.animationDelay = (Math.random() * 0.12) + "s";
+    burst.appendChild(dot);
+  }
+  el.appendChild(burst);
+  setTimeout(function () { if (burst.parentNode) burst.parentNode.removeChild(burst); }, 1500);
+}
+function spawnRankSparks(banner) {
+  if (reducedMotion) return;
+  var sparks = document.createElement("div");
+  sparks.className = "rank-sparks"; sparks.setAttribute("aria-hidden", "true");
+  for (var k = 0; k < 22; k++) {
+    var sp = document.createElement("i");
+    sp.style.left = (4 + Math.random() * 92) + "%";
+    sp.style.animationDelay = (Math.random() * 0.7) + "s";
+    if (k % 3 === 0) { sp.style.background = "#ff5a68"; sp.style.boxShadow = "0 0 9px #ff5a68"; }
+    if (k % 4 === 0) { sp.style.background = "#7cc7ff"; sp.style.boxShadow = "0 0 9px #7cc7ff"; }
+    sparks.appendChild(sp);
+  }
+  banner.appendChild(sparks);
+  setTimeout(function () { if (sparks.parentNode) sparks.parentNode.removeChild(sparks); }, 2600);
+  var confettiColors = ["#ffd76a", "#ff5a68", "#7cc7ff", "#3ddc84", "#e044b0", "#fff3c4"];
+  for (var c = 0; c < 26; c++) {
+    var piece = document.createElement("i");
+    piece.className = "confetti-piece"; piece.setAttribute("aria-hidden", "true");
+    piece.style.left = (3 + Math.random() * 94) + "%";
+    piece.style.background = confettiColors[c % confettiColors.length];
+    piece.style.animationDelay = (Math.random() * 0.55) + "s";
+    piece.style.setProperty("--cx", (Math.random() * 56 - 28) + "px");
+    if (c % 3 === 0) { piece.style.borderRadius = "50%"; piece.style.width = "8px"; piece.style.height = "8px"; }
+    banner.appendChild(piece);
+    (function (p) { setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 2900); })(piece);
+  }
+}
+function revealSlot(i, cb) {
+var s = state.slots[i];
+if (!s || s.done || s.busy) { if (cb) cb(); return; }
+s.busy = true;
+var seq = drawSeq;
+var q = s.player.q;
+var ms = chargeMs(q);
+var finish = function () {
+if (seq !== drawSeq) return;
+s.el.classList.add("flipped");
+s.el.removeAttribute("role");
+s.el.removeAttribute("tabindex");
+var triviaForAria = offRoleText(s.player, s.role);
+s.el.setAttribute("aria-label", s.role.name + "：" + s.player.n + "（" + q + "）" + (triviaForAria ? "。" + triviaForAria : ""));
+sfxFlip();
+spawnBurst(s.el, q);
+s.el.classList.add("glow");
+if (q === "SSR" || q === "UR" || q === "LR") {
+sfxFanfare(q);
+if (q === "UR" || q === "LR") flash(q);
+if (q === "LR") stampLR();
+}
+s.done = true; s.busy = false;
+state.revealed++;
+updateRemain();
+if (state.revealed >= state.slots.length) scheduleRankReveal(seq);
+if (cb) setTimeout(cb, state.mode === "skip" ? 60 : 160);
+};
+if (ms > 0) {
+s.el.classList.add("charging");
+sfxCharge(ms);
+setTimeout(function () {
+if (seq !== drawSeq) return;
+s.el.classList.remove("charging");
+finish();
+}, ms);
+} else {
+finish();
+}
+}
+function scheduleRankReveal(seq) {
+var delay = (reducedMotion || state.mode === "skip") ? 200 : 800;
+setTimeout(function () {
+if (seq !== drawSeq || !state.lastTeam) return;
+var banner = document.getElementById("rankBanner");
+banner.hidden = false;
+banner.classList.add("reveal");
+spawnRankSparks(banner);
+document.getElementById("openAllRow").hidden = true;
+document.getElementById("resultActions").hidden = false;
+var text = shareText(state.lastTeam.team, state.lastTeam.info);
+document.getElementById("shareX").href =
+"https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);
+addHistory(state.lastTeam.team, state.lastTeam.info);
+sfxRank(state.lastTeam.info.rank);
+banner.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
+}, delay);
+}
+function openAll() {
+if (openingAll) return;
+openingAll = true;
+document.getElementById("openAllBtn").disabled = true;
+initAudio();
+var i = 0;
+(function next() {
+while (i < state.slots.length && state.slots[i].done) i++;
+if (i >= state.slots.length) { openingAll = false; return; }
+var idx = i;
+revealSlot(idx, function () { i = idx + 1; next(); });
+})();
+}
+
+function fitPlayerNames() {
+  var names = document.querySelectorAll("#cards .pname");
+  for (var i = 0; i < names.length; i++) {
+    var el = names[i];
+    el.style.fontSize = "";
+    var size = parseFloat(window.getComputedStyle(el).fontSize) || 27;
+    var minSize = 12;
+    var guard = 0;
+    while (el.scrollWidth > el.clientWidth && el.clientWidth > 0 && size > minSize && guard < 40) {
+      size -= 1;
+      el.style.fontSize = size + "px";
+      guard++;
+    }
+  }
+}
+var fitResizeTimer = null;
+window.addEventListener("resize", function () {
+  if (fitResizeTimer) clearTimeout(fitResizeTimer);
+  fitResizeTimer = setTimeout(fitPlayerNames, 120);
+});
+
+function renderTeam(team) {
+drawSeq++;
+openingAll = false;
+var info = teamRank(team);
+state.lastTeam = { team: team, info: info };
+state.revealed = 0;
+state.slots = [];
+var banner = document.getElementById("rankBanner");
+banner.className = "rank-banner " + info.cls + " " + rarityClass(team);
+banner.hidden = true;
+document.getElementById("rankBig").textContent = info.rank;
+document.getElementById("rankStage").textContent = "総合ランク " + info.rank + " ― " + info.stage;
+document.getElementById("rankComment").textContent = teamComment(team);
+document.getElementById("resultActions").hidden = true;
+document.getElementById("openAllRow").hidden = false;
+document.getElementById("openAllBtn").disabled = false;
+
+var cardsEl = document.getElementById("cards");
+cardsEl.innerHTML = "";
+team.forEach(function (m, i) {
+var card = document.createElement("article");
+card.className = "card rar-" + m.player.q;
+card.style.setProperty("--i", i);
+card.setAttribute("role", "button");
+card.setAttribute("tabindex", "0");
+card.setAttribute("aria-label", m.role.name + "のカードをめくる");
+var inner = document.createElement("div");
+inner.className = "card-inner";
+var front = document.createElement("div");
+front.className = "face face-front";
+var mark = document.createElement("div");
+mark.className = "front-mark"; mark.textContent = "?"; mark.setAttribute("aria-hidden", "true");
+var frole = document.createElement("div");
+frole.className = "front-role"; frole.textContent = m.role.name;
+var hint = document.createElement("div");
+hint.className = "front-hint"; hint.textContent = "タップでめくる";
+var fsub = document.createElement("div");
+fsub.className = "front-sub"; fsub.textContent = "DREAM TEAM";
+front.appendChild(mark); front.appendChild(frole); front.appendChild(hint); front.appendChild(fsub);
+var back = document.createElement("div");
+back.className = "face face-back";
+var frame = document.createElement("div");
+frame.className = "card-inner-frame";
+var topRow = document.createElement("div");
+topRow.className = "tc-top";
+var badge = document.createElement("span");
+badge.className = "tc-rar"; badge.textContent = m.player.q;
+var roleChip = document.createElement("span");
+roleChip.className = "tc-role-chip"; roleChip.textContent = m.role.name;
+topRow.appendChild(badge); topRow.appendChild(roleChip);
+var orn = document.createElement("div");
+orn.className = "tc-orn"; orn.textContent = "◆ ◆ ◆"; orn.setAttribute("aria-hidden","true");
+var name = document.createElement("div");
+name.className = "pname"; name.textContent = m.player.n;
+var stars = document.createElement("div");
+stars.className = "tc-stars"; stars.setAttribute("aria-hidden","true");
+stars.textContent = { LR:"★★★★★", UR:"★★★★☆", SSR:"★★★★", SR:"★★★", R:"★★★" }[m.player.q] || "★★★";
+var teamWrap = document.createElement("div");
+teamWrap.className = "tc-team";
+var teamEl = document.createElement("span");
+teamEl.textContent = m.player.t;
+var teamUnits = 0;
+for (var ti = 0; ti < m.player.t.length; ti++) teamUnits += m.player.t.charCodeAt(ti) > 255 ? 1 : 0.55;
+if (teamUnits * 12 > 100) teamEl.style.fontSize = Math.max(8, Math.floor(100 / teamUnits)) + "px";
+teamWrap.appendChild(teamEl);
+frame.appendChild(topRow); frame.appendChild(orn); frame.appendChild(name); frame.appendChild(stars); frame.appendChild(teamWrap);
+var triviaText = offRoleText(m.player, m.role);
+if (triviaText) {
+card.classList.add("has-trivia");
+var trivia = document.createElement("div");
+trivia.className = "tc-trivia";
+var triviaLbl = document.createElement("span");
+triviaLbl.className = "lbl"; triviaLbl.textContent = "実は…";
+var triviaVal = document.createElement("span");
+triviaVal.className = "val"; triviaVal.textContent = triviaText;
+trivia.appendChild(triviaLbl); trivia.appendChild(triviaVal);
+frame.appendChild(trivia);
+}
+var ag = document.createElement("div");
+ag.className = "tc-agents";
+var agLbl = document.createElement("span");
+agLbl.className = "lbl"; agLbl.textContent = "使用エージェント";
+var agVal = document.createElement("span");
+agVal.className = "val"; agVal.textContent = m.player.a ? displayAgents(m.player, m.role.code) : "―";
+ag.appendChild(agLbl); ag.appendChild(agVal);
+frame.appendChild(ag);
+back.appendChild(frame);
+inner.appendChild(front); inner.appendChild(back);
+card.appendChild(inner);
+cardsEl.appendChild(card);
+state.slots.push({ player: m.player, role: m.role, el: card, done: false, busy: false });
+card.addEventListener("click", function () { revealSlot(i); });
+card.addEventListener("keydown", function (ev) {
+if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); revealSlot(i); }
+});
+});
+updateRemain();
+document.getElementById("result").hidden = false;
+fitPlayerNames();
+if (window.requestAnimationFrame) requestAnimationFrame(fitPlayerNames);
+}
+
+function shareText(team, info) {
+var lines = ["VCTドリームチームガチャ｜" + VER_LABEL[state.ver]];
+lines.push("総合ランク：" + info.rank + "（" + info.stage + "）");
+team.forEach(function (m) {
+lines.push(m.role.name + "：" + m.player.n + "（" + m.player.q + "）");
+var triviaLine = offRoleText(m.player, m.role);
+if (triviaLine) lines.push("└ " + triviaLine);
+});
+lines.push("https://manalab-jp.github.io/manalab-site/vct-gacha.html");
+lines.push("#VALORANT #VCT #ManaLab");
+return lines.join("\n");
+}
+
+function addHistory(team, info) {
+var sec = document.getElementById("history");
+sec.hidden = false;
+var li = document.createElement("li");
+var r = document.createElement("span");
+r.className = "h-rank"; r.textContent = info.rank;
+var v = document.createElement("span");
+v.className = "h-ver"; v.textContent = VER_LABEL[state.ver];
+var names = document.createElement("span");
+names.textContent = team.map(function (m) { return m.player.n;}).join(" / ");
+li.appendChild(r); li.appendChild(v); li.appendChild(names);
+var list = document.getElementById("historyList");
+list.insertBefore(li, list.firstChild);
+while (list.children.length > 10) list.removeChild(list.lastChild);
+}
+
+/* ===== Share image (dark theme, fixed) ===== */
+function drawShareImage() {
+if (!state.lastTeam) return;
+var team = state.lastTeam.team, info = state.lastTeam.info;
+var cv = document.getElementById("shareCanvas");
+var ctx = cv.getContext("2d");
+var W = 1200, H = 630;
+ctx.fillStyle = "#0e1013"; ctx.fillRect(0, 0, W, H);
+ctx.fillStyle = "#ff4655"; ctx.fillRect(0, 0, W, 8);
+
+ctx.fillStyle = "#8b93a1";
+ctx.font = "700 24px sans-serif";
+ctx.fillText("VCTドリームチームガチャ（" + VER_LABEL[state.ver] + "）", 56, 66);
+
+ctx.fillStyle = "#eef0f3";
+ctx.font = "900 92px sans-serif";
+ctx.fillText(info.rank, 56, 176);
+ctx.font = "700 34px sans-serif";
+var rankW = ctx.measureText(info.rank).width;
+ctx.fillStyle = "#eef0f3";
+ctx.fillText(info.stage, 56 + rankW + 28, 168);
+ctx.font = "400 25px sans-serif";
+ctx.fillStyle = "#b7bec9";
+ctx.fillText(teamComment(team), 56, 216);
+
+var y = 258;
+team.forEach(function (m) {
+var q = m.player.q;
+ctx.fillStyle = "#171a1f"; ctx.fillRect(56, y, W - 112, 58);
+if (q === "LR") {
+var g = ctx.createLinearGradient(56, 0, W - 56, 0);
+g.addColorStop(0, "#ff3d68"); g.addColorStop(0.25, "#ff9f1c"); g.addColorStop(0.5, "#3ddc84");
+g.addColorStop(0.75, "#3da9fc"); g.addColorStop(1, "#b13dfc");
+ctx.fillStyle = g;
+} else {
+ctx.fillStyle = RAR_COLORS[q] || "#98a1af";
+}
+ctx.fillRect(56, y, 8, 58);
+ctx.font = "900 26px sans-serif";
+ctx.fillText(q, 84, y + 39);
+ctx.fillStyle = "#eef0f3";
+var nameMaxW = 560 - 220 - 20;
+var nameSize = 30;
+ctx.font = "800 " + nameSize + "px sans-serif";
+while (nameSize > 14 && ctx.measureText(m.player.n).width > nameMaxW) {
+nameSize -= 2;
+ctx.font = "800 " + nameSize + "px sans-serif";
+}
+ctx.fillText(m.player.n, 220, y + 40);
+ctx.font = "400 22px sans-serif";
+ctx.fillStyle = "#8b93a1";
+var agentsForImg = m.player.a ? displayAgents(m.player, m.role.code) : "";
+var label = m.role.name + "｜" + m.player.t + (agentsForImg ? "｜" + agentsForImg : "");
+var labelMax = W - 112 - 560;
+var labelSize = 22;
+while (labelSize > 14 && ctx.measureText(label).width > labelMax) {
+labelSize -= 2;
+ctx.font = "400 " + labelSize + "px sans-serif";
+}
+ctx.fillText(label, 560, y + 38);
+y += 68;
+});
+
+ctx.fillStyle = "#5c6572";
+ctx.font = "400 21px sans-serif";
+ctx.fillText("ManaLab ― 非公式ファンメイドツール", 56, H - 26);
+
+var a = document.createElement("a");
+a.download = "vct-dream-team.png";
+a.href = cv.toDataURL("image/png");
+a.click();
+}
+
+/* ===== Wiring ===== */
+var drawBtn = document.getElementById("drawBtn");
+function doDraw() {
+initAudio();
+drawBtn.disabled = true;
+drawBtn.textContent = "シャッフル中…";
+setTimeout(function () {
+renderTeam(drawTeam());
+drawBtn.disabled = false;
+drawBtn.textContent = "✦ ガチャを引く ✦";
+document.getElementById("result").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest"});
+}, 550);
+}
+drawBtn.addEventListener("click", doDraw);
+document.getElementById("againBtn").addEventListener("click", doDraw);
+document.getElementById("saveImgBtn").addEventListener("click", drawShareImage);
+document.getElementById("openAllBtn").addEventListener("click", openAll);
+
+/* Presentation mode + sound toggles */
+var modeBtns = {
+all: document.getElementById("modeAll"),
+rare: document.getElementById("modeRare"),
+skip: document.getElementById("modeSkip")
+};
+function setMode(m) {
+state.mode = m;
+Object.keys(modeBtns).forEach(function (k) {
+modeBtns[k].setAttribute("aria-pressed", k === m ? "true" : "false");
+});
+document.body.classList.toggle("mode-skip", m === "skip");
+}
+modeBtns.all.addEventListener("click", function () { setMode("all"); });
+modeBtns.rare.addEventListener("click", function () { setMode("rare"); });
+modeBtns.skip.addEventListener("click", function () { setMode("skip"); });
+var soundBtn = document.getElementById("soundToggle");
+soundBtn.addEventListener("click", function () {
+state.sound = !state.sound;
+soundBtn.textContent = state.sound ? "🔊 音ON" : "🔇 音OFF";
+soundBtn.setAttribute("aria-pressed", state.sound ? "true" : "false");
+if (state.sound) { initAudio(); sfxFlip(); }
+});
+
+var verJp = document.getElementById("verJp");
+var verIntl = document.getElementById("verIntl");
+function setVer(v) {
+state.ver = v;
+verJp.setAttribute("aria-pressed", v === "jp"? "true": "false");
+verIntl.setAttribute("aria-pressed", v === "intl"? "true": "false");
+updatePoolNote();
+}
+verJp.addEventListener("click", function () { setVer("jp");});
+verIntl.addEventListener("click", function () { setVer("intl");});
+updatePoolNote();
+</script>
+</body>
+</html>
