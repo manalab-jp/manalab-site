@@ -7,6 +7,11 @@
 <meta name="description" content="VCT・VCJのプロ選手でドリームチームを組む無料ガチャ。国内ver（VCJ）と国際ver（VCT）の2種、ロール別に5人を引いて総合ランクを競おう。結果は画像でシェア可能。ManaLabの無料Webツール。" />
     <link rel="icon" href="data:," />
     <title>VCTドリームチームガチャ【VALORANT】プロ選手で夢の5人を編成 | ManaLab</title>
+    <meta property="og:title" content="VCTドリームチームガチャ【VALORANT】プロ選手で夢の5人を編成 | ManaLab" />
+    <meta property="og:description" content="VCT・VCJのプロ選手でドリームチームを組む無料ガチャ。国内ver（VCJ）と国際ver（VCT）の2種、ロール別に5人を引いて総合ランクを競おう。結果は画像でシェア可能。ManaLabの無料Webツール。" />
+    <meta property="og:image" content="https://manalab-jp.github.io/manalab-site/ogp-gacha.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
     <style>
       :root {
         --bg: #f4f5f7;
@@ -291,6 +296,27 @@
       }
       .share-note { flex: 1 1 100%; font-size: 12px; color: var(--ink-3); margin: -2px 0 0; }
       .actions-sub { display: flex; flex-wrap: wrap; gap: 10px; }
+
+      /* Shared team (opened via ?team= link) */
+      #sharedTeam { margin: 20px 0 24px; }
+      #sharedTeam[hidden] { display: none; }
+      .shared-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+      .shared-head h2 { font-size: 19px; font-weight: 800; margin: 0; }
+      .shared-ver { font-size: 12.5px; font-weight: 700; color: var(--ink-3); margin: 0; }
+      .shared-list { list-style: none; margin: 12px 0 14px; padding: 0; display: grid; gap: 8px; }
+      .shared-list li {
+        display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+        padding: 10px 14px; box-shadow: var(--shadow);
+      }
+      .shared-list .s-rar { font-weight: 900; font-size: 13.5px; letter-spacing: 0.06em; color: var(--rc, var(--ink-2)); font-family: "Arial", sans-serif; min-width: 2.6em; }
+      .shared-list .s-role { font-size: 12px; font-weight: 700; color: var(--ink-3); min-width: 6.8em; }
+      .shared-list .s-name { font-weight: 800; font-size: 16.5px; }
+      .shared-list .s-team { font-size: 12.5px; color: var(--ink-2); }
+      .shared-draw {
+        width: 100%; justify-content: center; font-size: 16.5px; font-weight: 800;
+        padding: 14px 20px; min-height: 54px; border-radius: 12px;
+      }
 
       .history { margin-top: 30px; }
       .history h2, .info h2 { font-size: 17px; font-weight: 800; margin: 0 0 10px; }
@@ -854,6 +880,23 @@
           <p class="lede">ガチャを引くと、ロールごとに1人ずつ、実在のVALORANTプロ選手が5人出てきてドリームチームが完成します。<strong>カードは1枚ずつめくってお楽しみください。</strong>国内ver（VCJ中心）と国際ver（VCT中心）の2種類から選べます。</p>
         </div>
 
+        <section id="sharedTeam" hidden aria-label="シェアされた編成">
+          <div class="shared-head">
+            <h2>シェアされた編成</h2>
+            <p class="shared-ver" id="sharedVer"></p>
+          </div>
+          <div class="rank-banner" id="sharedBanner">
+            <div class="rank-big" id="sharedRankBig"></div>
+            <div class="rank-meta">
+              <p class="rank-stage" id="sharedStage"></p>
+              <p class="rank-comment" id="sharedComment"></p>
+              <p class="rank-note">※ドリームチームとしての評価です</p>
+            </div>
+          </div>
+          <ul class="shared-list" id="sharedList"></ul>
+          <button class="btn-primary shared-draw" id="sharedDrawBtn" type="button">✦ 自分も引く ✦</button>
+        </section>
+
         <div class="ver-switch" role="group" aria-label="バージョン選択">
           <button type="button" id="verJp" aria-pressed="true">国内ver<span class="sub">VCJ中心</span></button>
           <button type="button" id="verIntl" aria-pressed="false">国際ver<span class="sub">VCT中心</span></button>
@@ -888,7 +931,7 @@
           <div class="cards" id="cards"></div>
           <div class="actions" id="resultActions" hidden>
             <button class="btn-x share-main" id="shareX" type="button">𝕏 この編成をXでシェア</button>
-            <p class="share-note">対応環境では結果画像つきでそのまま投稿できます。対応していない環境では、結果画像を保存してからXの投稿画面を開きます（保存した画像を添付して投稿してください）。</p>
+            <p class="share-note">スマホなど対応環境では、結果画像つきでそのままXに投稿できます。PCなど対応していない環境では、まず結果画像が保存され、続いてXの投稿画面が開きます。保存した画像を投稿画面に添付して投稿してください。投稿文のリンクを開くと、この編成の結果も見られます。</p>
             <div class="actions-sub">
               <button class="btn-primary" id="againBtn" type="button">もう一度引く</button>
               <button class="btn-ghost" id="saveImgBtn" type="button">結果を画像で保存</button>
@@ -950,7 +993,7 @@
     <div id="flash" aria-hidden="true"></div>
     <div id="stamp" aria-hidden="true"><span>LR</span></div>
 
-    <canvas id="shareCanvas" width="1200" height="630" hidden></canvas>
+    <canvas id="shareCanvas" width="1200" height="700" hidden></canvas>
 
     <script>
       "use strict";
@@ -1623,6 +1666,49 @@ fitPlayerNames();
 if (window.requestAnimationFrame) requestAnimationFrame(fitPlayerNames);
 }
 
+/* ===== Share URL with the drawn team encoded (?team=...) =====
+   Payload (ASCII only, base64url): "<j|i>|<rank>|<pool index x5>"
+   Indices are positions in POOL_JP / POOL_INTL, in ROLES order. */
+var SHARE_BASE = "https://manalab-jp.github.io/manalab-site/vct-gacha.html";
+function encodeTeamParam(team, info, ver) {
+var pool = POOLS[ver];
+var idx = [];
+for (var i = 0; i < team.length; i++) {
+var n = pool.indexOf(team[i].player);
+if (n === -1) return "";
+idx.push(n);
+}
+var raw = (ver === "jp" ? "j" : "i") + "|" + info.rank + "|" + idx.join(",");
+return btoa(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function decodeTeamParam(str) {
+try {
+if (!str || typeof str !== "string" || str.length > 200) return null;
+var b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+while (b64.length % 4) b64 += "=";
+var parts = atob(b64).split("|");
+if (parts.length !== 3) return null;
+var ver = parts[0] === "j" ? "jp" : parts[0] === "i" ? "intl" : null;
+if (!ver) return null;
+var pool = POOLS[ver];
+var fields = parts[2].split(",");
+if (fields.length !== ROLES.length) return null;
+var seen = {}, team = [];
+for (var i = 0; i < fields.length; i++) {
+if (!/^\d+$/.test(fields[i])) return null;
+var n = parseInt(fields[i], 10);
+if (n < 0 || n >= pool.length || seen[n]) return null;
+seen[n] = true;
+team.push({ player: pool[n], role: ROLES[i] });
+}
+return { ver: ver, team: team };
+} catch (e) { return null; }
+}
+function shareUrl(team, info, ver) {
+var param = encodeTeamParam(team, info, ver);
+return param ? SHARE_BASE + "?team=" + param : SHARE_BASE;
+}
+
 function shareText(team, info) {
 var lines = ["VCTドリームチームガチャ｜" + VER_LABEL[state.ver]];
 lines.push("総合ランク：" + info.rank + "（" + info.stage + "）");
@@ -1631,7 +1717,7 @@ lines.push(m.role.name + "：" + m.player.n + "（" + m.player.q + "）");
 var triviaLine = offRoleText(m.player, m.role);
 if (triviaLine) lines.push("└ " + triviaLine);
 });
-lines.push("https://manalab-jp.github.io/manalab-site/vct-gacha.html");
+lines.push(shareUrl(team, info, state.ver));
 lines.push("#VALORANT #VCT #ManaLab");
 return lines.join("\n");
 }
@@ -1658,7 +1744,7 @@ if (!state.lastTeam) return null;
 var team = state.lastTeam.team, info = state.lastTeam.info;
 var cv = document.getElementById("shareCanvas");
 var ctx = cv.getContext("2d");
-var W = 1200, H = 630;
+var W = 1200, H = 700;
 ctx.fillStyle = "#0e1013"; ctx.fillRect(0, 0, W, H);
 ctx.fillStyle = "#ff4655"; ctx.fillRect(0, 0, W, 8);
 
@@ -1666,13 +1752,23 @@ ctx.fillStyle = "#8b93a1";
 ctx.font = "700 24px sans-serif";
 ctx.fillText("VCTドリームチームガチャ（" + VER_LABEL[state.ver] + "）", 56, 66);
 
+/* Rank letter and stage line: measure the rank with the SAME font it is
+   drawn in, start the stage text after that measured width, and shrink
+   the stage text until it fits before the right margin — so the two can
+   never overlap, for any rank (SS / S / A / B / C). */
 ctx.fillStyle = "#eef0f3";
 ctx.font = "900 92px sans-serif";
 ctx.fillText(info.rank, 56, 176);
-ctx.font = "700 34px sans-serif";
 var rankW = ctx.measureText(info.rank).width;
+var stageX = 56 + rankW + 30;
+var stageSize = 34;
+ctx.font = "700 " + stageSize + "px sans-serif";
+while (stageSize > 18 && stageX + ctx.measureText(info.stage).width > W - 56) {
+stageSize -= 2;
+ctx.font = "700 " + stageSize + "px sans-serif";
+}
 ctx.fillStyle = "#eef0f3";
-ctx.fillText(info.stage, 56 + rankW + 28, 168);
+ctx.fillText(info.stage, stageX, 168);
 ctx.font = "400 25px sans-serif";
 ctx.fillStyle = "#b7bec9";
 ctx.fillText(teamComment(team), 56, 216);
@@ -1715,9 +1811,11 @@ ctx.fillText(label, 560, y + 38);
 y += 68;
 });
 
+/* Footer sits well below the last player row: rows end at
+   258 + 4*68 + 58 = 588, the footer baseline is at H-32 = 668. */
 ctx.fillStyle = "#5c6572";
 ctx.font = "400 21px sans-serif";
-ctx.fillText("ManaLab ― 非公式ファンメイドツール", 56, H - 26);
+ctx.fillText("ManaLab ― 非公式ファンメイドツール", 56, H - 32);
 return cv;
 }
 
@@ -1813,6 +1911,52 @@ updatePoolNote();
 verJp.addEventListener("click", function () { setVer("jp");});
 verIntl.addEventListener("click", function () { setVer("intl");});
 updatePoolNote();
+
+/* ===== Shared team view (when opened with ?team=...) =====
+   Shows the shared 5 players + rank at the top of the page. Any invalid
+   or incomplete parameter falls back silently to the normal page. */
+var sharedDecoded = null;
+function showSharedTeam() {
+var param = null;
+try { param = new URLSearchParams(window.location.search).get("team"); } catch (e) { param = null; }
+if (!param) return;
+var decoded = decodeTeamParam(param);
+if (!decoded) return;
+sharedDecoded = decoded;
+var info = teamRank(decoded.team);
+var banner = document.getElementById("sharedBanner");
+banner.className = "rank-banner " + info.cls + " " + rarityClass(decoded.team);
+document.getElementById("sharedRankBig").textContent = info.rank;
+document.getElementById("sharedStage").textContent = "総合ランク " + info.rank + " ― " + info.stage;
+document.getElementById("sharedComment").textContent = teamComment(decoded.team);
+document.getElementById("sharedVer").textContent = VER_LABEL[decoded.ver];
+var list = document.getElementById("sharedList");
+list.innerHTML = "";
+decoded.team.forEach(function (m) {
+var li = document.createElement("li");
+li.className = "rar-" + m.player.q;
+li.style.setProperty("--rc", RAR_COLORS[m.player.q] || (m.player.q === "LR" ? "#b13dfc" : "#98a1af"));
+var rar = document.createElement("span");
+rar.className = "s-rar"; rar.textContent = m.player.q;
+var role = document.createElement("span");
+role.className = "s-role"; role.textContent = m.role.name;
+var name = document.createElement("span");
+name.className = "s-name"; name.textContent = m.player.n;
+var teamEl = document.createElement("span");
+teamEl.className = "s-team";
+var agents = m.player.a ? displayAgents(m.player, m.role.code) : "";
+teamEl.textContent = m.player.t + (agents ? "｜" + agents : "");
+li.appendChild(rar); li.appendChild(role); li.appendChild(name); li.appendChild(teamEl);
+list.appendChild(li);
+});
+document.getElementById("sharedTeam").hidden = false;
+}
+document.getElementById("sharedDrawBtn").addEventListener("click", function () {
+document.getElementById("sharedTeam").hidden = true;
+if (sharedDecoded) setVer(sharedDecoded.ver);
+doDraw();
+});
+showSharedTeam();
 </script>
 </body>
 </html>
