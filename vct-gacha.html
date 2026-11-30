@@ -1719,17 +1719,57 @@ var param = encodeTeamParam(team, info, ver);
 return param ? SHARE_BASE + "?team=" + param : SHARE_BASE;
 }
 
-function shareText(team, info) {
+/* X (Twitter) weighted post length: characters in the Latin-1 / general
+   punctuation ranges count 1, everything else (Japanese, emoji, …)
+   counts 2, and any URL counts as a flat 23 (t.co length). Mirrors
+   twitter-text's default weighting so the share text can be checked
+   against the 280 limit before it is handed to the compose screen. */
+function xWeightedLength(text) {
+var urls = text.match(/https?:\/\/\S+/g) || [];
+var rest = text.replace(/https?:\/\/\S+/g, "");
+var len = urls.length * 23;
+for (var i = 0; i < rest.length; i++) {
+var cp = rest.codePointAt(i);
+if (cp > 0xffff) i++; /* consume the low surrogate as part of the same char */
+if (cp <= 0x10ff || (cp >= 0x2000 && cp <= 0x200d) || (cp >= 0x2010 && cp <= 0x201f) || (cp >= 0x2032 && cp <= 0x2037)) len += 1;
+else len += 2;
+}
+return len;
+}
+
+/* Builds the share text at a given shortening level. Level 0 is the full
+   text, byte-for-byte what was always posted. Each higher level drops one
+   more element, in this order:
+     1: the 「実は…」 trivia line(s)
+     2: the stage wording, leaving just 「総合ランク：SS」
+     3: role names, leaving player name + rarity per line
+     4: rarity labels too, leaving player names only */
+function buildShareText(team, info, level) {
 var lines = ["VCTドリームチームガチャ｜" + VER_LABEL[state.ver]];
-lines.push("総合ランク：" + info.rank + "（" + info.stage + "）");
+lines.push(level >= 2
+? "総合ランク：" + info.rank
+: "総合ランク：" + info.rank + "（" + info.stage + "）");
 team.forEach(function (m) {
-lines.push(m.role.name + "：" + m.player.n + "（" + m.player.q + "）");
+if (level >= 4) lines.push(m.player.n);
+else if (level >= 3) lines.push(m.player.n + "（" + m.player.q + "）");
+else lines.push(m.role.name + "：" + m.player.n + "（" + m.player.q + "）");
+if (level < 1) {
 var triviaLine = offRoleText(m.player, m.role);
 if (triviaLine) lines.push("└ " + triviaLine);
+}
 });
 lines.push(shareUrl(team, info, state.ver));
-lines.push("#VALORANT #VCT #ManaLab");
+lines.push("#VALORANT #VCT #VCTドリームチームガチャ");
 return lines.join("\n");
+}
+
+function shareText(team, info) {
+var text = "";
+for (var level = 0; level <= 4; level++) {
+text = buildShareText(team, info, level);
+if (xWeightedLength(text) <= 280) return text;
+}
+return text;
 }
 
 function addHistory(team, info) {
