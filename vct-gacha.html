@@ -426,8 +426,8 @@
 
       /* Cards grid breathing room */
       .cards{ gap:14px; margin-top:18px; perspective:1200px; }
-      .card{ height:292px; perspective:900px; container-type:inline-size; }
-      @media (max-width:760px){ .card{ height:282px; } }
+      .card{ height:316px; perspective:900px; container-type:inline-size; }
+      @media (max-width:760px){ .card{ height:306px; } }
       .card{ animation: cardIn .55s cubic-bezier(.2,.9,.3,1.15) both; animation-delay: calc(var(--i,0) * 90ms); }
       @keyframes cardIn{ from{ opacity:0; transform:translateY(26px) rotateX(10deg) scale(.94);} to{ opacity:1; transform:none;} }
 
@@ -482,13 +482,21 @@
       .tc-team{ position:relative; z-index:1; margin-top:2px; }
       .tc-team span{ display:inline-block; font-size:12px; font-weight:700; color:var(--inkcard); background:rgba(255,255,255,.62); border:1px solid color-mix(in srgb, var(--chip) 45%, transparent); padding:3px 7px; border-radius:999px; line-height:1.35; white-space:nowrap; max-width:100%; }
       .tc-agents{ position:relative; z-index:1; margin-top:auto; padding-top:9px; border-top:1px dashed color-mix(in srgb, var(--chip) 45%, transparent); }
+      /* The frame is a fixed-height flex column. When a card's content runs
+         tall (e.g. the flex slot lists all six agents and wraps to 4 lines),
+         flex shrink must never compress the player name (.pname has
+         overflow:hidden, so its automatic minimum size is 0 and it used to
+         absorb the whole overflow, clipping the tops of the glyphs).
+         Keep every fixed row rigid and let only the agents area absorb. */
+      .card-inner-frame > *{ flex-shrink:0; }
+      .card-inner-frame > .tc-agents{ flex-shrink:1; min-height:0; overflow:hidden; }
       .tc-agents .lbl{ display:block; font-size:10px; font-weight:800; letter-spacing:.14em; color:var(--chip); margin-bottom:2px; }
       .tc-agents .val{ font-size:12.5px; font-weight:600; line-height:1.45; color:var(--inkcard); }
       .tc-trivia{ position:relative; z-index:1; margin-top:8px; background:rgba(255,255,255,.78); border:1px solid color-mix(in srgb, var(--chip) 55%, transparent); border-radius:8px; padding:6px 7px 7px; box-shadow: inset 0 1px 0 rgba(255,255,255,.8); }
       .tc-trivia .lbl{ display:block; font-size:9.5px; font-weight:900; letter-spacing:.12em; color:var(--chip); margin-bottom:1px; }
       .tc-trivia .val{ display:block; font-size:10.8px; font-weight:600; line-height:1.5; color:var(--inkcard); }
-      .card.has-trivia{ height:348px; }
-      @media (max-width:760px){ .card.has-trivia{ height:338px; } }
+      .card.has-trivia{ height:372px; }
+      @media (max-width:760px){ .card.has-trivia{ height:362px; } }
       .tc-stars{ position:relative; z-index:1; font-size:13px; letter-spacing:.18em; color:var(--chip); margin-top:6px; }
       /* keep old classes harmless */
       .face-back::before{ display:none; }
@@ -960,10 +968,10 @@
           <table class="rate-table">
             <thead><tr><th>レアリティ</th><th>排出率</th></tr></thead>
             <tbody>
-              <tr><td><span class="rate-dot" style="background:linear-gradient(90deg,#ff3d68,#ff9f1c,#3ddc84,#3da9fc,#b13dfc)"></span>LR</td><td>2%</td></tr>
-              <tr><td><span class="rate-dot" style="background:var(--r-ur)"></span>UR</td><td>6%</td></tr>
-              <tr><td><span class="rate-dot" style="background:var(--r-ssr)"></span>SSR</td><td>27%</td></tr>
-              <tr><td><span class="rate-dot" style="background:var(--r-sr)"></span>SR</td><td>65%</td></tr>
+              <tr><td><span class="rate-dot" style="background:linear-gradient(90deg,#ff3d68,#ff9f1c,#3ddc84,#3da9fc,#b13dfc)"></span>LR</td><td>3%</td></tr>
+              <tr><td><span class="rate-dot" style="background:var(--r-ur)"></span>UR</td><td>9%</td></tr>
+              <tr><td><span class="rate-dot" style="background:var(--r-ssr)"></span>SSR</td><td>33%</td></tr>
+              <tr><td><span class="rate-dot" style="background:var(--r-sr)"></span>SR</td><td>55%</td></tr>
             </tbody>
           </table>
           <h3>演出モード</h3>
@@ -1025,7 +1033,7 @@
         { code: "F", name: "フレックス" }
       ];
       var RARITY_ORDER = ["LR", "UR", "SSR", "SR"];
-      var RATES = { LR: 2, UR: 6, SSR: 27, SR: 65 };
+      var RATES = { LR: 3, UR: 9, SSR: 33, SR: 55 };
       var POINTS = { LR: 6, UR: 5, SSR: 4, SR: 3 };
 
       /* ===== Agent -> official role master =====
