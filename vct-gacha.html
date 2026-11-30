@@ -987,7 +987,7 @@
           <h3>ロールの適格について</h3>
           <p>各選手は、公式大会で一度でも使ったことのあるエージェントのロールすべての枠から出現します（フレックス枠は、適格ロールにフレックスが含まれる選手が対象です）。ロール情報が確認できなかった選手は、推測でロールを作らないため、データには収録していますが排出対象からは外しています。所属は2026年11月30日時点の情報です。カードの「使用エージェント」は、引かれたロールのエージェントを優先して表示します（そのロールのエージェントが一覧に無い場合は一覧全体を表示）。</p>
           <h3>オフロール豆知識「実は…」</h3>
-          <p>普段のメインロールとは違う枠で引かれた場合、そのロールでの大会使用実績が検証できている選手には、カードに「実は…」欄が表示され、使用エージェント・マップ数・Rating・主な時代が出ます。たとえばMeiyがイニシエーターで出た場合は、CR時代のスカイ使用実績（通算26マップ／Rating 1.06、ソーヴァは4マップ／Rating 1.15）などが表示されます。実績の数字が確認できていない選手については、数字を作らず欄自体を表示しません。</p>
+          <p>普段のメインロールとは違う枠で引かれた場合、そのロールでの大会使用実績が検証できている選手には、カードに「実は…」欄が表示され、使用エージェント・マップ数・Rating・主な時代が出ます。実績の数字が確認できていない選手については、数字を作らず欄自体を表示しません。</p>
         </section>
       </main>
 
@@ -1061,7 +1061,7 @@
         if (matched.length > 0) return matched.join(" / ");
         /* No agent of this role in the list: if a verified off-role record
            exists (the 「実は…」 trivia), show those agents so the card and
-           the trivia agree (e.g. Meiy as Initiator -> スカイ / ソーヴァ). */
+           the trivia agree. */
         var note = (typeof OFFROLE_NOTES !== "undefined" && OFFROLE_NOTES[player.n]) ? OFFROLE_NOTES[player.n][roleCode] : null;
         if (note && note.agents && note.agents.length > 0) {
           return note.agents.map(function (a) { return a.name; }).join(" / ");
@@ -1075,21 +1075,9 @@
          drawn into a different role slot AND a verified record exists here.
          Numbers come only from sourced stats — never invent them. To add a
          player later, just add an entry in this shape:
-         "PlayerName": { "I": { era: "CR時代", agents: [{ name: "スカイ", maps: 26, rating: "1.06" }] } }
-         Meiy / Initiator: VLR career stats — Skye 26 maps (Rating 1.06),
-         Sova 4 maps (Rating 1.15); Skye was used in official play on Haven
-         in a 2022 domestic event while he was on Crazy Raccoon (CR). */
-      var OFFROLE_NOTES = {
-        "Meiy": {
-          "I": {
-            era: "CR時代",
-            agents: [
-              { name: "スカイ", maps: 26, rating: "1.06" },
-              { name: "ソーヴァ", maps: 4, rating: "1.15" }
-            ]
-          }
-        }
-      };
+         "PlayerName": { "I": { era: "○○時代", agents: [{ name: "エージェント名", maps: 0, rating: "0.00" }] } }
+         Currently no entries: no off-role record is registered. */
+      var OFFROLE_NOTES = {};
       function offRoleNote(player, roleCode) {
         if (!player || !player.r || player.r.length === 0) return null;
         if (player.r[0] === roleCode) return null;
@@ -1113,7 +1101,7 @@
         { n: "KEN", t: "ZETA DIVISION", r: ["S", "D", "C", "F"], a: "セージ / ヴァイパー / サイファー / ジェット / レイズ / クローヴ", q: "SR" },
         { n: "yatsuka", t: "ZETA DIVISION", r: ["D", "I", "S", "F"], a: "ネオン / レイズ / ソーヴァ / キルジョイ", q: "SSR" },
         { n: "SSeeS", t: "DetonatioN FocusMe（リザーブ／活動休止中）", r: ["C", "S"], a: "オーメン / アストラ / ヴァイパー / セージ", q: "SSR" },
-        { n: "Meiy", t: "Crazy Raccoon", r: ["D", "I"], a: "ジェット / レイズ / ネオン", q: "UR" },
+        { n: "Meiy", t: "Crazy Raccoon", r: ["D"], a: "ジェット / レイズ / ネオン", q: "UR" },
         { n: "Akame", t: "Crazy Raccoon", r: ["I", "D"], a: "ソーヴァ / フェイド / KAY/O / ネオン", q: "SSR" },
         { n: "SugarZ3ro", t: "Crazy Raccoon", r: ["C"], a: "オーメン / アストラ / ハーバー", q: "SSR" },
         { n: "CLZ", t: "Crazy Raccoon", r: ["C", "I", "D", "F"], a: "ヴァイパー / テホ / アストラ / ジェット", q: "SSR" },
@@ -1273,7 +1261,7 @@
         { n: "Yosemite", t: "Wolves Esports", r: ["S", "C"], a: "ヴァイス / サイファー / キルジョイ / ヴァイパー", q: "SR" },
         { n: "Nicc", t: "Trace Esports", r: ["I", "C"], a: "スカイ / ブリーチ / ソーヴァ / KAY/O / フェイド / ゲッコー", q: "SR" },
         { n: "stew", t: "EDward Gaming", r: ["D", "I", "C", "S", "F"], a: "レイズ / ネオン / ジェット / オーメン / ヨル / ウェイレイ", q: "SR" },
-        { n: "Meiy", t: "Crazy Raccoon", r: ["D", "I"], a: "ジェット / レイズ / ネオン", q: "SSR" },
+        { n: "Meiy", t: "Crazy Raccoon", r: ["D"], a: "ジェット / レイズ / ネオン", q: "SSR" },
         { n: "Dep", t: "REJECT", r: ["D"], a: "ジェット / ヨル", q: "SSR" },
         { n: "SugarZ3ro", t: "Crazy Raccoon", r: ["C"], a: "オーメン / アストラ / ハーバー", q: "SSR" },
         { n: "Laz", t: "ZETA DIVISION（引退）", r: ["S", "C", "I", "F"], a: "サイファー / キルジョイ / ヴァイパー / ソーヴァ", q: "SSR" }
@@ -1759,7 +1747,7 @@ if (triviaLine) lines.push("└ " + triviaLine);
 }
 });
 lines.push(shareUrl(team, info, state.ver));
-lines.push("#VALORANT #VCT #VCTドリームチームガチャ");
+lines.push("#VALORANT #VCTドリームチームガチャ");
 return lines.join("\n");
 }
 
@@ -1888,13 +1876,26 @@ var text = shareText(state.lastTeam.team, state.lastTeam.info);
 window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text), "_blank", "noopener");
 }
 
-/* Result image only: on devices that support Web Share with files (most
-   phones) open the share sheet with just the image; everywhere else,
-   download the image so it can be attached manually in the compose screen. */
+/* True on phones/tablets (touch-first devices); false on desktop PCs.
+   Combines the primary pointer type, the user agent, and the iPadOS
+   desktop-UA case (reports as Mac but has a multi-touch screen). */
+function isMobileDevice() {
+var ua = navigator.userAgent || "";
+var coarsePointer = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+var mobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+var ipadDesktopUA = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+return coarsePointer || mobileUA || ipadDesktopUA;
+}
+
+/* Result image only: on phones/tablets that support Web Share with files,
+   open the share sheet with just the image; on desktop PCs (including Mac
+   Safari, whose share sheet is an extra step), and anywhere file sharing
+   is unavailable, download the PNG directly so it can be attached manually
+   in the compose screen. */
 function shareImage() {
 if (!state.lastTeam) return;
 var cv = renderShareCanvas();
-if (cv && navigator.share && navigator.canShare) {
+if (cv && isMobileDevice() && navigator.share && navigator.canShare) {
 cv.toBlob(function (blob) {
 if (!blob) { downloadShareImage(); return; }
 var file = new File([blob], "vct-dream-team.png", { type: "image/png" });
