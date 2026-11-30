@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+<meta name="description" content="VCT・VCJのプロ選手でドリームチームを組む無料ガチャ。国内ver（VCJ）と国際ver（VCT）の2種、ロール別に5人を引いて総合ランクを競おう。結果は画像でシェア可能。ManaLabの無料Webツール。" />
     <link rel="icon" href="data:," />
     <title>VCTドリームチームガチャ【VALORANT】プロ選手で夢の5人を編成 | ManaLab</title>
-<meta name="description" content="VCT・VCJのプロ選手でドリームチームを組む無料ガチャ。国内ver（VCJ）と国際ver（VCT）の2種、ロール別に5人を引いて総合ランクを競おう。結果は画像でシェア可能。ManaLabの無料Webツール。">
     <style>
       :root {
         --bg: #f4f5f7;
@@ -164,7 +164,6 @@
       .rar-UR { --rc: var(--r-ur); }
       .rar-SSR { --rc: var(--r-ssr); }
       .rar-SR { --rc: var(--r-sr); }
-      .rar-R { --rc: var(--r-r); }
 
       @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: none; } }
       .rank-banner.reveal { animation: pop 0.4s ease both; }
@@ -284,6 +283,14 @@
       .btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
       .btn-x { background: #000; color: #fff; border: 1px solid #000; }
       [data-theme="dark"] .btn-x { background: #fff; color: #000; border-color: #fff; }
+      .actions .share-main {
+        flex: 1 1 100%; justify-content: center;
+        font-size: 17px; font-weight: 800; letter-spacing: 0.03em;
+        padding: 15px 20px; min-height: 56px; border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      }
+      .share-note { flex: 1 1 100%; font-size: 12px; color: var(--ink-3); margin: -2px 0 0; }
+      .actions-sub { display: flex; flex-wrap: wrap; gap: 10px; }
 
       .history { margin-top: 30px; }
       .history h2, .info h2 { font-size: 17px; font-weight: 800; margin: 0 0 10px; }
@@ -305,6 +312,11 @@
       .rate-table th, .rate-table td { border: 1px solid var(--line); padding: 5px 12px; text-align: left; }
       .rate-table th { background: var(--surface-2); font-weight: 700; }
       .rate-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+
+      .ad-slot { margin-top: 36px; text-align: center; }
+      .ad-label { font-size: 11px; letter-spacing: 0.12em; color: var(--ink-3); margin-bottom: 6px; }
+      .ad-frame { display: flex; justify-content: center; align-items: flex-start; max-width: 100%; overflow: hidden; }
+      .ad-frame > * { max-width: 100%; }
 
       footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 14px; }
       footer p { font-size: 12px; color: var(--ink-3); margin: 4px 0; }
@@ -395,7 +407,6 @@
 
       /* ---- Trading-card frames per rarity ---- */
       .card{ --frame: linear-gradient(160deg,#e8c07a,#fff3d6 28%,#b98a3e 55%,#f3d894 78%,#8a6428); --cardbg: linear-gradient(165deg,#fdf6e3,#f3e2b8 55%,#e9d29a); --glowc:#d9a441; --chip:#7a5a1e; --inkcard:#3a2c10; }
-      .rar-R{ --frame: linear-gradient(160deg,#d9b078,#f7e8c8 25%,#a87f45 52%,#ecd28f 75%,#8a6530); --cardbg: linear-gradient(165deg,#fffaf0,#f6e7c3 52%,#ecd9a8); --glowc:#c9973f; --chip:#8a6428; --inkcard:#43320f; }
       .rar-SR{ --frame: linear-gradient(160deg,#7fc2ff,#e6f4ff 26%,#2470c9 55%,#9fd4ff 78%,#174e8f); --cardbg: linear-gradient(165deg,#eef7ff,#cfe8ff 55%,#a9d2f7); --glowc:#3f8fe8; --chip:#174e8f; --inkcard:#102c4d; }
       .rar-SSR{ --frame: linear-gradient(160deg,#ff7ad9,#ffe3f6 24%,#c2188f 52%,#ff9ae2 76%,#7d0f5c); --cardbg: linear-gradient(165deg,#fff0fa,#ffd3ef 55%,#f7a8dc); --glowc:#e044b0; --chip:#8f116d; --inkcard:#4d0f3a; }
       .rar-UR{ --frame: linear-gradient(160deg,#ffe27a,#fffbe0 22%,#c9920e 48%,#ffe98f 70%,#8a5f00 92%); --cardbg: linear-gradient(165deg,#fffbe8,#ffedb0 55%,#f7d774); --glowc:#e8b93e; --chip:#7a5200; --inkcard:#453100; }
@@ -876,18 +887,23 @@
           </div>
           <div class="cards" id="cards"></div>
           <div class="actions" id="resultActions" hidden>
-            <button class="btn-primary" id="againBtn" type="button">もう一度引く</button>
-            <button class="btn-ghost" id="saveImgBtn" type="button">結果を画像で保存</button>
-            <a class="btn-x" id="shareX" href="#" target="_blank" rel="noopener">𝕏 でシェア</a>
+            <button class="btn-x share-main" id="shareX" type="button">𝕏 この編成をXでシェア</button>
+            <p class="share-note">対応環境では結果画像つきでそのまま投稿できます。対応していない環境では、結果画像を保存してからXの投稿画面を開きます（保存した画像を添付して投稿してください）。</p>
+            <div class="actions-sub">
+              <button class="btn-primary" id="againBtn" type="button">もう一度引く</button>
+              <button class="btn-ghost" id="saveImgBtn" type="button">結果を画像で保存</button>
+            </div>
           </div>
         </section>
-<div class="ad-slot" style="margin:28px auto 8px;text-align:center;">
-<p style="font-size:10px;color:#8a93a6;margin:0 0 6px;letter-spacing:.12em;">広告</p>
-<!-- admax -->
-<script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
-<!-- admax -->
-</div>
 
+        <div class="ad-slot" aria-label="広告">
+          <div class="ad-label">広告</div>
+          <div class="ad-frame">
+            <!-- admax -->
+            <script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
+            <!-- admax -->
+          </div>
+        </div>
 
         <section class="history" id="history" hidden>
           <h2>これまでのチーム</h2>
@@ -904,8 +920,7 @@
               <tr><td><span class="rate-dot" style="background:linear-gradient(90deg,#ff3d68,#ff9f1c,#3ddc84,#3da9fc,#b13dfc)"></span>LR</td><td>1%</td></tr>
               <tr><td><span class="rate-dot" style="background:var(--r-ur)"></span>UR</td><td>3%</td></tr>
               <tr><td><span class="rate-dot" style="background:var(--r-ssr)"></span>SSR</td><td>14%</td></tr>
-              <tr><td><span class="rate-dot" style="background:var(--r-sr)"></span>SR</td><td>52%</td></tr>
-              <tr><td><span class="rate-dot" style="background:var(--r-r)"></span>R</td><td>30%</td></tr>
+              <tr><td><span class="rate-dot" style="background:var(--r-sr)"></span>SR</td><td>82%</td></tr>
             </tbody>
           </table>
           <h3>演出モード</h3>
@@ -915,7 +930,7 @@
           <ul>
             <li><strong>共通指標</strong>：KAST（ラウンド関与率）と大会実績（世界大会の優勝・決勝進出・MVP、地域リーグ優勝など）</li>
             <li><strong>ロール別指標</strong>：デュエリスト＝ACSとファーストブラッド／イニシエーター＝アシストとKAST／コントローラー＝KAST・アシスト・クラッチ／センチネル＝KAST・クラッチ</li>
-            <li><strong>段階の目安</strong>：LR＝世界タイトルを持ち時代を作った別格のレジェンド／UR＝世界大会優勝・MVP級／SSR＝そのロールでトップ級／SR＝リーグ主力級／R＝一般収録</li>
+            <li><strong>段階の目安</strong>：LR＝世界タイトルを持ち時代を作った別格のレジェンド／UR＝世界大会優勝・MVP級／SSR＝そのロールでトップ級／SR＝リーグ主力級</li>
             <li><strong>例外枠</strong>：IGLとしての実績など、スタッツに表れない価値が別格の選手は理由を明記したうえで引き上げています（Boaster、FNS、Absol）</li>
           </ul>
           <h3>ロールの適格について</h3>
@@ -966,9 +981,9 @@
         { code: "S", name: "センチネル" },
         { code: "F", name: "フレックス" }
       ];
-      var RARITY_ORDER = ["LR", "UR", "SSR", "SR", "R"];
-      var RATES = { LR: 1, UR: 3, SSR: 14, SR: 52, R: 30 };
-      var POINTS = { LR: 6, UR: 5, SSR: 4, SR: 3, R: 2 };
+      var RARITY_ORDER = ["LR", "UR", "SSR", "SR"];
+      var RATES = { LR: 1, UR: 3, SSR: 14, SR: 82 };
+      var POINTS = { LR: 6, UR: 5, SSR: 4, SR: 3 };
 
       /* ===== Agent -> official role master =====
          Used to show, on each card, the player's agents that belong to the
@@ -1088,8 +1103,8 @@
         { n: "Esperanza", t: "引退", r: ["I", "S"], a: "ソーヴァ / フェイド / スカイ / セージ", q: "SR" },
         { n: "Yowamu", t: "Team Z", r: [], a: "", q: "SR" },
         { n: "bazz", t: "フリーエージェント", r: [], a: "", q: "SR" },
-        { n: "sakurai", t: "所属なし", r: [], a: "", q: "R" },
-        { n: "Brofeld", t: "所属なし", r: [], a: "", q: "R" },
+        { n: "sakurai", t: "所属なし", r: [], a: "", q: "SR" },
+        { n: "Brofeld", t: "所属なし", r: [], a: "", q: "SR" },
         { n: "NOBITA", t: "フリーエージェント", r: [], a: "", q: "SR" },
         { n: "Sayaplayer", t: "フリーエージェント", r: ["D", "S"], a: "ジェット / レイズ / ウェイレイ / チェンバー", q: "SSR" },
         { n: "Hate", t: "フリーエージェント", r: ["I", "S", "C", "F"], a: "スカイ / キルジョイ / ソーヴァ / ヴァイパー", q: "SR" },
@@ -1101,11 +1116,12 @@
         { n: "Art", t: "引退（コーチ転向）", r: ["I", "S", "C", "F"], a: "ソーヴァ / キルジョイ / オーメン", q: "SR" },
         { n: "Laz", t: "ZETA DIVISION（引退）", r: ["S", "C", "I", "F"], a: "サイファー / キルジョイ / ヴァイパー / ソーヴァ", q: "LR" },
         { n: "Reita", t: "MURASH GAMING（引退）", r: ["D", "I", "C", "S", "F"], a: "ジェット / ソーヴァ / オーメン / キルジョイ", q: "SSR" },
+        { n: "biju", t: "MURASH GAMING（引退）", r: ["C"], a: "オーメン / アストラ", q: "SSR" },
         { n: "Fisker", t: "元NOEZ FOXX", r: ["D"], a: "ジェット / レイナ / レイズ", q: "SSR" },
         { n: "takej", t: "引退", r: ["D", "I", "S", "F"], a: "レイナ / スカイ / レイズ / セージ", q: "SR" },
         { n: "crow", t: "ZETA DIVISION（引退）", r: ["I", "D"], a: "ブリーチ / ソーヴァ / スカイ / レイズ", q: "SSR" },
-        { n: "rion", t: "Crazy Raccoon（引退）", r: [], a: "", q: "R" },
-        { n: "barce", t: "引退", r: ["C"], a: "オーメン / ブリムストーン", q: "R" },
+        { n: "rion", t: "Crazy Raccoon（引退）", r: [], a: "", q: "SR" },
+        { n: "barce", t: "引退", r: ["C"], a: "オーメン / ブリムストーン", q: "SR" },
         { n: "makiba", t: "Crazy Raccoon（引退）", r: ["C"], a: "アストラ / ヴァイパー", q: "SSR" },
         { n: "neth", t: "Crazy Raccoon（引退）", r: [], a: "", q: "SSR" },
         { n: "GON", t: "引退", r: [], a: "", q: "SR" }
@@ -1140,8 +1156,8 @@
         { n: "erde", t: "LOUD", r: ["C", "S"], a: "オーメン / セージ", q: "UR" },
         { n: "lukxo", t: "LOUD", r: ["S"], a: "", q: "SSR" },
         { n: "tkzin", t: "LOUD", r: ["D"], a: "ネオン / ウェイレイ", q: "SSR" },
-        { n: "Darker", t: "LOUD", r: ["C", "S", "F"], a: "オーメン / ヴァイパー / サイファー", q: "SR" },
-        { n: "DaviH", t: "LOUD", r: ["I"], a: "フェイド / ソーヴァ", q: "SR" },
+        { n: "Darker", t: "LOUD", r: ["C", "S", "F"], a: "オーメン / ヴァイパー / サイファー", q: "SSR" },
+        { n: "DaviH", t: "LOUD", r: ["I"], a: "フェイド / ソーヴァ", q: "SSR" },
         { n: "aspas", t: "FUT Esports", r: ["D"], a: "ジェット / レイズ / レイナ", q: "LR" },
         { n: "Chronicle", t: "Team Vitality", r: ["D", "I", "C", "S", "F"], a: "ソーヴァ / ヴァイパー / ブリーチ / ネオン / チェンバー", q: "LR" },
         { n: "Alfajer", t: "Gentle Mates", r: ["S", "D"], a: "キルジョイ / サイファー / レイズ", q: "UR" },
@@ -1161,7 +1177,7 @@
         { n: "ardiis", t: "フリーエージェント", r: ["D", "I", "S", "F"], a: "チェンバー / ジェット / KAY/O", q: "SSR" },
         { n: "SUYGETSU", t: "Karmine Corp", r: ["S", "C"], a: "ヴァイパー / キルジョイ / セージ", q: "SSR" },
         { n: "ANGE1", t: "引退（コーチ転向）", r: ["C", "I"], a: "オーメン / ヴァイパー / ブリムストーン / ソーヴァ", q: "SR" },
-        { n: "ScreaM", t: "フリーエージェント", r: ["D", "I"], a: "レイナ / ジェット / レイズ / KAY/O", q: "R" },
+        { n: "ScreaM", t: "フリーエージェント", r: ["D", "I"], a: "レイナ / ジェット / レイズ / KAY/O", q: "SR" },
         { n: "Jamppi", t: "Team Vitality", r: ["D", "I", "C", "S", "F"], a: "ソーヴァ / ジェット / チェンバー / オーメン", q: "SR" },
         { n: "Cloud", t: "Fnatic", r: ["I"], a: "ソーヴァ / フェイド", q: "SR" },
         { n: "marteen", t: "Fnatic", r: ["D"], a: "ヨル / ネオン", q: "SR" },
@@ -1175,7 +1191,7 @@
         { n: "iZu", t: "T1", r: ["D", "I", "S", "F"], a: "ヨル / ソーヴァ / フェイド / サイファー", q: "SR" },
         { n: "Munchkin", t: "フリーエージェント", r: ["I", "C", "S", "F"], a: "ヴァイパー / KAY/O / キルジョイ", q: "SSR" },
         { n: "Karon", t: "Gen.G", r: ["C", "S"], a: "オーメン / アストラ / ヴァイパー / キルジョイ", q: "SSR" },
-        { n: "Lakia", t: "フリーエージェント", r: ["I"], a: "ソーヴァ / スカイ / フェイド", q: "R" },
+        { n: "Lakia", t: "フリーエージェント", r: ["I"], a: "ソーヴァ / スカイ / フェイド", q: "SR" },
         { n: "d4v41", t: "フリーエージェント", r: ["D", "I", "C", "S", "F"], a: "スカイ / ヴァイパー / ジェット / ヴァイス", q: "SR" },
         { n: "mindfreak", t: "Weibo Gaming", r: ["C", "S"], a: "オーメン / ヴァイパー / アストラ / サイファー", q: "SR" },
         { n: "PatMen", t: "Paper Rex", r: ["I", "C"], a: "フェイド / ヴァイパー / オーメン", q: "SR" },
@@ -1195,13 +1211,13 @@
         { n: "nobody", t: "Trace Esports", r: ["I"], a: "ソーヴァ / フェイド / スカイ", q: "SSR" },
         { n: "CHICHOO", t: "Trace Esports", r: ["C", "S"], a: "ヴァイパー / キルジョイ / サイファー", q: "SSR" },
         { n: "Smoggy", t: "Bilibili Gaming", r: ["D", "I", "C", "S", "F"], a: "ジェット / オーメン / レイズ / ブリーチ / キルジョイ", q: "SR" },
-        { n: "Life", t: "Dragon Ranger Gaming", r: ["D"], a: "ネオン / ジェット / ヨル", q: "R" },
+        { n: "Life", t: "Dragon Ranger Gaming", r: ["D"], a: "ネオン / ジェット / ヨル", q: "SR" },
         { n: "vo0kashu", t: "Dragon Ranger Gaming", r: ["S", "C"], a: "サイファー / ヴァイパー / ヴァイス", q: "SR" },
-        { n: "Kai", t: "Trace Esports", r: ["D"], a: "ネオン / ジェット / ウェイレイ", q: "R" },
+        { n: "Kai", t: "Trace Esports", r: ["D"], a: "ネオン / ジェット / ウェイレイ", q: "SR" },
         { n: "FengF", t: "Trace Esports", r: ["D", "I", "S", "F"], a: "ソーヴァ / レイズ / ネオン / キルジョイ", q: "SR" },
         { n: "whzy", t: "Bilibili Gaming", r: ["D"], a: "ネオン / レイズ / ジェット", q: "SR" },
         { n: "Knight", t: "Bilibili Gaming", r: ["I", "C", "S", "F"], a: "フェイド / ソーヴァ / テホ / オーメン / サイファー", q: "SR" },
-        { n: "Yosemite", t: "Wolves Esports", r: ["S", "C"], a: "ヴァイス / サイファー / キルジョイ / ヴァイパー", q: "R" },
+        { n: "Yosemite", t: "Wolves Esports", r: ["S", "C"], a: "ヴァイス / サイファー / キルジョイ / ヴァイパー", q: "SR" },
         { n: "Nicc", t: "Trace Esports", r: [], a: "", q: "SR" },
         { n: "stew", t: "EDward Gaming", r: ["D"], a: "", q: "SR" },
         { n: "Meiy", t: "フリーエージェント", r: ["D", "I"], a: "ジェット / レイズ / ネオン", q: "SSR" },
@@ -1258,10 +1274,10 @@ return team;
 
 function teamRank(team) {
 var score = team.reduce(function (s, m) { return s + POINTS[m.player.q];}, 0);
-if (score >= 24) return { rank: "SS", stage: "Champions優勝も夢じゃない編成", cls: "rank-ss"};
-if (score >= 21) return { rank: "S", stage: "国際大会の決勝で見てみたい編成", cls: "rank-s"};
-if (score >= 18) return { rank: "A", stage: "国際大会で見てみたい編成", cls: ""};
-if (score >= 15) return { rank: "B", stage: "国内リーグを沸かせる編成", cls: ""};
+if (score >= 25) return { rank: "SS", stage: "Champions優勝も夢じゃない編成", cls: "rank-ss"};
+if (score >= 22) return { rank: "S", stage: "国際大会の決勝で見てみたい編成", cls: "rank-s"};
+if (score >= 19) return { rank: "A", stage: "国際大会で見てみたい編成", cls: ""};
+if (score >= 16) return { rank: "B", stage: "国内リーグを沸かせる編成", cls: ""};
 return { rank: "C", stage: "夢の共演を楽しむ編成", cls: ""};
 }
 
@@ -1270,7 +1286,6 @@ var qs = team.map(function (m) { return m.player.q;});
 var lr = team.filter(function (m) { return m.player.q === "LR";});
 var urCount = qs.filter(function (q) { return q === "UR";}).length;
 var ssrUp = qs.filter(function (q) { return q === "LR" || q === "UR" || q === "SSR";}).length;
-var rCount = qs.filter(function (q) { return q === "R";}).length;
 if (lr.length > 0) return lr[0].player.n + "を引き当てるなんて事件。時代を作ったレジェンドと一緒に戦える、夢のようなチーム。";
 if (urCount >= 2) return "世界大会優勝経験者が" + urCount + "人もいる豪華布陣。こんな共演、ずっと見てみたかった。";
 if (urCount === 1) {
@@ -1278,7 +1293,6 @@ var ur = team.filter(function (m) { return m.player.q === "UR";})[0];
 return "世界王者の" + ur.player.n + "を中心に据えた夢の編成。どんな化学反応が起きるか楽しみ。";
 }
 if (ssrUp >= 3) return "各ロールのトップ級が揃ったバランス型。息の合ったプレーを期待したい編成。";
-if (rCount >= 2) return "伏兵多めのワクワク編成。ハマったときの爆発力に期待したい。";
 if (ssrUp === 0) return "全員がリーグ主力級の玄人好み編成。堅実な戦いを見せてくれそう。";
 return "主力級を中心に据えた堅実な編成。大舞台でどんな姿を見せてくれるか楽しみ。";
 }
@@ -1290,7 +1304,7 @@ if (qs.indexOf("UR")!== -1) return "rank-ur";
 return "";
 }
 
-var RAR_COLORS = { UR: "#e8b93e", SSR: "#e044b0", SR: "#4f9cf0", R: "#98a1af"};
+var RAR_COLORS = { UR: "#e8b93e", SSR: "#e044b0", SR: "#4f9cf0"};
 
 /* ===== Sound (Web Audio; context created/resumed on user gestures only) ===== */
 var audioCtx = null;
@@ -1344,8 +1358,8 @@ var openingAll = false;
 
 function chargeMs(q) {
 if (reducedMotion || state.mode === "skip") return 0;
-if (state.mode === "rare" && (q === "R" || q === "SR")) return 0;
-return { R: 200, SR: 300, SSR: 550, UR: 900, LR: 1350 }[q] || 0;
+if (state.mode === "rare" && q === "SR") return 0;
+return { SR: 300, SSR: 550, UR: 900, LR: 1350 }[q] || 0;
 }
 function updateRemain() {
 var left = state.slots.length - state.revealed;
@@ -1373,7 +1387,7 @@ function spawnBurst(el, q) {
     el.appendChild(pillar);
     setTimeout(function () { if (pillar.parentNode) pillar.parentNode.removeChild(pillar); }, 1000);
   }
-  var counts = { R: 12, SR: 14, SSR: 22, UR: 30, LR: 42 };
+  var counts = { SR: 14, SSR: 22, UR: 30, LR: 42 };
   var n = counts[q] || 10;
   var burst = document.createElement("div");
   burst.className = "burst"; burst.setAttribute("aria-hidden", "true");
@@ -1467,9 +1481,6 @@ banner.classList.add("reveal");
 spawnRankSparks(banner);
 document.getElementById("openAllRow").hidden = true;
 document.getElementById("resultActions").hidden = false;
-var text = shareText(state.lastTeam.team, state.lastTeam.info);
-document.getElementById("shareX").href =
-"https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);
 addHistory(state.lastTeam.team, state.lastTeam.info);
 sfxRank(state.lastTeam.info.rank);
 banner.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
@@ -1566,7 +1577,7 @@ var name = document.createElement("div");
 name.className = "pname"; name.textContent = m.player.n;
 var stars = document.createElement("div");
 stars.className = "tc-stars"; stars.setAttribute("aria-hidden","true");
-stars.textContent = { LR:"★★★★★", UR:"★★★★☆", SSR:"★★★★", SR:"★★★", R:"★★★" }[m.player.q] || "★★★";
+stars.textContent = { LR:"★★★★★", UR:"★★★★☆", SSR:"★★★★", SR:"★★★" }[m.player.q] || "★★★";
 var teamWrap = document.createElement("div");
 teamWrap.className = "tc-team";
 var teamEl = document.createElement("span");
@@ -1642,8 +1653,8 @@ while (list.children.length > 10) list.removeChild(list.lastChild);
 }
 
 /* ===== Share image (dark theme, fixed) ===== */
-function drawShareImage() {
-if (!state.lastTeam) return;
+function renderShareCanvas() {
+if (!state.lastTeam) return null;
 var team = state.lastTeam.team, info = state.lastTeam.info;
 var cv = document.getElementById("shareCanvas");
 var ctx = cv.getContext("2d");
@@ -1707,11 +1718,45 @@ y += 68;
 ctx.fillStyle = "#5c6572";
 ctx.font = "400 21px sans-serif";
 ctx.fillText("ManaLab ― 非公式ファンメイドツール", 56, H - 26);
+return cv;
+}
 
+function downloadShareImage() {
+var cv = renderShareCanvas();
+if (!cv) return;
 var a = document.createElement("a");
 a.download = "vct-dream-team.png";
 a.href = cv.toDataURL("image/png");
 a.click();
+}
+
+/* Share to X: on devices that support Web Share with files (most phones),
+   hand the result image + text straight to the share sheet so it can be
+   posted to the X app with the image attached. Everywhere else, fall back
+   to saving the image first and then opening the X compose screen. */
+function fallbackShare(text) {
+downloadShareImage();
+window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text), "_blank", "noopener");
+}
+function shareToX() {
+if (!state.lastTeam) return;
+var text = shareText(state.lastTeam.team, state.lastTeam.info);
+var cv = renderShareCanvas();
+if (cv && navigator.share && navigator.canShare) {
+cv.toBlob(function (blob) {
+if (!blob) { fallbackShare(text); return; }
+var file = new File([blob], "vct-dream-team.png", { type: "image/png" });
+if (navigator.canShare({ files: [file] })) {
+navigator.share({ files: [file], text: text }).catch(function (err) {
+if (err && err.name !== "AbortError") fallbackShare(text);
+});
+} else {
+fallbackShare(text);
+}
+}, "image/png");
+} else {
+fallbackShare(text);
+}
 }
 
 /* ===== Wiring ===== */
@@ -1729,7 +1774,8 @@ document.getElementById("result").scrollIntoView({ behavior: reducedMotion ? "au
 }
 drawBtn.addEventListener("click", doDraw);
 document.getElementById("againBtn").addEventListener("click", doDraw);
-document.getElementById("saveImgBtn").addEventListener("click", drawShareImage);
+document.getElementById("saveImgBtn").addEventListener("click", downloadShareImage);
+document.getElementById("shareX").addEventListener("click", shareToX);
 document.getElementById("openAllBtn").addEventListener("click", openAll);
 
 /* Presentation mode + sound toggles */
