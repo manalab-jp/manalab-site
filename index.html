@@ -423,6 +423,24 @@
         clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
       }
 
+      /* ---------- Ad slot（忍者AdMax・フッター直前の1枠のみ） ---------- */
+      .ad-slot {
+        margin-top: 40px;
+        text-align: center;
+      }
+      .ad-slot .ad-label {
+        display: block;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: var(--text-faint);
+        margin-bottom: 6px;
+      }
+      .ad-slot .ad-body {
+        display: flex;
+        justify-content: center;
+      }
+
       /* ---------- Footer ---------- */
       footer {
         margin-top: 42px;
@@ -499,29 +517,7 @@
 
       <main>
         <ul class="tools">
-          <!-- 1. マウス軌跡チェッカー（注目） -->
-          <li class="card featured" style="--card-accent:#ff4655">
-            <div class="card-head">
-              <span class="icon" aria-hidden="true">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="19" cy="5.5" r="2.4"/>
-                  <path d="M3 20.5c4.5-1 6-4.5 8.5-7.5 2-2.4 3.8-4.3 5.3-5.6"/>
-                  <path d="M3.5 15.5v5h5" opacity="0.55"/>
-                </svg>
-              </span>
-              <span class="badge-new">NEW</span>
-            </div>
-            <span class="card-tag lat">MOUSE TRAJECTORY</span>
-            <h2>マウス軌跡チェッカー</h2>
-            <p>ターゲットへフリックしたマウスの軌跡を計測して、ブレや行き過ぎ（オーバーシュート）を分析。<strong>あなたのおすすめセンシを具体的な数値で算出</strong>します。感度探しに迷っている人の指標にどうぞ。</p>
-            <span class="meta">おすすめセンシ算出／方向別分析／軌跡リプレイ・結果画像シェア対応</span>
-            <a class="use-btn" href="mouse-trajectory.html">
-              使う
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-          </li>
-
-          <!-- VCTドリームチームガチャ（注目・新作） -->
+          <!-- 1. VCTドリームチームガチャ（注目・新作） -->
           <li class="card featured" style="--card-accent:#ff5d8f">
             <div class="card-head">
               <span class="icon" aria-hidden="true">
@@ -564,49 +560,7 @@
             </a>
           </li>
 
-          <!-- 3. 振り向き3Dビジュアライザー -->
-          <li class="card" data-ink="dark" style="--card-accent:#3fe0c5">
-            <div class="card-head">
-              <span class="icon" aria-hidden="true">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 3 21 8v8l-9 5-9-5V8l9-5Z"/>
-                  <path d="M12 3v10M3 8l9 5 9-5M12 13v8" opacity="0.55"/>
-                </svg>
-              </span>
-              <span class="card-num" aria-hidden="true">03</span>
-            </div>
-            <span class="card-tag lat">3D VISUALIZER</span>
-            <h2>振り向き3Dビジュアライザー</h2>
-            <p>180°振り向くのに必要なマウスの移動距離（cm）を3Dで可視化。自分のセンシが「どれくらい動かす設定か」が一目で分かります。</p>
-            <span class="meta">VALORANT／Apex／CS2／OW2／Siege対応</span>
-            <a class="use-btn" href="turn-3d.html" target="_blank" rel="noopener">
-              使う
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-          </li>
-
-          <!-- 4. クロスヘアメーカー -->
-          <li class="card" data-ink="dark" style="--card-accent:#6db3ff">
-            <div class="card-head">
-              <span class="icon" aria-hidden="true">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-                  <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
-                  <path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>
-                </svg>
-              </span>
-              <span class="card-num" aria-hidden="true">04</span>
-            </div>
-            <span class="card-tag lat">CROSSHAIR</span>
-            <h2>クロスヘアメーカー</h2>
-            <p>VALORANT用のクロスヘアをプレビューしながら作成し、インポート用コードを発行。プロ選手の設定コード集も掲載しています。</p>
-            <span class="meta">プロの設定コード集つき</span>
-            <a class="use-btn" href="crosshair.html" target="_blank" rel="noopener">
-              使う
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-          </li>
-
-          <!-- 5. VALORANTエージェント適性診断 -->
+          <!-- 3. VALORANTエージェント適性診断 -->
           <li class="card" data-ink="dark" style="--card-accent:#a3e635">
             <div class="card-head">
               <span class="icon" aria-hidden="true">
@@ -617,7 +571,7 @@
                   <path d="M8.8 17.2h6.4" opacity="0.55"/>
                 </svg>
               </span>
-              <span class="card-num" aria-hidden="true">05</span>
+              <span class="card-num" aria-hidden="true">03</span>
             </div>
             <span class="card-tag lat">DIAGNOSIS</span>
             <h2>VALORANTエージェント適性診断</h2>
@@ -629,7 +583,7 @@
             </a>
           </li>
 
-          <!-- 6. APEXレジェンド適性診断 -->
+          <!-- 4. APEXレジェンド適性診断 -->
           <li class="card" style="--card-accent:#e8462a">
             <div class="card-head">
               <span class="icon" aria-hidden="true">
@@ -638,7 +592,7 @@
                   <path d="M12 9.5 16 17H8L12 9.5Z" opacity="0.55"/>
                 </svg>
               </span>
-              <span class="card-num" aria-hidden="true">06</span>
+              <span class="card-num" aria-hidden="true">04</span>
             </div>
             <span class="card-tag lat">LEGEND DIAGNOSIS</span>
             <h2>APEXレジェンド適性診断</h2>
@@ -650,7 +604,71 @@
             </a>
           </li>
 
-          <!-- 7. Valo Planet -->
+          <!-- 5. マウス軌跡チェッカー -->
+          <li class="card" style="--card-accent:#ff4655">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="19" cy="5.5" r="2.4"/>
+                  <path d="M3 20.5c4.5-1 6-4.5 8.5-7.5 2-2.4 3.8-4.3 5.3-5.6"/>
+                  <path d="M3.5 15.5v5h5" opacity="0.55"/>
+                </svg>
+              </span>
+              <span class="card-num" aria-hidden="true">05</span>
+            </div>
+            <span class="card-tag lat">MOUSE TRAJECTORY</span>
+            <h2>マウス軌跡チェッカー</h2>
+            <p>ターゲットへフリックしたマウスの軌跡を計測して、ブレや行き過ぎ（オーバーシュート）を分析。<strong>あなたのおすすめセンシを具体的な数値で算出</strong>します。感度探しに迷っている人の指標にどうぞ。</p>
+            <span class="meta">おすすめセンシ算出／方向別分析／軌跡リプレイ・結果画像シェア対応</span>
+            <a class="use-btn" href="mouse-trajectory.html">
+              使う
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </li>
+
+          <!-- 6. 振り向き3Dビジュアライザー -->
+          <li class="card" data-ink="dark" style="--card-accent:#3fe0c5">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3 21 8v8l-9 5-9-5V8l9-5Z"/>
+                  <path d="M12 3v10M3 8l9 5 9-5M12 13v8" opacity="0.55"/>
+                </svg>
+              </span>
+              <span class="card-num" aria-hidden="true">06</span>
+            </div>
+            <span class="card-tag lat">3D VISUALIZER</span>
+            <h2>振り向き3Dビジュアライザー</h2>
+            <p>180°振り向くのに必要なマウスの移動距離（cm）を3Dで可視化。自分のセンシが「どれくらい動かす設定か」が一目で分かります。</p>
+            <span class="meta">VALORANT／Apex／CS2／OW2／Siege対応</span>
+            <a class="use-btn" href="turn-3d.html" target="_blank" rel="noopener">
+              使う
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </li>
+
+          <!-- 7. クロスヘアメーカー -->
+          <li class="card" data-ink="dark" style="--card-accent:#6db3ff">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+                  <path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>
+                </svg>
+              </span>
+              <span class="card-num" aria-hidden="true">07</span>
+            </div>
+            <span class="card-tag lat">CROSSHAIR</span>
+            <h2>クロスヘアメーカー</h2>
+            <p>VALORANT用のクロスヘアをプレビューしながら作成し、インポート用コードを発行。プロ選手の設定コード集も掲載しています。</p>
+            <span class="meta">プロの設定コード集つき</span>
+            <a class="use-btn" href="crosshair.html" target="_blank" rel="noopener">
+              使う
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </li>
+
+          <!-- 8. Valo Planet -->
           <li class="card" data-ink="dark" style="--card-accent:#ffb648">
             <div class="card-head">
               <span class="icon" aria-hidden="true">
@@ -673,6 +691,15 @@
           </li>
         </ul>
       </main>
+
+      <div class="ad-slot">
+        <span class="ad-label">広告</span>
+        <div class="ad-body">
+          <!-- admax -->
+          <script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
+          <!-- admax -->
+        </div>
+      </div>
 
       <footer>
         <span class="f-brand">Mana<span class="lab">Lab</span></span>
@@ -701,11 +728,5 @@
         sync();
       })();
     </script>
-  <div class="ad-slot" style="margin:28px auto 8px;text-align:center;">
-<p style="font-size:10px;color:#8a93a6;margin:0 0 6px;letter-spacing:.12em;">広告</p>
-<!-- admax -->
-<script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
-<!-- admax -->
-</div>
-</body>
+  </body>
 </html>

@@ -7,6 +7,7 @@
 <script>(function(){var t="light";try{t=localStorage.getItem("manalab.theme")||"light";}catch(e){}if(t!=="dark"&&t!=="light")t="light";document.documentElement.setAttribute("data-theme",t);})();</script>
 <link rel="icon" href="data:," />
 <title>マウス軌跡チェッカー | フリックのブレを測っておすすめセンシを算出 | ManaLab</title>
+<meta name="description" content="GGOのバレットラインから着想を得た、マウスの軌跡を発光ラインで可視化する診断ツール。直線度・オーバーシュート・方向別のブレを分析し、計測結果からおすすめセンシと推奨レンジも算出。感度探しの指標に。ManaLab製。">
 <meta name="description" content="GGOのバレットラインから着想を得た、マウスの軌跡を発光ラインで可視化する診断ツール。直線度・オーバーシュート・方向別のブレを分析し、計測結果からおすすめセンシと推奨レンジも算出。感度探しの指標に。ManaLab製。" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -147,6 +148,17 @@ font-size:15px; padding:8px 10px; outline:none; font-family:inherit;
 .dpi-field input:focus,.dpi-field select:focus{ border-color:var(--cyan); box-shadow:0 0 0 1px var(--cyan), 0 0 14px #3ae2ff44;}
 .dpi-note{ font-size:12px; color:var(--ink-faint); line-height:1.6; max-width:340px; padding-bottom:8px;}
 
+.why-box{
+border:1px solid var(--line); background:var(--surface-soft); padding:13px 15px 11px; margin-bottom:16px;
+clip-path:polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+}
+.why-box h2{ font-size:13.5px; margin:0 0 7px; letter-spacing:.04em;}
+.why-box h2 span{ color:var(--cyan);}
+.why-box ul{ margin:0; padding:0 0 0 1.15em;}
+.why-box li{ font-size:12.5px; line-height:1.65; color:var(--ink-dim); margin-bottom:4px;}
+.why-box li b{ color:var(--ink); font-weight:600;}
+.why-box li:last-child{ margin-bottom:0;}
+
 .btn{
 appearance:none; border:0; cursor:pointer; text-decoration:none;
 font-family:"Orbitron","Hiragino Kaku Gothic ProN",sans-serif; font-weight:700; letter-spacing:.12em;
@@ -174,6 +186,13 @@ font-family:"Rajdhani",sans-serif;
 .play-hud.k{ font-size:10px; letter-spacing:.22em; color:var(--ink-faint); text-transform:uppercase;}
 .play-hud.v{ font-family:"Orbitron",sans-serif; font-size:22px; font-weight:700; color:var(--ink); line-height:1.1;}
 .play-hud.v em{ font-style:normal; color:var(--cyan);}
+.wait-note{
+display:flex; align-items:center; gap:9px; margin-bottom:12px;
+font-size:13px; line-height:1.6; color:var(--ink);
+background:var(--cyan-soft); border:1px solid var(--cyan-dim); padding:9px 13px;
+}
+.wait-note b{ color:var(--cyan); font-weight:700; white-space:nowrap;}
+.wait-note .wdot{ flex:none; width:8px; height:8px; border-radius:50%; background:var(--cyan); box-shadow:0 0 8px var(--cyan); animation:blink 1.6s infinite;}
 .progress-track{ flex:1; min-width:120px; height:6px; background:var(--track-bg); border:1px solid var(--line); position:relative;}
 .progress-fill{ position:absolute; inset:0; width:0%; background:linear-gradient(90deg, var(--cyan-dim), var(--cyan)); box-shadow:0 0 10px #3ae2ff88; transition:width.25s ease;}
 .stage-wrap{ position:relative;}
@@ -315,6 +334,11 @@ font-size:13px; line-height:1.7; padding:12px; resize:vertical; min-height:76px;
 .copied.show{ opacity:1;}
 .retry-row{ margin-top:30px; text-align:center;}
 
+/* ---------- Ad slot（忍者AdMax・結果表示直後の1枠のみ） ---------- */
+.ad-slot{ margin-top:36px; text-align:center;}
+.ad-slot .ad-label{ font-size:11px; letter-spacing:.12em; color:var(--ink-faint); margin-bottom:6px; font-weight:700;}
+.ad-slot .ad-body{ display:flex; justify-content:center; align-items:flex-start; max-width:100%; overflow:hidden;}
+.ad-slot .ad-body > *{ max-width:100%;}
 footer{
 margin-top:34px; padding-top:18px; border-top:1px solid var(--footer-line);
 display:flex; flex-wrap:wrap; gap:8px 22px; align-items:center; justify-content:space-between;
@@ -330,6 +354,7 @@ border-bottom:1px solid transparent;
 .hidden{ display:none!important;}
 @media (prefers-reduced-motion: reduce){
 .sysbar.dot{ animation:none;}
+.wait-note .wdot{ animation:none;}
 .progress-fill{ transition:none;}
 }
 
@@ -374,7 +399,7 @@ html:not([data-theme="dark"]) .rank-chip svg{ filter:brightness(.78) saturate(1.
 </p>
 
 <div class="howto">
-<div class="step"><span class="num">STEP 01</span><p>スタートを押すと、エリア内にターゲット（円）が1つずつ出現する。モードと難易度で数や大きさが変わる。</p></div>
+<div class="step"><span class="num">STEP 01</span><p>スタートを押すと、まず待機状態でターゲットが1つ表示される。<b style="color:var(--cyan)">最初のターゲットをクリックした瞬間</b>にタイマーと計測が始まり、その後はターゲットが1つずつ出現する。モードと難易度で数や大きさが変わる。</p></div>
 <div class="step"><span class="num">STEP 02</span><p>マウスを動かしてターゲットをクリック。軌跡は区間ごとに色が変わって残り続ける。</p></div>
 <div class="step"><span class="num">STEP 03</span><p>直線度・総合スコアとVALORANT風ランクを表示。センシ入力があれば<b style="color:var(--cyan)">おすすめセンシを算出</b> — その感度で再計測して、感度探しを繰り返せます。</p></div>
 </div>
@@ -420,6 +445,16 @@ html:not([data-theme="dark"]) .rank-chip svg{ filter:brightness(.78) saturate(1.
 </div>
 </div>
 
+<div class="why-box">
+<h2>DPI・センシを入れる理由と、<span>このツールで分かること</span></h2>
+<ul>
+<li><b>測っているのは画面上のカーソルの動きそのもの</b>です。軌跡のブレ（直線度）、的に届くまでの時間、行き過ぎ／届かなさといった「マウス操作の癖」を見ます。</li>
+<li><b>DPIとセンシは「その感度で操作できるようにする」ためではなく、換算のため</b>に入力します。入力値から cm/360（ゲーム内で360°振り向くのに必要なマウスの移動距離）を計算し、今のセンシがハイセンシ／ローセンシのどの帯か判定したり、計測結果と組み合わせて「おすすめセンシ」を出す基準に使います。</li>
+<li><b>分かること</b>：フリックが行き過ぎがちか・届きがちか、方向ごとのブレの偏り。そこから「センシを少し上げる／下げる」の当たりを付けられます。</li>
+<li><b>注意</b>：ブラウザではゲーム内のセンシは再現できないため、結果はあくまで目安です。また、OSのマウス加速（「ポインターの精度を高める」）がONだと軌跡が歪むので、計測時はOFFがおすすめです。</li>
+</ul>
+</div>
+
 <div class="dpi-row">
 <div class="dpi-field">
 <label for="dpi">マウスのDPI <span class="opt">（任意）</span></label>
@@ -457,11 +492,12 @@ html:not([data-theme="dark"]) .rank-chip svg{ filter:brightness(.78) saturate(1.
 <div class="cell"><span class="k">Straight</span><span class="v" id="hud-straight">—</span></div>
 <div class="progress-track"><div class="progress-fill" id="hud-progress"></div></div>
 </div>
+<p class="wait-note hidden" id="wait-note"><span class="wdot" aria-hidden="true"></span><span><b>待機中</b> — 最初のターゲットをクリックすると、タイマーと計測がスタートします。それまでは時間は進みません。</span></p>
 <div class="stage-wrap">
 <canvas id="stage" width="800" height="600"></canvas>
 <div class="stage-msg" id="stage-msg">READY</div>
 </div>
-<p class="play-note">ターゲットの中心を狙ってクリック。外してもペナルティはないので、普段どおりの動きでどうぞ。ゴーストONのときは前回の軌跡が薄く重なります。タッチ操作でも遊べます（指を滑らせると軌跡が描かれます）。</p>
+<p class="play-note">最初のターゲット（水色）をクリックするまでは計測は始まりません。準備ができたらクリックしてスタートしてください。その後はターゲットの中心を狙ってクリック。外してもペナルティはないので、普段どおりの動きでどうぞ。ゴーストONのときは前回の軌跡が薄く重なります。タッチ操作でも遊べます（指を滑らせると軌跡が描かれます）。</p>
 </div>
 </section>
 
@@ -529,6 +565,15 @@ style="filter:drop-shadow(0 0 8px #3ae2ff99); transition:stroke-dashoffset 1s cu
 </div>
 </div>
 
+<div class="ad-slot" aria-label="広告">
+<div class="ad-label">広告</div>
+<div class="ad-body">
+<!-- admax -->
+<script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
+<!-- admax -->
+</div>
+</div>
+
 <div class="analysis">
 <h3>Detailed Analysis // くわしい分析</h3>
 <div class="metric">
@@ -586,20 +631,13 @@ style="filter:drop-shadow(0 0 8px #3ae2ff99); transition:stroke-dashoffset 1s cu
 </div>
 </div>
 </section>
-<div class="ad-slot" style="margin:28px auto 8px;text-align:center;">
-<p style="font-size:10px;color:#8a93a6;margin:0 0 6px;letter-spacing:.12em;">広告</p>
-<!-- admax -->
-<script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
-<!-- admax -->
-</div>
-
 
 <footer>
 <div class="brand">MANA<span>LAB</span></div>
 <nav class="sisters" aria-label="姉妹ツール">
-<a href="https://manalab-jp.github.io/manalab-site/sens.html" target="_blank" rel="noopener">センシ変換</a>
-<a href="https://manalab-jp.github.io/manalab-site/turn-3d.html" target="_blank" rel="noopener">振り向き3D</a>
-<a href="https://manalab-jp.github.io/manalab-site/agent-shindan.html" target="_blank" rel="noopener">エージェント適性診断</a>
+<a href="https://manazzi.github.io/manalab-site/sens.html" target="_blank" rel="noopener">センシ変換</a>
+<a href="https://manazzi.github.io/manalab-site/turn-3d.html" target="_blank" rel="noopener">振り向き3D</a>
+<a href="https://manazzi.github.io/manalab-site/agent-shindan.html" target="_blank" rel="noopener">エージェント適性診断</a>
 </nav>
 </footer>
 </div>
@@ -647,6 +685,7 @@ var hudTime = document.getElementById("hud-time");
 var hudStraight = document.getElementById("hud-straight");
 var hudProg = document.getElementById("hud-progress");
 var stageMsg = document.getElementById("stage-msg");
+var waitNote = document.getElementById("wait-note");
 
 var settings = { mode: "normal", diff: "normal", ghost: true, sound: true};
 var totalTargets = 10;
@@ -654,6 +693,7 @@ var totalTargets = 10;
 var W = 0, H = 0, dpr = 1;
 var playW = 0, playH = 0;
 var playing = false;
+var awaitingStart = false;
 var target = null;
 var targetIndex = 0;
 var segOrigin = null;
@@ -781,6 +821,32 @@ hudCount.textContent = ("0" + (targetIndex + 1)).slice(-2);
 hudProg.style.width = (targetIndex / totalTargets * 100) + "%";
 }
 
+function spawnStartTarget(){
+var diff = DIFFS[settings.diff];
+var r = Math.max(11, Math.min(34, W * 0.035)) * diff.r;
+var m = r + 14;
+var x = m + Math.random() * Math.max(10, W - m * 2);
+var y = m + Math.random() * Math.max(10, H - m * 2);
+target = { x: x, y: y, r: r, spawn: performance.now(), isStart: true};
+currentPts = [];
+hudCount.textContent = "--";
+hudProg.style.width = "0%";
+}
+
+function beginMeasurement(p){
+awaitingStart = false;
+waitNote.classList.add("hidden");
+sndHit();
+gameStart = performance.now();
+segOrigin = { x: target.x, y: target.y};
+livePath = 0;
+hudStraight.textContent = "—";
+spawnTarget();
+stageMsg.textContent = "START";
+stageMsg.classList.add("show");
+setTimeout(function(){ stageMsg.classList.remove("show");}, 550);
+}
+
 function drawSegment(c, pts, color, width, glow){
 if (pts.length < 2) return;
 c.save();
@@ -822,9 +888,10 @@ function drawTarget(now){
 if (!target) return;
 var pulse = 1 + Math.sin(now / 260) * 0.07;
 var r = target.r * pulse;
+var col = awaitingStart? canvasAccent(): "#ff4655";
 ctx.save();
-ctx.strokeStyle = "#ff4655"; ctx.lineWidth = 2.5;
-ctx.shadowColor = "#ff4655"; ctx.shadowBlur = 16;
+ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+ctx.shadowColor = col; ctx.shadowBlur = 16;
 ctx.beginPath(); ctx.arc(target.x, target.y, r, 0, Math.PI * 2); ctx.stroke();
 ctx.shadowBlur = 0;
 var rot = now / 900;
@@ -836,10 +903,10 @@ ctx.moveTo(target.x + Math.cos(a) * (r + 5), target.y + Math.sin(a) * (r + 5));
 ctx.lineTo(target.x + Math.cos(a) * (r + 12), target.y + Math.sin(a) * (r + 12));
 ctx.stroke();
 }
-ctx.fillStyle = "rgba(255,70,85,0.16)";
+ctx.fillStyle = awaitingStart? "rgba(58,226,255,0.14)": "rgba(255,70,85,0.16)";
 ctx.beginPath(); ctx.arc(target.x, target.y, r, 0, Math.PI * 2); ctx.fill();
-ctx.fillStyle = "#ff4655";
-ctx.shadowColor = "#ff4655"; ctx.shadowBlur = 10;
+ctx.fillStyle = col;
+ctx.shadowColor = col; ctx.shadowBlur = 10;
 ctx.beginPath(); ctx.arc(target.x, target.y, 4.5, 0, Math.PI * 2); ctx.fill();
 ctx.restore();
 }
@@ -876,7 +943,7 @@ ctx.stroke(); ctx.restore();
 missMarks = keep;
 
 if (playing){
-hudTime.textContent = ((now - gameStart) / 1000).toFixed(2);
+if (!awaitingStart && gameStart) hudTime.textContent = ((now - gameStart) / 1000).toFixed(2);
 rafId = requestAnimationFrame(render);
 }
 }
@@ -890,6 +957,7 @@ canvas.addEventListener("pointermove", function(e){
 var p = canvasPos(e);
 pointer = p;
 if (!playing ||!target) return;
+if (awaitingStart) return;
 var last = currentPts[currentPts.length - 1];
 if (!last || dist(last, p) >= 2){
 currentPts.push(p);
@@ -908,6 +976,14 @@ if (!playing ||!target) return;
 e.preventDefault();
 var p = canvasPos(e);
 pointer = p;
+if (awaitingStart){
+if (dist(p, target) <= target.r + 6){
+beginMeasurement(p);
+} else {
+missMarks.push({ x: p.x, y: p.y, t: performance.now()});
+}
+return;
+}
 currentPts.push(p);
 if (dist(p, target) <= target.r + 6){
 hitTarget(p);
@@ -1002,16 +1078,19 @@ hudStraight.textContent = "—"; hudTime.textContent = "0.00";
 if (replayRAF){ cancelAnimationFrame(replayRAF); replayRAF = null;}
 
 hide(scrStart); hide(scrRes); show(scrPlay);
+window.scrollTo(0, 0);
 requestAnimationFrame(function(){
+window.scrollTo(0, 0);
 setupCanvas();
 playW = W; playH = H;
-if (settings.mode === "flick") segOrigin = { x: W / 2, y: H / 2};
+segOrigin = null;
 playing = true;
-gameStart = performance.now();
-spawnTarget();
-stageMsg.textContent = "READY";
-stageMsg.classList.add("show");
-setTimeout(function(){ stageMsg.classList.remove("show");}, 650);
+awaitingStart = true;
+gameStart = 0;
+hudTime.textContent = "0.00";
+waitNote.classList.remove("hidden");
+spawnStartTarget();
+stageMsg.classList.remove("show");
 if (rafId) cancelAnimationFrame(rafId);
 rafId = requestAnimationFrame(render);
 });
@@ -1212,6 +1291,7 @@ return txt;
 
 function finish(){
 playing = false;
+awaitingStart = false;
 target = null;
 if (rafId) cancelAnimationFrame(rafId);
 render(performance.now());
@@ -1588,7 +1668,7 @@ c.fillText("推奨 " + fmtSens(lastRec.gameKey, lastRec.lo) + "〜" + fmtSens(la
 
 c.fillStyle = "#6b82a8";
 c.font = "500 17px 'Hiragino Kaku Gothic ProN', sans-serif";
-var foot = "ManaLab — manalab-jp.github.io/manalab-site";
+var foot = "ManaLab — manazzi.github.io/manalab-site";
 if (prevGhost) foot += " ／ 薄い線：前回の軌跡";
 c.fillText(foot, 60, ih - 34);
 
