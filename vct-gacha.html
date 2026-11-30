@@ -297,6 +297,19 @@
       .share-note { flex: 1 1 100%; font-size: 12px; color: var(--ink-3); margin: -2px 0 0; }
       .actions-sub { display: flex; flex-wrap: wrap; gap: 10px; }
 
+      /* Toast (e.g. after saving the result image + copying the share text) */
+      #toast {
+        position: fixed; left: 50%; bottom: 22px; z-index: 80;
+        transform: translateX(-50%) translateY(10px);
+        max-width: min(92vw, 560px); text-align: center;
+        background: var(--ink); color: var(--bg);
+        font-size: 13.5px; font-weight: 600; line-height: 1.55;
+        padding: 11px 18px; border-radius: 10px; box-shadow: var(--shadow);
+        opacity: 0; pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+      #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
       /* Shared team (opened via ?team= link) */
       #sharedTeam { margin: 20px 0 24px; }
       #sharedTeam[hidden] { display: none; }
@@ -939,10 +952,11 @@
           <div class="cards" id="cards"></div>
           <div class="actions" id="resultActions" hidden>
             <button class="btn-x share-main" id="shareX" type="button">𝕏 この編成をXでシェア</button>
-            <p class="share-note">投稿文のリンクを開くと、この編成の結果も見られます。画像も一緒に投稿したい場合は、先に「結果画像を保存／共有」で画像を保存してから、投稿画面で添付してください。</p>
+            <p class="share-note">リンクカードでシェア：文面＋リンクで投稿され、リンク先でこの編成の結果が見られます。</p>
             <div class="actions-sub">
               <button class="btn-primary" id="againBtn" type="button">もう一度引く</button>
               <button class="btn-ghost" id="saveImgBtn" type="button">結果画像を保存／共有</button>
+              <p class="share-note">画像付きでシェア：結果画像を保存／共有すると、シェア文も自動でコピーされます。Xで画像を添付して、文を貼り付けてください。</p>
             </div>
           </div>
         </section>
@@ -1000,6 +1014,8 @@
 
     <div id="flash" aria-hidden="true"></div>
     <div id="stamp" aria-hidden="true"><span>LR</span></div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <canvas id="shareCanvas" width="1200" height="700" hidden></canvas>
 
@@ -1878,28 +1894,85 @@ var ipadDesktopUA = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
 return coarsePointer || mobileUA || ipadDesktopUA;
 }
 
+/* Brief on-screen notice, shown for a few seconds (e.g. after the result
+   image is saved and the share text copied). */
+var toastTimer = null;
+function showToast(msg) {
+var t = document.getElementById("toast");
+if (!t) return;
+t.textContent = msg;
+t.classList.add("show");
+if (toastTimer) clearTimeout(toastTimer);
+toastTimer = setTimeout(function () { t.classList.remove("show"); }, 4500);
+}
+
+/* Copies the current X share text (same short form the X button uses) to
+   the clipboard. Resolves true on success; any failure resolves false —
+   copying is a convenience only and must never block or break the image
+   save/share itself. Tries the async Clipboard API first, then the
+   legacy execCommand path. */
+function copyShareText() {
+if (!state.lastTeam) return Promise.resolve(false);
+var text = shareText(state.lastTeam.team, state.lastTeam.info);
+function legacyCopy() {
+try {
+var ta = document.createElement("textarea");
+ta.value = text;
+ta.setAttribute("readonly", "");
+ta.style.position = "fixed";
+ta.style.opacity = "0";
+document.body.appendChild(ta);
+ta.select();
+var ok = false;
+try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+document.body.removeChild(ta);
+return ok;
+} catch (e) { return false; }
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+return navigator.clipboard.writeText(text).then(
+function () { return true; },
+function () { return legacyCopy(); }
+);
+}
+return Promise.resolve(legacyCopy());
+}
+
 /* Result image only: on phones/tablets that support Web Share with files,
    open the share sheet with just the image; on desktop PCs (including Mac
    Safari, whose share sheet is an extra step), and anywhere file sharing
    is unavailable, download the PNG directly so it can be attached manually
-   in the compose screen. */
+   in the compose screen. Either way, the X share text is also copied to
+   the clipboard so it can simply be pasted into the compose screen with
+   the image attached; when the copy succeeds a short toast says so. */
 function shareImage() {
 if (!state.lastTeam) return;
+var copied = copyShareText();
+function notifySaved() {
+copied.then(function (ok) {
+if (ok) showToast("画像を保存しました。シェア文もコピーしたので、Xで画像を添付して貼り付けてください");
+});
+}
 var cv = renderShareCanvas();
 if (cv && isMobileDevice() && navigator.share && navigator.canShare) {
 cv.toBlob(function (blob) {
-if (!blob) { downloadShareImage(); return; }
+if (!blob) { downloadShareImage(); notifySaved(); return; }
 var file = new File([blob], "vct-dream-team.png", { type: "image/png" });
 if (navigator.canShare({ files: [file] })) {
-navigator.share({ files: [file] }).catch(function (err) {
-if (err && err.name !== "AbortError") downloadShareImage();
+navigator.share({ files: [file] }).then(function () {
+copied.then(function (ok) {
+if (ok) showToast("シェア文もコピーしました。Xの投稿画面で貼り付けてください");
+});
+}).catch(function (err) {
+if (err && err.name !== "AbortError") { downloadShareImage(); notifySaved(); }
+else copied.then(function (ok) { if (ok) showToast("シェア文をコピーしました"); });
 });
 } else {
-downloadShareImage();
+downloadShareImage(); notifySaved();
 }
 }, "image/png");
 } else {
-downloadShareImage();
+downloadShareImage(); notifySaved();
 }
 }
 
