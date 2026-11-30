@@ -1725,39 +1725,30 @@ else len += 2;
 return len;
 }
 
-/* Builds the share text at a given shortening level. Level 0 is the full
-   text, byte-for-byte what was always posted. Each higher level drops one
-   more element, in this order:
-     1: the 「実は…」 trivia line(s)
-     2: the stage wording, leaving just 「総合ランク：SS」
-     3: role names, leaving player name + rarity per line
-     4: rarity labels too, leaving player names only */
-function buildShareText(team, info, level) {
-var lines = ["VCTドリームチームガチャ｜" + VER_LABEL[state.ver]];
-lines.push(level >= 2
-? "総合ランク：" + info.rank
-: "総合ランク：" + info.rank + "（" + info.stage + "）");
+/* Builds the X share text. The standard form is one header line, one
+   「ロール名：選手名」 line per slot (in draw order), the result URL and
+   the hashtags — no rarity, rank, stage or trivia. Only when that text
+   would exceed the 250 weighted-character budget does it fall back to
+   the compact form: header, the five names joined with 「・」, URL,
+   hashtags. */
+function buildShareText(team, info, compact) {
+var lines = ["VCTドリームチームガチャ｜" + VER_LABEL[state.ver] + "でドリームチームを引いた！"];
+if (compact) {
+lines.push(team.map(function (m) { return m.player.n; }).join("・"));
+} else {
 team.forEach(function (m) {
-if (level >= 4) lines.push(m.player.n);
-else if (level >= 3) lines.push(m.player.n + "（" + m.player.q + "）");
-else lines.push(m.role.name + "：" + m.player.n + "（" + m.player.q + "）");
-if (level < 1) {
-var triviaLine = offRoleText(m.player, m.role);
-if (triviaLine) lines.push("└ " + triviaLine);
-}
+lines.push(m.role.name + "：" + m.player.n);
 });
+}
 lines.push(shareUrl(team, info, state.ver));
 lines.push("#VALORANT #VCTドリームチームガチャ");
 return lines.join("\n");
 }
 
 function shareText(team, info) {
-var text = "";
-for (var level = 0; level <= 4; level++) {
-text = buildShareText(team, info, level);
+var text = buildShareText(team, info, false);
 if (xWeightedLength(text) <= 250) return text;
-}
-return text;
+return buildShareText(team, info, true);
 }
 
 function addHistory(team, info) {
