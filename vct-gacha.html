@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>VCTドリームチームガチャ【VALORANT】プロ選手で夢の5人を編成 | ManaLab</title>
-    <meta name="description" content="VCT・VCJのプロ選手でドリームチームを組む無料ガチャ。国内ver（VCJ）と国際ver（VCT）の2種、ロール別に5人を引いて総合ランク判定つき。結果は画像でシェア可能。ManaLabの無料Webツール。" />
-<meta property="og:title" content="VCTドリームチームガチャ【VALORANT】プロ選手で夢の5人を編成 | ManaLab" />
+    <title>VCTドリームチームガチャ｜プロ選手で夢の5人を編成 | ManaLab</title>
+<meta name="description" content="VCT・VCJのプロ選手でドリームチームを組む無料ガチャ。国内ver（VCJ）と国際ver（VCT）の2種、ロール別に5人を引いて総合ランク判定つき。結果は画像でシェア可能。ManaLabの無料Webツール。">
+    <meta property="og:title" content="VCTドリームチームガチャ｜プロ選手で夢の5人を編成 | ManaLab" />
     <meta property="og:description" content="VCT・VCJのプロ選手でドリームチームを組む無料ガチャ。国内ver（VCJ）と国際ver（VCT）の2種、ロール別に5人を引いて総合ランクを競おう。結果は画像でシェア可能。ManaLabの無料Webツール。" />
     <meta property="og:image" content="https://manalab-jp.github.io/manalab-site/ogp-gacha.png" />
     <meta property="og:type" content="website" />
@@ -296,19 +296,6 @@
       }
       .share-note { flex: 1 1 100%; font-size: 12px; color: var(--ink-3); margin: -2px 0 0; }
       .actions-sub { display: flex; flex-wrap: wrap; gap: 10px; }
-
-      /* Toast (e.g. after saving the result image + copying the share text) */
-      #toast {
-        position: fixed; left: 50%; bottom: 22px; z-index: 80;
-        transform: translateX(-50%) translateY(10px);
-        max-width: min(92vw, 560px); text-align: center;
-        background: var(--ink); color: var(--bg);
-        font-size: 13.5px; font-weight: 600; line-height: 1.55;
-        padding: 11px 18px; border-radius: 10px; box-shadow: var(--shadow);
-        opacity: 0; pointer-events: none;
-        transition: opacity 0.25s ease, transform 0.25s ease;
-      }
-      #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
       /* Shared team (opened via ?team= link) */
       #sharedTeam { margin: 20px 0 24px; }
@@ -952,11 +939,11 @@
           <div class="cards" id="cards"></div>
           <div class="actions" id="resultActions" hidden>
             <button class="btn-x share-main" id="shareX" type="button">𝕏 この編成をXでシェア</button>
-            <p class="share-note">リンクカードでシェア：文面＋リンクで投稿され、リンク先でこの編成の結果が見られます。</p>
+            <p class="share-note">結果カードでシェア：リンクを開くと、この編成のカード画像と結果が見られます。</p>
             <div class="actions-sub">
               <button class="btn-primary" id="againBtn" type="button">もう一度引く</button>
               <button class="btn-ghost" id="saveImgBtn" type="button">結果画像を保存／共有</button>
-              <p class="share-note">画像付きでシェア：結果画像を保存／共有すると、シェア文も自動でコピーされます。Xで画像を添付して、文を貼り付けてください。</p>
+              <p class="share-note">保存用：結果画像を保存します。InstagramやDiscordなどに貼るときに使ってください。</p>
             </div>
           </div>
         </section>
@@ -1014,8 +1001,6 @@
 
     <div id="flash" aria-hidden="true"></div>
     <div id="stamp" aria-hidden="true"><span>LR</span></div>
-
-    <div id="toast" role="status" aria-live="polite"></div>
 
     <canvas id="shareCanvas" width="1200" height="700" hidden></canvas>
 
@@ -1114,7 +1099,7 @@
         { n: "eKo", t: "ZETA DIVISION", r: ["I", "D", "C", "S", "F"], a: "ソーヴァ / フェイド / ウェイレイ / ブリーチ / ネオン / KAY/O", q: "SSR" },
         { n: "Absol", t: "ZETA DIVISION", r: ["D"], a: "ネオン / ヨル / レイズ", q: "SSR" },
         { n: "SyouTa", t: "ZETA DIVISION", r: ["C", "S", "D", "F"], a: "ヴァイパー / サイファー / ヴァイス / レイズ", q: "SSR" },
-        { n: "KEN", t: "ZETA DIVISION", r: ["S", "D", "C", "F"], a: "セージ / ヴァイパー / サイファー / ジェット / レイズ / クローヴ", q: "SR" },
+        { n: "KEN", t: "ZETA DIVISION", r: ["S", "D", "C", "F"], a: "セージ / ヴァイパー / サイファー / ジェット / レイズ / クローヴ", q: "SSR" },
         { n: "yatsuka", t: "ZETA DIVISION", r: ["D", "I", "S", "F"], a: "ネオン / レイズ / ソーヴァ / キルジョイ", q: "SSR" },
         { n: "SSeeS", t: "DetonatioN FocusMe（リザーブ／活動休止中）", r: ["C", "S"], a: "オーメン / アストラ / ヴァイパー / セージ", q: "SSR" },
         { n: "Meiy", t: "Crazy Raccoon", r: ["D"], a: "ジェット / レイズ / ネオン", q: "UR" },
@@ -1192,14 +1177,14 @@
         { n: "s0m", t: "NRG退団（活動休止中）", r: ["C"], a: "オーメン / ハーバー / ヴァイパー", q: "UR" },
         { n: "trent", t: "G2 Esports", r: ["I", "C"], a: "ソーヴァ / フェイド / テホ / ヴァイパー", q: "SSR" },
         { n: "leaf", t: "G2 Esports", r: ["D", "S", "C", "F"], a: "ヴァイパー / ヴァイス / キルジョイ / フェニックス", q: "SSR" },
-        { n: "bang", t: "100 Thieves", r: ["C"], a: "オーメン / ヴァイパー / アストラ", q: "SR" },
-        { n: "Asuna", t: "100 Thieves", r: ["D", "I"], a: "レイズ / KAY/O / ネオン", q: "SR" },
-        { n: "eeiu", t: "NRG", r: ["I"], a: "ソーヴァ / フェイド / テホ", q: "SR" },
-        { n: "Cryocells", t: "100 Thieves", r: ["D", "S", "C", "F"], a: "ジェット / チェンバー / オーメン", q: "SR" },
+        { n: "bang", t: "100 Thieves", r: ["C"], a: "オーメン / ヴァイパー / アストラ", q: "SSR" },
+        { n: "Asuna", t: "100 Thieves", r: ["D", "I"], a: "レイズ / KAY/O / ネオン", q: "SSR" },
+        { n: "eeiu", t: "NRG", r: ["I"], a: "ソーヴァ / フェイド / テホ", q: "SSR" },
+        { n: "Cryocells", t: "100 Thieves", r: ["D", "S", "C", "F"], a: "ジェット / チェンバー / オーメン", q: "SSR" },
         { n: "Saadhak", t: "無所属スタック", r: ["I", "C"], a: "KAY/O / ブリーチ / ヴァイパー", q: "UR" },
         { n: "keznit", t: "フリーエージェント", r: ["D", "S"], a: "レイズ / ジェット / ネオン / サイファー", q: "SR" },
         { n: "Shyy", t: "フリーエージェント", r: ["S"], a: "キルジョイ / サイファー / ヴァイス", q: "SR" },
-        { n: "Mazino", t: "MIBR（inactive）", r: ["C", "I"], a: "ハーバー / ブリーチ / オーメン", q: "SR" },
+        { n: "Mazino", t: "MIBR（inactive）", r: ["C", "I"], a: "ハーバー / ブリーチ / オーメン", q: "SSR" },
         { n: "Less", t: "KRÜ Esports（ベンチ）", r: ["S", "C"], a: "キルジョイ / ヴァイパー / サイファー", q: "UR" },
         { n: "FNS", t: "NRG（引退）", r: ["S", "C", "I", "F"], a: "キルジョイ / ヴァイパー / ブリーチ", q: "SSR" },
         { n: "ShahZaM", t: "Team Liquid（クリエイター）", r: ["I", "D"], a: "ソーヴァ / ジェット / ブリーチ", q: "SSR" },
@@ -1208,8 +1193,8 @@
         { n: "OXY", t: "Sentinels", r: ["D"], a: "ジェット / ヨル / レイズ", q: "SSR" },
         { n: "brawk", t: "Sentinels", r: ["I"], a: "ソーヴァ / フェイド", q: "UR" },
         { n: "johnqt", t: "Sentinels", r: ["S", "C"], a: "キルジョイ / ヴァイパー / サイファー", q: "SSR" },
-        { n: "keiko", t: "Sentinels", r: ["C", "D", "S", "F"], a: "オーメン / ジェット / チェンバー", q: "SR" },
-        { n: "canezerra", t: "Sentinels", r: ["D", "C", "S", "F"], a: "アイソ / ジェット / ネオン / クローヴ / ウェイレイ / フェニックス", q: "SR" },
+        { n: "keiko", t: "Sentinels", r: ["C", "D", "S", "F"], a: "オーメン / ジェット / チェンバー", q: "SSR" },
+        { n: "canezerra", t: "Sentinels", r: ["D", "C", "S", "F"], a: "アイソ / ジェット / ネオン / クローヴ / ウェイレイ / フェニックス", q: "SSR" },
         { n: "erde", t: "LOUD", r: ["C", "S"], a: "オーメン / セージ", q: "UR" },
         { n: "lukxo", t: "LOUD", r: ["S", "C", "D", "F"], a: "チェンバー / ヴァイパー / サイファー / ヨル / ハーバー / ヴァイス", q: "SSR" },
         { n: "tkzin", t: "LOUD", r: ["D"], a: "ネオン / ウェイレイ", q: "SSR" },
@@ -1227,42 +1212,42 @@
         { n: "Sayf", t: "活動休止中", r: ["D", "S"], a: "ジェット / レイズ / サイファー", q: "SR" },
         { n: "wo0t", t: "FUT Esports", r: ["D", "I", "C", "S", "F"], a: "オーメン / ヴァイパー / ブリーチ / レイズ / チェンバー", q: "SSR" },
         { n: "MiniBoo", t: "Mandatory", r: ["D"], a: "ネオン / レイズ / ヨル", q: "SR" },
-        { n: "benjyfishy", t: "Team Heretics", r: ["S", "C"], a: "サイファー / キルジョイ / ヴァイパー", q: "SR" },
-        { n: "RieNs", t: "Team Heretics", r: ["I"], a: "ソーヴァ / フェイド / ゲッコー", q: "SR" },
+        { n: "benjyfishy", t: "Team Heretics", r: ["S", "C"], a: "サイファー / キルジョイ / ヴァイパー", q: "SSR" },
+        { n: "RieNs", t: "Team Heretics", r: ["I"], a: "ソーヴァ / フェイド / ゲッコー", q: "SSR" },
         { n: "jawgemo", t: "Team Vitality", r: ["D"], a: "ヨル / ネオン / レイズ", q: "UR" },
         { n: "valyn", t: "Fnatic", r: ["C", "S"], a: "オーメン / アストラ / ハーバー / セージ", q: "SSR" },
         { n: "ardiis", t: "フリーエージェント", r: ["D", "I", "S", "F"], a: "チェンバー / ジェット / KAY/O", q: "SSR" },
         { n: "SUYGETSU", t: "Karmine Corp", r: ["S", "C"], a: "ヴァイパー / キルジョイ / セージ", q: "SSR" },
         { n: "ANGE1", t: "引退（コーチ転向）", r: ["C", "I"], a: "オーメン / ヴァイパー / ブリムストーン / ソーヴァ", q: "SSR" },
         { n: "ScreaM", t: "フリーエージェント", r: ["D", "I"], a: "レイナ / ジェット / レイズ / KAY/O", q: "SR" },
-        { n: "Jamppi", t: "Team Vitality", r: ["D", "I", "C", "S", "F"], a: "ソーヴァ / ジェット / チェンバー / オーメン", q: "SR" },
-        { n: "Cloud", t: "Fnatic", r: ["I"], a: "ソーヴァ / フェイド", q: "SR" },
-        { n: "marteen", t: "Fnatic", r: ["D"], a: "ヨル / ネオン", q: "SR" },
+        { n: "Jamppi", t: "Team Vitality", r: ["D", "I", "C", "S", "F"], a: "ソーヴァ / ジェット / チェンバー / オーメン", q: "SSR" },
+        { n: "Cloud", t: "Fnatic", r: ["I"], a: "ソーヴァ / フェイド", q: "SSR" },
+        { n: "marteen", t: "Fnatic", r: ["D"], a: "ヨル / ネオン", q: "SSR" },
         { n: "TenZ", t: "T1", r: ["D", "C"], a: "ジェット / レイナ / オーメン", q: "LR" },
         { n: "t3xture", t: "Gen.G", r: ["D", "S"], a: "ジェット / レイズ / ネオン / チェンバー", q: "UR" },
         { n: "Meteor", t: "QT DIG∞", r: ["D", "S", "C", "F"], a: "キルジョイ / ヴァイパー / チェンバー / ジェット", q: "UR" },
         { n: "f0rsakeN", t: "Paper Rex", r: ["D", "I", "C", "S", "F"], a: "ジェット / オーメン / ネオン / KAY/O / キルジョイ", q: "UR" },
         { n: "something", t: "Paper Rex", r: ["D", "I"], a: "ジェット / ヨル / レイナ / ゲッコー", q: "UR" },
         { n: "BuZz", t: "T1", r: ["D"], a: "ジェット / レイズ / ネオン", q: "SSR" },
-        { n: "stax", t: "T1", r: ["I", "C"], a: "スカイ / ブリーチ / KAY/O / オーメン", q: "SR" },
+        { n: "stax", t: "T1", r: ["I", "C"], a: "スカイ / ブリーチ / KAY/O / オーメン", q: "SSR" },
         { n: "iZu", t: "T1", r: ["D", "I", "S", "F"], a: "ヨル / ソーヴァ / フェイド / サイファー", q: "SSR" },
         { n: "Munchkin", t: "フリーエージェント", r: ["I", "C", "S", "F"], a: "ヴァイパー / KAY/O / キルジョイ", q: "SSR" },
         { n: "Karon", t: "Gen.G", r: ["C", "S"], a: "オーメン / アストラ / ヴァイパー / キルジョイ", q: "SSR" },
         { n: "Lakia", t: "DetonatioN FocusMe", r: ["I"], a: "ソーヴァ / スカイ / フェイド", q: "SSR" },
         { n: "d4v41", t: "フリーエージェント", r: ["D", "I", "C", "S", "F"], a: "スカイ / ヴァイパー / ジェット / ヴァイス", q: "SSR" },
-        { n: "mindfreak", t: "Weibo Gaming", r: ["C", "S"], a: "オーメン / ヴァイパー / アストラ / サイファー", q: "SR" },
+        { n: "mindfreak", t: "Weibo Gaming", r: ["C", "S"], a: "オーメン / ヴァイパー / アストラ / サイファー", q: "SSR" },
         { n: "PatMen", t: "Paper Rex", r: ["I", "C"], a: "フェイド / ヴァイパー / オーメン", q: "SSR" },
         { n: "primmie", t: "Paper Rex", r: ["D", "S"], a: "ジェット / ヨル / ウェイレイ / デッドロック", q: "SSR" },
-        { n: "Jemkin", t: "Rex Regum Qeon", r: ["D", "S"], a: "ジェット / ヨル / レイズ / チェンバー", q: "SR" },
-        { n: "Monyet", t: "Rex Regum Qeon", r: ["C", "D"], a: "オーメン / ネオン / レイズ", q: "SR" },
-        { n: "xffero", t: "Rex Regum Qeon", r: ["S", "C"], a: "サイファー / ヴァイパー / キルジョイ", q: "SR" },
-        { n: "Kushy", t: "Rex Regum Qeon（inactive）", r: ["I"], a: "ソーヴァ / フェイド / スカイ", q: "SR" },
-        { n: "invy", t: "Paper Rex", r: ["I"], a: "ソーヴァ / ブリーチ / フェイド", q: "SR" },
+        { n: "Jemkin", t: "Rex Regum Qeon", r: ["D", "S"], a: "ジェット / ヨル / レイズ / チェンバー", q: "SSR" },
+        { n: "Monyet", t: "Rex Regum Qeon", r: ["C", "D"], a: "オーメン / ネオン / レイズ", q: "SSR" },
+        { n: "xffero", t: "Rex Regum Qeon", r: ["S", "C"], a: "サイファー / ヴァイパー / キルジョイ", q: "SSR" },
+        { n: "Kushy", t: "Rex Regum Qeon（inactive）", r: ["I"], a: "ソーヴァ / フェイド / スカイ", q: "SSR" },
+        { n: "invy", t: "Paper Rex", r: ["I"], a: "ソーヴァ / ブリーチ / フェイド", q: "SSR" },
         { n: "crashies", t: "T1", r: ["I"], a: "ソーヴァ / フェイド / KAY/O", q: "SSR" },
-        { n: "Dambi", t: "Gen.G", r: ["D"], a: "ネオン", q: "SR" },
+        { n: "Dambi", t: "Gen.G", r: ["D"], a: "ネオン", q: "SSR" },
         { n: "MaKo", t: "Gen.G", r: ["C"], a: "オーメン / アストラ / ヴァイパー", q: "SSR" },
         { n: "HYUNMIN", t: "フリーエージェント", r: ["D"], a: "レイズ / ウェイレイ / ジェット", q: "SSR" },
-        { n: "crazyguy", t: "GAM Esports", r: ["I", "C"], a: "ソーヴァ / フェイド / オーメン", q: "SR" },
+        { n: "crazyguy", t: "GAM Esports", r: ["I", "C"], a: "ソーヴァ / フェイド / オーメン", q: "SSR" },
         { n: "ZmjjKK", t: "フリーエージェント", r: ["D", "S"], a: "ジェット / レイズ / チェンバー", q: "UR" },
         { n: "Jinggg", t: "All Gamers", r: ["D", "S", "C", "F"], a: "レイズ / レイナ / セージ / オーメン", q: "UR" },
         { n: "nobody", t: "Trace Esports", r: ["I"], a: "ソーヴァ / フェイド / スカイ", q: "SSR" },
@@ -1270,13 +1255,13 @@
         { n: "Smoggy", t: "Bilibili Gaming", r: ["D", "I", "C", "S", "F"], a: "ジェット / オーメン / レイズ / ブリーチ / キルジョイ", q: "SSR" },
         { n: "Life", t: "Dragon Ranger Gaming", r: ["D"], a: "ネオン / ジェット / ヨル", q: "SR" },
         { n: "vo0kashu", t: "Dragon Ranger Gaming", r: ["S", "C"], a: "サイファー / ヴァイパー / ヴァイス", q: "SR" },
-        { n: "Kai", t: "Trace Esports", r: ["D"], a: "ネオン / ジェット / ウェイレイ", q: "SR" },
-        { n: "FengF", t: "Trace Esports", r: ["D", "I", "S", "F"], a: "ソーヴァ / レイズ / ネオン / キルジョイ", q: "SR" },
-        { n: "whzy", t: "Bilibili Gaming", r: ["D"], a: "ネオン / レイズ / ジェット", q: "SR" },
-        { n: "Knight", t: "Bilibili Gaming", r: ["I", "C", "S", "F"], a: "フェイド / ソーヴァ / テホ / オーメン / サイファー", q: "SR" },
+        { n: "Kai", t: "Trace Esports", r: ["D"], a: "ネオン / ジェット / ウェイレイ", q: "SSR" },
+        { n: "FengF", t: "Trace Esports", r: ["D", "I", "S", "F"], a: "ソーヴァ / レイズ / ネオン / キルジョイ", q: "SSR" },
+        { n: "whzy", t: "Bilibili Gaming", r: ["D"], a: "ネオン / レイズ / ジェット", q: "SSR" },
+        { n: "Knight", t: "Bilibili Gaming", r: ["I", "C", "S", "F"], a: "フェイド / ソーヴァ / テホ / オーメン / サイファー", q: "SSR" },
         { n: "Yosemite", t: "Wolves Esports", r: ["S", "C"], a: "ヴァイス / サイファー / キルジョイ / ヴァイパー", q: "SR" },
-        { n: "Nicc", t: "Trace Esports", r: ["I", "C"], a: "スカイ / ブリーチ / ソーヴァ / KAY/O / フェイド / ゲッコー", q: "SR" },
-        { n: "stew", t: "EDward Gaming", r: ["D", "I", "C", "S", "F"], a: "レイズ / ネオン / ジェット / オーメン / ヨル / ウェイレイ", q: "SR" },
+        { n: "Nicc", t: "Trace Esports", r: ["I", "C"], a: "スカイ / ブリーチ / ソーヴァ / KAY/O / フェイド / ゲッコー", q: "SSR" },
+        { n: "stew", t: "EDward Gaming", r: ["D", "I", "C", "S", "F"], a: "レイズ / ネオン / ジェット / オーメン / ヨル / ウェイレイ", q: "SSR" },
         { n: "Meiy", t: "Crazy Raccoon", r: ["D"], a: "ジェット / レイズ / ネオン", q: "SSR" },
         { n: "Dep", t: "REJECT", r: ["D"], a: "ジェット / ヨル", q: "SSR" },
         { n: "SugarZ3ro", t: "Crazy Raccoon", r: ["C"], a: "オーメン / アストラ / ハーバー", q: "SSR" },
@@ -1680,10 +1665,15 @@ fitPlayerNames();
 if (window.requestAnimationFrame) requestAnimationFrame(fitPlayerNames);
 }
 
-/* ===== Share URL with the drawn team encoded (?team=...) =====
+/* ===== Share URL with the drawn team encoded =====
    Payload (ASCII only, base64url): "<j|i>|<rank>|<pool index x5>"
-   Indices are positions in POOL_JP / POOL_INTL, in ROLES order. */
+   Indices are positions in POOL_JP / POOL_INTL, in ROLES order.
+   X posts link to the OGP card endpoint (/t/<payload>); the gacha page
+   itself still accepts the same payload as ?team= to show a shared team. */
 var SHARE_BASE = "https://manalab-jp.github.io/manalab-site/vct-gacha.html";
+/* X share links go through the OGP card endpoint: opening one shows the
+   team's result-card image, then redirects people to the gacha page. */
+var OGP_SHARE_BASE = "https://ogp-vercel-blond.vercel.app/t/";
 function encodeTeamParam(team, info, ver) {
 var pool = POOLS[ver];
 var idx = [];
@@ -1720,7 +1710,7 @@ return { ver: ver, team: team };
 }
 function shareUrl(team, info, ver) {
 var param = encodeTeamParam(team, info, ver);
-return param ? SHARE_BASE + "?team=" + param : SHARE_BASE;
+return param ? OGP_SHARE_BASE + param : SHARE_BASE;
 }
 
 /* X (Twitter) weighted post length: characters in the Latin-1 / general
@@ -1874,7 +1864,7 @@ a.click();
 }
 
 /* Share to X: always open the X compose screen directly (intent URL) with
-   the post text and the ?team= result link, on every device. The Web Share
+   the post text and the result-card link, on every device. The Web Share
    API is deliberately NOT used here — on iOS its share sheet does not bring
    X to the front and tends to drop the post text. */
 function shareToX() {
@@ -1894,85 +1884,28 @@ var ipadDesktopUA = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
 return coarsePointer || mobileUA || ipadDesktopUA;
 }
 
-/* Brief on-screen notice, shown for a few seconds (e.g. after the result
-   image is saved and the share text copied). */
-var toastTimer = null;
-function showToast(msg) {
-var t = document.getElementById("toast");
-if (!t) return;
-t.textContent = msg;
-t.classList.add("show");
-if (toastTimer) clearTimeout(toastTimer);
-toastTimer = setTimeout(function () { t.classList.remove("show"); }, 4500);
-}
-
-/* Copies the current X share text (same short form the X button uses) to
-   the clipboard. Resolves true on success; any failure resolves false —
-   copying is a convenience only and must never block or break the image
-   save/share itself. Tries the async Clipboard API first, then the
-   legacy execCommand path. */
-function copyShareText() {
-if (!state.lastTeam) return Promise.resolve(false);
-var text = shareText(state.lastTeam.team, state.lastTeam.info);
-function legacyCopy() {
-try {
-var ta = document.createElement("textarea");
-ta.value = text;
-ta.setAttribute("readonly", "");
-ta.style.position = "fixed";
-ta.style.opacity = "0";
-document.body.appendChild(ta);
-ta.select();
-var ok = false;
-try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-document.body.removeChild(ta);
-return ok;
-} catch (e) { return false; }
-}
-if (navigator.clipboard && navigator.clipboard.writeText) {
-return navigator.clipboard.writeText(text).then(
-function () { return true; },
-function () { return legacyCopy(); }
-);
-}
-return Promise.resolve(legacyCopy());
-}
-
-/* Result image only: on phones/tablets that support Web Share with files,
-   open the share sheet with just the image; on desktop PCs (including Mac
-   Safari, whose share sheet is an extra step), and anywhere file sharing
-   is unavailable, download the PNG directly so it can be attached manually
-   in the compose screen. Either way, the X share text is also copied to
-   the clipboard so it can simply be pasted into the compose screen with
-   the image attached; when the copy succeeds a short toast says so. */
+/* Result image only (save/share): on phones/tablets that support Web
+   Share with files, open the share sheet with just the image; on desktop
+   PCs (including Mac Safari, whose share sheet is an extra step), and
+   anywhere file sharing is unavailable, download the PNG directly so it
+   can be pasted into Instagram, Discord, etc. */
 function shareImage() {
 if (!state.lastTeam) return;
-var copied = copyShareText();
-function notifySaved() {
-copied.then(function (ok) {
-if (ok) showToast("画像を保存しました。シェア文もコピーしたので、Xで画像を添付して貼り付けてください");
-});
-}
 var cv = renderShareCanvas();
 if (cv && isMobileDevice() && navigator.share && navigator.canShare) {
 cv.toBlob(function (blob) {
-if (!blob) { downloadShareImage(); notifySaved(); return; }
+if (!blob) { downloadShareImage(); return; }
 var file = new File([blob], "vct-dream-team.png", { type: "image/png" });
 if (navigator.canShare({ files: [file] })) {
-navigator.share({ files: [file] }).then(function () {
-copied.then(function (ok) {
-if (ok) showToast("シェア文もコピーしました。Xの投稿画面で貼り付けてください");
-});
-}).catch(function (err) {
-if (err && err.name !== "AbortError") { downloadShareImage(); notifySaved(); }
-else copied.then(function (ok) { if (ok) showToast("シェア文をコピーしました"); });
+navigator.share({ files: [file] }).catch(function (err) {
+if (err && err.name !== "AbortError") downloadShareImage();
 });
 } else {
-downloadShareImage(); notifySaved();
+downloadShareImage();
 }
 }, "image/png");
 } else {
-downloadShareImage(); notifySaved();
+downloadShareImage();
 }
 }
 
