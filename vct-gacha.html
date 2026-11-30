@@ -931,10 +931,10 @@
           <div class="cards" id="cards"></div>
           <div class="actions" id="resultActions" hidden>
             <button class="btn-x share-main" id="shareX" type="button">𝕏 この編成をXでシェア</button>
-            <p class="share-note">スマホなど対応環境では、結果画像つきでそのままXに投稿できます。PCなど対応していない環境では、まず結果画像が保存され、続いてXの投稿画面が開きます。保存した画像を投稿画面に添付して投稿してください。投稿文のリンクを開くと、この編成の結果も見られます。</p>
+            <p class="share-note">投稿文のリンクを開くと、この編成の結果も見られます。画像も一緒に投稿したい場合は、先に「結果画像を保存／共有」で画像を保存してから、投稿画面で添付してください。</p>
             <div class="actions-sub">
               <button class="btn-primary" id="againBtn" type="button">もう一度引く</button>
-              <button class="btn-ghost" id="saveImgBtn" type="button">結果を画像で保存</button>
+              <button class="btn-ghost" id="saveImgBtn" type="button">結果画像を保存／共有</button>
             </div>
           </div>
         </section>
@@ -1828,32 +1828,36 @@ a.href = cv.toDataURL("image/png");
 a.click();
 }
 
-/* Share to X: on devices that support Web Share with files (most phones),
-   hand the result image + text straight to the share sheet so it can be
-   posted to the X app with the image attached. Everywhere else, fall back
-   to saving the image first and then opening the X compose screen. */
-function fallbackShare(text) {
-downloadShareImage();
-window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text), "_blank", "noopener");
-}
+/* Share to X: always open the X compose screen directly (intent URL) with
+   the post text and the ?team= result link, on every device. The Web Share
+   API is deliberately NOT used here — on iOS its share sheet does not bring
+   X to the front and tends to drop the post text. */
 function shareToX() {
 if (!state.lastTeam) return;
 var text = shareText(state.lastTeam.team, state.lastTeam.info);
+window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text), "_blank", "noopener");
+}
+
+/* Result image only: on devices that support Web Share with files (most
+   phones) open the share sheet with just the image; everywhere else,
+   download the image so it can be attached manually in the compose screen. */
+function shareImage() {
+if (!state.lastTeam) return;
 var cv = renderShareCanvas();
 if (cv && navigator.share && navigator.canShare) {
 cv.toBlob(function (blob) {
-if (!blob) { fallbackShare(text); return; }
+if (!blob) { downloadShareImage(); return; }
 var file = new File([blob], "vct-dream-team.png", { type: "image/png" });
 if (navigator.canShare({ files: [file] })) {
-navigator.share({ files: [file], text: text }).catch(function (err) {
-if (err && err.name !== "AbortError") fallbackShare(text);
+navigator.share({ files: [file] }).catch(function (err) {
+if (err && err.name !== "AbortError") downloadShareImage();
 });
 } else {
-fallbackShare(text);
+downloadShareImage();
 }
 }, "image/png");
 } else {
-fallbackShare(text);
+downloadShareImage();
 }
 }
 
@@ -1872,7 +1876,7 @@ document.getElementById("result").scrollIntoView({ behavior: reducedMotion ? "au
 }
 drawBtn.addEventListener("click", doDraw);
 document.getElementById("againBtn").addEventListener("click", doDraw);
-document.getElementById("saveImgBtn").addEventListener("click", downloadShareImage);
+document.getElementById("saveImgBtn").addEventListener("click", shareImage);
 document.getElementById("shareX").addEventListener("click", shareToX);
 document.getElementById("openAllBtn").addEventListener("click", openAll);
 
