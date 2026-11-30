@@ -7,7 +7,7 @@
 <script>(function(){try{var t=localStorage.getItem("manalab.theme");if(t!=="dark"&&t!=="light")t="light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
 <link rel="icon" href="data:," />
 <title>振り向き3Dビジュアライザー | ManaLab</title>
-<meta name="description" content="180°振り向きに必要なマウス移動距離を3Dで可視化。VALORANT／Apex／CS2／OW2／Siege対応。ManaLabの無料ツール。"><meta property="og:title" content="振り向き3Dビジュアライザー | ManaLab"><meta property="og:description" content="180°振り向きに必要なマウス移動距離を3Dで可視化。VALORANT／Apex／CS2／OW2／Siege対応。ManaLabの無料ツール。"><meta property="og:type" content="website">
+<meta name="description" content="180°振り向きに必要なマウス移動距離を3Dで可視化。VALORANT／Apex／CS2／OW2／Siege対応。ManaLabの無料ツール。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
@@ -155,10 +155,9 @@
   .gv-strip{position:absolute;top:0;left:0;height:100%;width:200%;display:flex;will-change:transform}
   .gv-world{width:50%;height:100%;position:relative;flex:none;background:var(--gv-world)}
   .gv-world::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:repeating-linear-gradient(90deg,transparent 0 46px,var(--gv-grid) 46px 47px)}
-  .mark{position:absolute;bottom:38px;transform:translateX(-50%);text-align:center}
-  .mark .obj{margin:0 auto 5px;background:#dfe8f5;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+  .mark{position:absolute;top:50%;transform:translate(-50%,-50%);text-align:center}
   .mark .lb{font-family:Archivo,sans-serif;font-weight:900;font-size:12px;color:var(--mark-lb);text-shadow:var(--mark-shadow);letter-spacing:.06em;white-space:nowrap}
-  .mark .dg{font-size:10px;color:var(--mark-dg);font-family:Archivo,sans-serif;font-weight:700}
+  .mark .dg{font-size:11px;color:var(--mark-dg);font-family:Archivo,sans-serif;font-weight:700;margin-top:2px}
   .cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;pointer-events:none;z-index:3}
   .cross::before,.cross::after{content:"";position:absolute;background:#7CFC9A;box-shadow:0 0 3px #000}
   .cross::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%)}
@@ -171,6 +170,9 @@
   .howto{margin-top:16px}
   .howto .card-body{font-size:13.5px;color:var(--muted);line-height:1.9}
   .howto code{background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--accent2);font-family:Archivo,sans-serif;font-size:12.5px}
+  .ad-slot{margin-top:28px;text-align:center}
+  .ad-label{display:block;font-size:10px;letter-spacing:.12em;color:var(--muted2);margin-bottom:6px}
+  .ad-slot>div,.ad-slot iframe{margin:0 auto}
   footer{margin-top:28px;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
   footer p{margin:0;font-size:12px;color:var(--muted2);line-height:1.7}
   .foot-link{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line2);color:var(--text);text-decoration:none;font-weight:800;font-size:13.5px;padding:12px 16px;border-radius:12px}
@@ -319,6 +321,13 @@
     </main>
   </div>
 
+  <div class="ad-slot" aria-label="広告">
+    <span class="ad-label">広告</span>
+    <!-- admax -->
+    <script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
+    <!-- admax -->
+  </div>
+
   <footer id="converter">
     <p>ManaLab ― ゲームまわりの小さなツールを試作しています。<br>このページは試作版です。数値は目安としてご利用ください。</p>
     <a class="foot-link" href="sens.html">⇄ <span>センシ変換ツール</span> ― ゲーム間で感度を換算する</a>
@@ -358,20 +367,20 @@
 
   /* ---------- game view strip ---------- */
   var MARKS = [
-    {deg:0,   lb:"正面 ・ ゲート", w:54,h:44,c:"#dfe8f5"},
-    {deg:45,  lb:"木", w:16,h:52,c:"#7fb069"},
-    {deg:90,  lb:"右 ・ 塔", w:26,h:74,c:"#f2c879"},
-    {deg:135, lb:"看板", w:40,h:26,c:"#e88ca0"},
-    {deg:180, lb:"背後 ・ 倉庫", w:62,h:40,c:"#a9bcd8"},
-    {deg:225, lb:"岩", w:34,h:24,c:"#8d99ae"},
-    {deg:270, lb:"左 ・ 灯台", w:20,h:80,c:"#ff8fa3"},
-    {deg:315, lb:"鳥居", w:44,h:48,c:"#e4572e"}
+    {deg:0,   lb:"正面"},
+    {deg:45,  lb:""},
+    {deg:90,  lb:"右"},
+    {deg:135, lb:""},
+    {deg:180, lb:"背後"},
+    {deg:225, lb:""},
+    {deg:270, lb:"左"},
+    {deg:315, lb:""}
   ];
   function buildWorld(){
     var w=document.createElement("div"); w.className="gv-world";
     MARKS.forEach(function(m){
       var d=document.createElement("div"); d.className="mark"; d.style.left=(m.deg/360*100)+"%";
-      d.innerHTML='<div class="obj" style="width:'+m.w+'px;height:'+m.h+'px;background:'+m.c+'"></div><div class="lb">'+m.lb+'</div><div class="dg">'+m.deg+'°</div>';
+      d.innerHTML=(m.lb ? '<div class="lb">'+m.lb+'</div>' : '')+'<div class="dg">'+m.deg+'°</div>';
       w.appendChild(d);
     });
     return w;
@@ -654,11 +663,5 @@
   setGameView(0);
 })();
 </script>
-<div class="ad-slot" style="margin:28px auto 8px;text-align:center;">
-<p style="font-size:10px;color:#8a93a6;margin:0 0 6px;letter-spacing:.12em;">広告</p>
-<!-- admax -->
-<script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
-<!-- admax -->
-</div>
 </body>
 </html>
