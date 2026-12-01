@@ -882,7 +882,7 @@
         .roster-match.legend, .roster-match.reveal, .roster-match.legend.reveal{ animation:none !important; }
       }
     
-      /* ============ PLAYER PHOTOS (LR/UR, 第1弾) ============ */
+      /* ============ PLAYER PHOTOS (第1弾 LR/UR ＋ 第2弾 SSR/SR) ============ */
       .card{ height:440px; }
       @media (max-width:760px){ .card{ height:430px; } }
       .card.has-trivia{ height:496px; }
@@ -904,6 +904,23 @@
         display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
       }
       .tc-photo .silhouette svg{ width:62%; height:82%; opacity:.85; }
+      /* Gold glitter-dust frame on photo areas (phase 2, revised spec):
+         fine gold particles along the four edges only, never over the
+         face/center. Density by rarity via .gl-* classes (LR densest and
+         brightest, UR standard, SSR sparse, SR none). Slow twinkle. */
+      .tc-glitter{ position:absolute; inset:0; pointer-events:none; }
+      .tc-glitter i{
+        position:absolute; display:block; border-radius:50%;
+        transform:translate(-50%,-50%); opacity:.25;
+        animation: glitterTwinkle 3.2s ease-in-out infinite;
+      }
+      @keyframes glitterTwinkle{
+        0%,100%{ opacity:.2; }
+        50%{ opacity:1; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .tc-glitter i{ animation:none; opacity:.7; }
+      }
     </style>
   </head>
   <body>
@@ -1031,7 +1048,7 @@
       <footer>
         <p>本ツールは非公式ファンメイドです。Riot Gamesおよび各チームとは関係ありません。</p>
         <p>選手データはLiquipedia、vlr.gg等の公開情報と各チームの公式発表をもとに作成しています。</p>
-        <p>選手写真：Liquipedia（撮影：Riot Games等）。写真はLR／UR選手のみ表示しています。</p>
+        <p>選手写真：Liquipedia／Fandom（撮影：Riot Games等）。一部の選手は写真がありません。</p>
         <p>選手の所属やレアリティなど、問題点や気になる点があれば <a href="https://x.com/ManaLab_jp" target="_blank" rel="noopener">X（@ManaLab_jp）</a> まで教えてください。</p>
       </footer>
     </div>
@@ -1107,7 +1124,7 @@
         return player.a;
       }
 
-      /* ===== Player photos (LR/UR only, phase 1) =====
+      /* ===== Player photos (phase 1: LR/UR, phase 2: SSR/SR) =====
          Name -> file under photos/ (self-hosted, resized to 600px wide).
          Players not listed here get the silhouette placeholder so every
          card keeps the same layout. Keep in sync with the OGP core.mjs
@@ -1124,10 +1141,102 @@
         "jawgemo": "jawgemo.jpg", "valyn": "valyn.jpg", "Lar0k": "lar0k.jpg", "ComeBack": "comeback.jpg",
         "dos9": "dos9.jpg", "N4RRATE": "n4rrate.jpg", "t3xture": "t3xture.jpg", "f0rsakeN": "f0rsaken.jpg",
         "something": "something.jpg", "ZmjjKK": "zmjjkk.jpg", "Jinggg": "jinggg.jpg", "CHICHOO": "chichoo.jpg",
-        "Smoggy": "smoggy.jpg", "Kai": "kai.jpg", "whzy": "whzy.jpg", "K1ra": "k1ra.jpg"
+        "Smoggy": "smoggy.jpg", "Kai": "kai.jpg", "whzy": "whzy.jpg", "K1ra": "k1ra.jpg",
+        "Absol": "absol.jpg", "KEN": "ken.jpg", "yatsuka": "yatsuka.jpg", "SSeeS": "ssees.jpg",
+        "Akame": "akame.jpg", "CLZ": "clz.jpg", "Aace": "aace.jpg", "Hals": "hals.jpg",
+        "JoXJo": "joxjo.jpg", "muto": "muto.jpg", "Minty": "minty.jpg", "gyen": "gyen.jpg",
+        "Lakia": "lakia.jpg", "Suggest": "suggest.jpg", "Medusa": "medusa.jpg", "Gwangboong": "gwangboong.jpg",
+        "gray": "gray.jpg", "BRIAN": "brian.jpg", "Yoshiii": "yoshiii.jpg", "Jremy": "jremy.jpg",
+        "Pkm": "pkm.jpg", "MrTenzouEz": "mrtenzouez.jpg", "Xdll": "xdll.jpg", "Seoldam": "seoldam.jpg",
+        "Caedye": "caedye.jpg", "Kippei": "kippei.jpg", "Misaya": "misaya.jpg", "yuran": "yuran.jpg",
+        "TenTen": "tenten.jpg", "popogachi": "popogachi.jpg", "oitaN": "oitan.jpg", "Frxeez": "frxeez.jpg",
+        "kAyle": "kayle.jpg", "SID": "sid.jpg", "Luca": "luca.jpg", "BlackWiz": "blackwiz.jpg",
+        "Esperanza": "esperanza.jpg", "Yowamu": "yowamu.jpg", "bazz": "bazz.jpg", "sakurai": "sakurai.jpg",
+        "NOBITA": "nobita.jpg", "Sayaplayer": "sayaplayer.jpg", "TENNN": "tennn.jpg", "Ask": "ask.jpg",
+        "Anthem": "anthem.jpg", "Jinboong": "jinboong.jpg", "Art": "art.jpg", "Reita": "reita.jpg",
+        "biju": "biju.jpg", "Fisker": "fisker.jpg", "takej": "takej.jpg", "crow": "crow.jpg",
+        "rion": "rion.jpg", "barce": "barce.jpg", "makiba": "makiba.jpg", "neth": "neth.jpg",
+        "GON": "gon.jpg", "trent": "trent.jpg", "leaf": "leaf.jpg", "bang": "bang.jpg",
+        "Asuna": "asuna.jpg", "eeiu": "eeiu.jpg", "keznit": "keznit.jpg", "Shyy": "shyy.jpg",
+        "Mazino": "mazino.jpg", "FNS": "fns.jpg", "ShahZaM": "shahzam.jpg", "skuba": "skuba.jpg",
+        "OXY": "oxy.jpg", "keiko": "keiko.jpg", "canezerra": "canezerra.jpg", "tkzin": "tkzin.jpg",
+        "Darker": "darker.jpg", "DaviH": "davih.jpg", "Sayf": "sayf.jpg", "wo0t": "wo0t.jpg",
+        "MiniBoo": "miniboo.jpg", "benjyfishy": "benjyfishy.jpg", "RieNs": "riens.jpg", "ardiis": "ardiis.jpg",
+        "SUYGETSU": "suygetsu.jpg", "ANGE1": "ange1.jpg", "ScreaM": "scream.jpg", "Jamppi": "jamppi.jpg",
+        "Cloud": "cloud.jpg", "marteen": "marteen.jpg", "BuZz": "buzz.jpg", "stax": "stax.jpg",
+        "iZu": "izu.jpg", "Munchkin": "munchkin.jpg", "Karon": "karon.jpg", "d4v41": "d4v41.jpg",
+        "mindfreak": "mindfreak.jpg", "PatMen": "patmen.jpg", "primmie": "primmie.jpg", "Jemkin": "jemkin.jpg",
+        "Monyet": "monyet.jpg", "xffero": "xffero.jpg", "Kushy": "kushy.jpg", "invy": "invy.jpg",
+        "crashies": "crashies.jpg", "Dambi": "dambi.jpg", "MaKo": "mako.jpg", "HYUNMIN": "hyunmin.jpg",
+        "crazyguy": "crazyguy.jpg", "nobody": "nobody.jpg", "Life": "life.jpg", "vo0kashu": "vo0kashu.jpg",
+        "FengF": "fengf.jpg", "Knight": "knight.jpg", "Yosemite": "yosemite.jpg", "Nicc": "nicc.jpg",
+        "stew": "stew.jpg", "Minny": "minny.jpg", "vora": "vora.jpg", "blowz": "blowz.jpg",
+        "spikeziN": "spikezin.jpg", "Loita": "loita.jpg", "Rosé": "rose.jpg", "yetujey": "yetujey.jpg",
+        "batujnax": "batujnax.jpg", "hezacoil": "hezacoil.jpg", "Ruxic": "ruxic.jpg", "kozzy": "kozzy.jpg",
+        "MAGNUM": "magnum.jpg", "LewN": "lewn.jpg", "avez": "avez.jpg", "kamo": "kamo.jpg",
+        "GSR": "gsr.jpg", "PROFEK": "profek.jpg", "Sayonara": "sayonara.jpg", "Ray": "ray.jpg",
+        "seph1roth": "seph1roth.jpg", "killua": "killua.jpg", "JitBoyS": "jitboys.jpg", "Shr1mp": "shr1mp.jpg",
+        "f4ngeer": "f4ngeer.jpg", "Spring": "spring.jpg", "nephh": "nephh.jpg", "alvinboy": "alvinboy.jpg",
+        "Jieni7": "jieni7.jpg", "SiuFatBB": "siufatbb.jpg", "splash": "splash.jpg", "slowly": "slowly.jpg",
+        "Satoshi": "satoshi.jpg", "happywei": "happywei.jpg", "WsLeo": "wsleo.jpg"
       };
       var SILHOUETTE_SVG = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="34" r="17" fill="#8b96b0"/><path d="M14 100c2-24 16-36 36-36s34 12 36 36z" fill="#8b96b0"/></svg>';
       function photoFileFor(player) { return PHOTO_FILES[player.n] || null; }
+      /* Glitter frame for photo cards (photo only, never on
+         silhouettes). Fine particles along the four edges of the photo
+         area itself (percent positions inside .tc-photo, so the frame
+         always hugs the photo edges); the center stays clear.
+         Colors by rarity: LR platinum + rainbow mix, UR gold, SSR
+         silver. Counts: LR: 46, UR: 34, SSR: 18, SR: 0. */
+      var GLITTER_COUNT = { LR: 46, UR: 34, SSR: 18, SR: 0 };
+      var GLITTER_PALETTES = {
+        LR: ["#f7f3e3", "#efe9d6", "#ffffff", "#e3dcc4", "#faf6ea"],
+        UR: ["#ffd76a", "#f6c453", "#ffe9a8", "#fff3c4", "#e8b93e"],
+        SSR: ["#eef0f3", "#c9ced6", "#f7f8fa", "#aeb6c2", "#dde1e8"]
+      };
+      var GLITTER_RAINBOW = ["#ff3d68", "#ff9f1c", "#3ddc84", "#3da9fc", "#b13dfc"];
+      var GLITTER_GLOW = { LR: "rgba(245,240,220,.6)", UR: "rgba(255,215,106,.6)", SSR: "rgba(215,220,230,.55)" };
+      function glitterColorFor(q, i) {
+        if (q === "LR" && i % 5 === 4) return GLITTER_RAINBOW[Math.floor(i / 5) % GLITTER_RAINBOW.length];
+        var pal = GLITTER_PALETTES[q] || GLITTER_PALETTES.UR;
+        return pal[i % pal.length];
+      }
+      function glitterRand(seed) {
+        var x = seed % 2147483647;
+        if (x <= 0) x += 2147483646;
+        return function () { x = (x * 48271) % 2147483647; return (x - 1) / 2147483646; };
+      }
+      function addGlitter(wrap, player) {
+        var count = GLITTER_COUNT[player.q] || 0;
+        if (!count) return;
+        var seed = 7;
+        for (var ci = 0; ci < player.n.length; ci++) seed = (seed * 31 + player.n.charCodeAt(ci)) % 1000003;
+        var rand = glitterRand(seed + 11);
+        var layer = document.createElement("div");
+        layer.className = "tc-glitter gl-" + player.q;
+        layer.setAttribute("aria-hidden", "true");
+        for (var gi = 0; gi < count; gi++) {
+          var t = (gi + 0.5) / count * 400;
+          var edge = Math.floor(t / 100), frac = (t % 100) / 100;
+          var gx, gy;
+          if (edge === 0) { gx = frac * 100; gy = rand() * rand() * 8; }
+          else if (edge === 1) { gx = 100 - rand() * rand() * 6; gy = frac * 100; }
+          else if (edge === 2) { gx = 100 - frac * 100; gy = 100 - rand() * rand() * 8; }
+          else { gx = rand() * rand() * 6; gy = 100 - frac * 100; }
+          var dot = document.createElement("i");
+          var size = 2 + rand() * 2.4 + (player.q === "LR" && gi % 6 === 0 ? 1 : 0);
+          dot.style.left = gx.toFixed(1) + "%";
+          dot.style.top = gy.toFixed(1) + "%";
+          dot.style.width = size.toFixed(1) + "px";
+          dot.style.height = size.toFixed(1) + "px";
+          dot.style.background = glitterColorFor(player.q, gi);
+          if (size >= 3) dot.style.boxShadow = "0 0 5px 1px " + (GLITTER_GLOW[player.q] || GLITTER_GLOW.UR);
+          dot.style.animationDelay = (rand() * 3).toFixed(2) + "s";
+          dot.style.animationDuration = (2.4 + rand() * 1.8).toFixed(2) + "s";
+          layer.appendChild(dot);
+        }
+        wrap.appendChild(layer);
+      }
       /* Preloaded Image objects for the share canvas (same URLs as the
          card <img> elements, so they are usually already cached). */
       var PHOTO_IMGS = {};
@@ -1834,6 +1943,7 @@ if (photoFile) {
     photoWrap.innerHTML = '<div class="silhouette">' + SILHOUETTE_SVG + "</div>";
   });
   photoWrap.appendChild(photoImg);
+  addGlitter(photoWrap, m.player);
 } else {
   photoWrap.innerHTML = '<div class="silhouette">' + SILHOUETTE_SVG + "</div>";
 }
@@ -1986,6 +2096,42 @@ while (list.children.length > 10) list.removeChild(list.lastChild);
 }
 
 /* ===== Share image (dark theme, fixed) ===== */
+/* Fine glitter dust along the edges of the share-image photo
+   thumbs (static image, so no twinkle). Photo only; the center stays
+   clear. Colors: LR platinum + rainbow mix, UR gold, SSR silver.
+   Counts: LR: 36, UR: 28, SSR: 14, SR: none. */
+function drawPhotoGlitter(ctx, px, py, q) {
+  var count = { LR: 36, UR: 28, SSR: 14, SR: 0 }[q] || 0;
+  if (!count) return;
+  var palettes = {
+    LR: ["#f7f3e3", "#efe9d6", "#ffffff", "#e3dcc4", "#faf6ea"],
+    UR: ["#ffd76a", "#f6c453", "#ffe9a8", "#fff3c4", "#e8b93e"],
+    SSR: ["#eef0f3", "#c9ced6", "#f7f8fa", "#aeb6c2", "#dde1e8"]
+  };
+  var rainbow = ["#ff3d68", "#ff9f1c", "#3ddc84", "#3da9fc", "#b13dfc"];
+  var pal = palettes[q] || palettes.UR;
+  var x = 987654321;
+  function rand() { x = (x * 48271) % 2147483647; return (x - 1) / 2147483646; }
+  var W = 64, H = 48, per = 2 * (W + H);
+  ctx.save();
+  for (var i = 0; i < count; i++) {
+    var t = (i + 0.5) / count * per, gx, gy;
+    if (t < W) { gx = px + t; gy = py + rand() * rand() * 4; }
+    else if (t < W + H) { gx = px + W - rand() * rand() * 3.5; gy = py + (t - W); }
+    else if (t < 2 * W + H) { gx = px + W - (t - W - H); gy = py + H - rand() * rand() * 4; }
+    else { gx = px + rand() * rand() * 3.5; gy = py + H - (t - 2 * W - H); }
+    var r = 0.7 + rand() * 1 + (q === "LR" && i % 6 === 0 ? 0.5 : 0);
+    ctx.fillStyle = (q === "LR" && i % 5 === 4) ? rainbow[Math.floor(i / 5) % rainbow.length] : pal[i % pal.length];
+    if (i % 7 === 0) {
+      ctx.globalAlpha = 0.16;
+      ctx.beginPath(); ctx.arc(gx, gy, r * 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 0.5 + rand() * 0.5;
+    ctx.beginPath(); ctx.arc(gx, gy, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
 function renderShareCanvas() {
 if (!state.lastTeam) return null;
 var team = state.lastTeam.team, info = state.lastTeam.info;
@@ -2079,7 +2225,7 @@ ctx.fillStyle = RAR_COLORS[q] || "#98a1af";
 ctx.fillRect(56, y, 8, 58);
 ctx.font = "900 26px sans-serif";
 ctx.fillText(q, 84, y + 39);
-/* Photo thumb (LR/UR) or silhouette, 64x48 at x=140..204, name starts at 220. */
+/* Photo thumb (with gold glitter frame) or silhouette, 64x48 at x=140..204, name starts at 220. */
 (function () {
   var px = 140, py = y + 5, pw = 64, ph = 48;
   var pimg = PHOTO_IMGS[m.player.n];
@@ -2096,6 +2242,7 @@ ctx.fillText(q, 84, y + 39);
     ctx.beginPath(); ctx.arc(px + pw / 2, py + 17, 9, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(px + pw / 2, py + 52, 20, Math.PI, Math.PI * 2); ctx.fill();
   }
+  if (pimg && pimg.complete && pimg.naturalWidth > 0) drawPhotoGlitter(ctx, px, py, q);
   ctx.restore();
 })();
 ctx.fillStyle = "#eef0f3";
