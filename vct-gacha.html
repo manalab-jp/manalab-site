@@ -881,6 +881,29 @@
       @media (prefers-reduced-motion: reduce){
         .roster-match.legend, .roster-match.reveal, .roster-match.legend.reveal{ animation:none !important; }
       }
+    
+      /* ============ PLAYER PHOTOS (LR/UR, 第1弾) ============ */
+      .card{ height:440px; }
+      @media (max-width:760px){ .card{ height:430px; } }
+      .card.has-trivia{ height:496px; }
+      @media (max-width:760px){ .card.has-trivia{ height:486px; } }
+      .tc-photo{
+        position:relative; z-index:1; flex:0 0 auto;
+        margin-top:8px; border-radius:10px; overflow:hidden;
+        aspect-ratio: 4 / 3; width:100%;
+        border:1px solid color-mix(in srgb, var(--chip) 55%, transparent);
+        background: linear-gradient(160deg, #2a3350, #171d33);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+      }
+      .tc-photo img{
+        width:100%; height:100%; display:block;
+        object-fit:cover; object-position: center 18%;
+      }
+      .tc-photo .silhouette{
+        position:absolute; inset:0;
+        display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+      }
+      .tc-photo .silhouette svg{ width:62%; height:82%; opacity:.85; }
     </style>
   </head>
   <body>
@@ -1008,6 +1031,7 @@
       <footer>
         <p>本ツールは非公式ファンメイドです。Riot Gamesおよび各チームとは関係ありません。</p>
         <p>選手データはLiquipedia、vlr.gg等の公開情報と各チームの公式発表をもとに作成しています。</p>
+        <p>選手写真：Liquipedia（撮影：Riot Games等）。写真はLR／UR選手のみ表示しています。</p>
         <p>選手の所属やレアリティなど、問題点や気になる点があれば <a href="https://x.com/ManaLab_jp" target="_blank" rel="noopener">X（@ManaLab_jp）</a> まで教えてください。</p>
       </footer>
     </div>
@@ -1081,6 +1105,38 @@
           return note.agents.map(function (a) { return a.name; }).join(" / ");
         }
         return player.a;
+      }
+
+      /* ===== Player photos (LR/UR only, phase 1) =====
+         Name -> file under photos/ (self-hosted, resized to 600px wide).
+         Players not listed here get the silhouette placeholder so every
+         card keeps the same layout. Keep in sync with the OGP core.mjs
+         PHOTO_FILES map. */
+      var PHOTO_FILES = {
+        "Laz": "laz.jpg", "aspas": "aspas.jpg", "Chronicle": "chronicle.jpg", "TenZ": "tenz.jpg",
+        "eKo": "eko.jpg", "SyouTa": "syouta.jpg", "Meiy": "meiy.jpg", "SugarZ3ro": "sugarz3ro.jpg",
+        "Dep": "dep.jpg", "Meteor": "meteor.jpg", "zekken": "zekken.jpg", "yay": "yay.jpg",
+        "Demon1": "demon1.jpg", "Ethan": "ethan.jpg", "s0m": "s0m.jpg", "Cryocells": "cryocells.jpg",
+        "Saadhak": "saadhak.jpg", "Less": "less.jpg", "mada": "mada.jpg", "brawk": "brawk.jpg",
+        "johnqt": "johnqt.jpg", "erde": "erde.jpg", "lukxo": "lukxo.jpg", "Timotino": "timotino.jpg",
+        "Neon": "neon.jpg", "Alfajer": "alfajer.jpg", "Leo": "leo.jpg", "Derke": "derke.jpg",
+        "nAts": "nats.jpg", "cNed": "cned.jpg", "Boaster": "boaster.jpg", "kaajak": "kaajak.jpg",
+        "jawgemo": "jawgemo.jpg", "valyn": "valyn.jpg", "Lar0k": "lar0k.jpg", "ComeBack": "comeback.jpg",
+        "dos9": "dos9.jpg", "N4RRATE": "n4rrate.jpg", "t3xture": "t3xture.jpg", "f0rsakeN": "f0rsaken.jpg",
+        "something": "something.jpg", "ZmjjKK": "zmjjkk.jpg", "Jinggg": "jinggg.jpg", "CHICHOO": "chichoo.jpg",
+        "Smoggy": "smoggy.jpg", "Kai": "kai.jpg", "whzy": "whzy.jpg", "K1ra": "k1ra.jpg"
+      };
+      var SILHOUETTE_SVG = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="34" r="17" fill="#8b96b0"/><path d="M14 100c2-24 16-36 36-36s34 12 36 36z" fill="#8b96b0"/></svg>';
+      function photoFileFor(player) { return PHOTO_FILES[player.n] || null; }
+      /* Preloaded Image objects for the share canvas (same URLs as the
+         card <img> elements, so they are usually already cached). */
+      var PHOTO_IMGS = {};
+      function preloadPhoto(player) {
+        var f = photoFileFor(player);
+        if (!f || PHOTO_IMGS[player.n]) return;
+        var img = new Image();
+        img.src = "photos/" + f;
+        PHOTO_IMGS[player.n] = img;
       }
 
       /* ===== Off-role trivia (verified data only) =====
@@ -1764,7 +1820,25 @@ var teamUnits = 0;
 for (var ti = 0; ti < m.player.t.length; ti++) teamUnits += m.player.t.charCodeAt(ti) > 255 ? 1 : 0.55;
 if (teamUnits * 12 > 100) teamEl.style.fontSize = Math.max(8, Math.floor(100 / teamUnits)) + "px";
 teamWrap.appendChild(teamEl);
-frame.appendChild(topRow); frame.appendChild(orn); frame.appendChild(name); frame.appendChild(stars); frame.appendChild(teamWrap);
+frame.appendChild(topRow);
+var photoWrap = document.createElement("div");
+photoWrap.className = "tc-photo";
+var photoFile = photoFileFor(m.player);
+if (photoFile) {
+  preloadPhoto(m.player);
+  var photoImg = document.createElement("img");
+  photoImg.src = "photos/" + photoFile;
+  photoImg.alt = "";
+  photoImg.loading = "lazy";
+  photoImg.addEventListener("error", function () {
+    photoWrap.innerHTML = '<div class="silhouette">' + SILHOUETTE_SVG + "</div>";
+  });
+  photoWrap.appendChild(photoImg);
+} else {
+  photoWrap.innerHTML = '<div class="silhouette">' + SILHOUETTE_SVG + "</div>";
+}
+frame.appendChild(photoWrap);
+frame.appendChild(orn); frame.appendChild(name); frame.appendChild(stars); frame.appendChild(teamWrap);
 var triviaText = offRoleText(m.player, m.role);
 if (triviaText) {
 card.classList.add("has-trivia");
@@ -1915,6 +1989,7 @@ while (list.children.length > 10) list.removeChild(list.lastChild);
 function renderShareCanvas() {
 if (!state.lastTeam) return null;
 var team = state.lastTeam.team, info = state.lastTeam.info;
+team.forEach(function (m) { preloadPhoto(m.player); });
 var cv = document.getElementById("shareCanvas");
 var ctx = cv.getContext("2d");
 var W = 1200, H = 700;
@@ -2004,6 +2079,25 @@ ctx.fillStyle = RAR_COLORS[q] || "#98a1af";
 ctx.fillRect(56, y, 8, 58);
 ctx.font = "900 26px sans-serif";
 ctx.fillText(q, 84, y + 39);
+/* Photo thumb (LR/UR) or silhouette, 64x48 at x=140..204, name starts at 220. */
+(function () {
+  var px = 140, py = y + 5, pw = 64, ph = 48;
+  var pimg = PHOTO_IMGS[m.player.n];
+  ctx.save();
+  ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip();
+  if (pimg && pimg.complete && pimg.naturalWidth > 0) {
+    var scale = Math.max(pw / pimg.naturalWidth, ph / pimg.naturalHeight);
+    var sw = pw / scale, sh = ph / scale;
+    var sx = (pimg.naturalWidth - sw) / 2, sy = (pimg.naturalHeight - sh) * 0.18;
+    ctx.drawImage(pimg, sx, sy, sw, sh, px, py, pw, ph);
+  } else {
+    ctx.fillStyle = "#232a45"; ctx.fillRect(px, py, pw, ph);
+    ctx.fillStyle = "#66718c";
+    ctx.beginPath(); ctx.arc(px + pw / 2, py + 17, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(px + pw / 2, py + 52, 20, Math.PI, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+})();
 ctx.fillStyle = "#eef0f3";
 var nameMaxW = 560 - 220 - 20;
 var nameSize = 30;
