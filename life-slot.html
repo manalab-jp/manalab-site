@@ -4206,6 +4206,9 @@ var shareBlob = null, shareUrl = null;
 function loadImg(src) {
 return new Promise(function (res, rej) {
 var im = new Image();
+/* Canvas汚染防止: 外部CDN画像はCORSモードで読み込む。crossOriginなしで描画すると
+   canvasがtaintedになり toBlob が SecurityError で失敗する (valorant-api.com は ACAO:* を返す) */
+im.crossOrigin = "anonymous";
 im.onload = function () { res(im);};
 im.onerror = rej;
 im.src = src;
@@ -4320,7 +4323,7 @@ x.fillStyle = "#ffffff"; x.font = "800 36px " + FN;
 x.fillText(String(a.v), 850, ay + 36);
 ay += 62;
 });
-y += 330;
+y += 36 + abilRows.length * 62 + 16;
 // ⑤ 経歴
 x.strokeStyle = "rgba(183,198,226,0.2)";
 x.beginPath(); x.moveTo(64, y); x.lineTo(W - 64, y); x.stroke();
@@ -4374,8 +4377,9 @@ while (x.measureText(afterTxt).width > W - 128 && afterTxt.length > 4) afterTxt 
 x.fillText(afterTxt, 64, y);
 x.fillStyle = "#5f708f"; x.font = "600 22px " + F;
 x.fillText("VALORANT人生スロット｜ManaLab（非公式ファンメイド）", 64, H - 52);
-return new Promise(function (res) {
+return new Promise(function (res, rej) {
 cv.toBlob(function (b) {
+if (!b) { rej(new Error("toBlob returned null")); return; }
 shareBlob = b;
 shareUrl = URL.createObjectURL(b);
 res({ blob: b, url: shareUrl});
@@ -4384,14 +4388,19 @@ res({ blob: b, url: shareUrl});
 }
 
 $("saveBtn").addEventListener("click", async function () {
+try {
 var out = await drawShareImage();
 var a = document.createElement("a");
 a.href = out.url;
 a.download = "valorant-jinsei-slot.png";
 document.body.appendChild(a); a.click(); a.remove();
 $("shareNote").textContent = "結果画像を保存しました。";
+} catch (e) {
+$("shareNote").textContent = "画像の生成に失敗しました。もう一度お試しください。";
+}
 });
 $("shareImgBtn").addEventListener("click", async function () {
+try {
 var out = await drawShareImage();
 var file = new File([out.blob], "valorant-jinsei-slot.png", { type: "image/png"});
 if (navigator.canShare && navigator.canShare({ files: [file]})) {
@@ -4402,11 +4411,14 @@ a.href = out.url; a.download = "valorant-jinsei-slot.png";
 document.body.appendChild(a); a.click(); a.remove();
 $("shareNote").textContent = "この環境では共有シートが使えないため、画像を保存しました。";
 }
+} catch (e) {
+$("shareNote").textContent = "画像の生成に失敗しました。もう一度お試しください。";
+}
 });
 $("shareBtn").addEventListener("click", function () {
 var r = G.result;
 var url = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(r.share) +
-"&url=" + encodeURIComponent("https://manazzi.github.io/manalab-site/");
+"&url=" + encodeURIComponent("https://manalab-jp.github.io/manalab-site/life-slot.html");
 window.open(url, "_blank", "noopener");
 });
 
