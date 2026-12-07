@@ -8,7 +8,6 @@
 <script>(function(){try{var t=localStorage.getItem("manalab.theme");if(t!=="dark"&&t!=="light")t="light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
 <link rel="icon" href="data:," />
 <title>振り向き3Dビジュアライザー | ManaLab</title>
-<meta name="description" content="180°振り向きに必要なマウス移動距離を3Dで可視化。VALORANT／Apex／CS2／OW2／Siege対応。ManaLabの無料ツール。">
 <meta property="og:title" content="振り向き3Dビジュアライザー | ManaLab">
 <meta property="og:description" content="180°振り向きに必要なマウス移動距離を3Dで可視化。VALORANT／Apex／CS2／OW2／Siege対応。ManaLabの無料ツール。">
 <meta property="og:type" content="website">
@@ -16,47 +15,68 @@
 <meta property="og:image" content="https://manalab-jp.github.io/manalab-site/ogp-turn-3d.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://manalab-jp.github.io/manalab-site/ogp-turn-3d.png">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <style>
   :root{
     color-scheme:light;
-    --bg:#eef6fa; --bg-grad:linear-gradient(180deg,#e3f2f8 0%,#f4fafc 460px,#f7fbfd 100%);
-    --panel:rgba(255,255,255,.88); --panel2:#eaf6fa; --line:#8fd4e8; --line2:#57bcd9;
-    --text:#1c2434; --muted:#4d5f78; --muted2:#7186a0;
-    --accent:#ff4655; --accent-main:#0799bd; --accent2:#067d99; --teal:#0787a5; --danger:#e11d48; --ok:#059669;
-    --point:#ff4655; --holo:#22b8d8; --holo-soft:rgba(34,184,216,.14);
-    --header-bg:rgba(255,255,255,.92); --input-bg:rgba(240,250,253,.9); --pad-on-bg:#e2f6fc; --pad-on-border:#0799bd;
-    --stat-main-bg:linear-gradient(180deg,#e8f9fd,rgba(255,255,255,.94)); --stat-main-border:#38b6d6;
-    --scene-bg:#dff3f9; --overlay-bg:rgba(255,255,255,.92); --overlay-text:#1c2434;
-    --warn-bg:#fff1f2; --warn-border:#f3b8c1; --warn-text:#7f1d2d; --warn-b:#5f1220;
-    --code-bg:#e6f5fa; --shadow:0 8px 28px rgba(23,90,110,.10);
-    --btn-bg:linear-gradient(135deg,#17b9dc,#0790b5); --btn-text:#ffffff; --btn-hover:linear-gradient(135deg,#2ec6e8,#0aa0c4);
-    --chip-on-bg:#0799bd; --chip-on-text:#ffffff; --band-on-bg:#17b9dc; --band-on-text:#ffffff;
+    --bg:#93d3f3; --bg-grad:linear-gradient(158deg,#d3f0fc 0%,#93d3f3 36%,#63aae8 72%,#4b8bd2 100%);
+    --panel:linear-gradient(135deg,rgba(255,255,255,.60),rgba(255,255,255,.30)); --panel2:rgba(255,255,255,.42); --line:rgba(255,255,255,.72); --line2:rgba(255,255,255,.8);
+    --text:#0e2f42; --muted:rgba(14,47,66,.74); --muted2:rgba(14,47,66,.55);
+    --accent:#0284c7; --accent-main:#0284c7; --accent2:#0369a1; --teal:#0284c7; --danger:#e11d48; --ok:#059669;
+    --point:#0284c7; --holo:#38bdf8; --holo-soft:rgba(2,132,199,.14);
+    --accent-grad:linear-gradient(135deg,#38bdf8,#0284c7); --accent-soft:rgba(2,132,199,.14);
+    --glass-bg:linear-gradient(135deg,rgba(255,255,255,.60),rgba(255,255,255,.30));
+    --glass-border:rgba(255,255,255,.72); --glass-hi:rgba(255,255,255,.9); --glass-spot:rgba(255,255,255,.35);
+    --field-bg:rgba(255,255,255,.55); --field-border:rgba(255,255,255,.8); --chip-bg:rgba(255,255,255,.42); --track:rgba(14,47,66,.18);
+    --pill-bg:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,.14));
+    --glass-control-bg:linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,.18));
+    --wallpaper:
+      radial-gradient(55% 42% at 12% -4%,rgba(255,255,255,.65),rgba(255,255,255,0) 60%),
+      radial-gradient(46% 38% at 92% 10%,rgba(186,230,253,.55),rgba(186,230,253,0) 62%),
+      radial-gradient(60% 50% at 78% 96%,rgba(56,130,246,.35),rgba(56,130,246,0) 65%),
+      linear-gradient(158deg,#d3f0fc 0%,#93d3f3 36%,#63aae8 72%,#4b8bd2 100%);
+    --header-bg:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.12)); --input-bg:rgba(255,255,255,.55); --pad-on-bg:rgba(2,132,199,.14); --pad-on-border:#0284c7;
+    --stat-main-bg:linear-gradient(135deg,rgba(255,255,255,.66),rgba(255,255,255,.32)); --stat-main-border:rgba(255,255,255,.72);
+    --scene-bg:#dff3f9; --overlay-bg:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,.14)); --overlay-text:#0e2f42;
+    --warn-bg:linear-gradient(135deg,rgba(255,241,240,.75),rgba(255,228,224,.5)); --warn-border:rgba(220,38,38,.45); --warn-text:#8f1d1d; --warn-b:#8f1d1d;
+    --code-bg:rgba(255,255,255,.55); --shadow:0 20px 44px rgba(23,78,116,.20);
+    --btn-bg:linear-gradient(135deg,#38bdf8,#0284c7); --btn-text:#ffffff; --btn-hover:linear-gradient(135deg,#4cc3f7,#0a97d8);
+    --chip-on-bg:linear-gradient(135deg,#38bdf8,#0284c7); --chip-on-text:#ffffff; --band-on-bg:linear-gradient(135deg,#38bdf8,#0284c7); --band-on-text:#ffffff;
     --gv-world:linear-gradient(180deg,#9fdcf2 0%,#d8f3fb 46%,#7fb6c9 47%,#b9d9e4 100%);
-    --gv-grid:rgba(7,90,110,.16); --mark-lb:#12303e; --mark-shadow:0 1px 3px rgba(255,255,255,.8); --mark-dg:#06718c;
-    --hud-bg:rgba(255,255,255,.9); --hud-b:#1c2434; --cap-bg:rgba(255,255,255,.88); --cap-text:#31556b;
-    --radius:14px;
+    --gv-grid:rgba(7,90,110,.16); --mark-lb:#12303e; --mark-shadow:0 1px 3px rgba(255,255,255,.8); --mark-dg:#0369a1;
+    --hud-bg:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,.14)); --hud-b:#0e2f42; --cap-bg:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,.14)); --cap-text:rgba(14,47,66,.74);
+    --radius:24px; --ease-spring:cubic-bezier(0.34,1.56,0.64,1);
   }
   [data-theme="dark"]{
     color-scheme:dark;
-    --bg:#0b0e13; --bg-grad:#0b0e13;
-    --panel:#131824; --panel2:#171e2e; --line:#263047; --line2:#33405e;
-    --text:#eef2f8; --muted:#9aa8bd; --muted2:#6f7f96;
-    --accent:#ff4655; --accent-main:#ff6a3d; --accent2:#ffb03d; --teal:#2dd4bf; --danger:#ff4757; --ok:#34d399;
-    --point:#ff6a3d; --holo:#2dd4bf; --holo-soft:rgba(45,212,191,.12);
-    --btn-bg:#ff6a3d; --btn-text:#1a120b; --btn-hover:#ff7d55;
-    --chip-on-bg:#ff6a3d; --chip-on-text:#17110b; --band-on-bg:#ffb03d; --band-on-text:#17110b;
-    --header-bg:#0d1119; --input-bg:#0d1220; --pad-on-bg:#221610; --pad-on-border:#ff6a3d;
-    --stat-main-bg:linear-gradient(180deg,#1d1712,#151824); --stat-main-border:#5a3423;
-    --scene-bg:#090c11; --overlay-bg:rgba(9,12,17,.82); --overlay-text:#eef2f8;
-    --warn-bg:#2a1215; --warn-border:#5c232a; --warn-text:#ffb4ba; --warn-b:#ffffff;
-    --code-bg:#0d1220; --shadow:none;
+    --bg:#131038; --bg-grad:linear-gradient(158deg,#0a0f2e 0%,#131038 44%,#1d1445 76%,#0e0926 100%);
+    --panel:linear-gradient(135deg,rgba(52,56,84,.52),rgba(13,15,27,.46)); --panel2:rgba(255,255,255,.08); --line:rgba(255,255,255,.20); --line2:rgba(255,255,255,.22);
+    --text:#eef3fa; --muted:rgba(226,234,245,.78); --muted2:rgba(226,234,245,.55);
+    --accent:#fb923c; --accent-main:#fb923c; --accent2:#fdba74; --teal:#fdba74; --danger:#ff4757; --ok:#34d399;
+    --point:#fb923c; --holo:#fb923c; --holo-soft:rgba(251,146,60,.16);
+    --accent-grad:linear-gradient(135deg,#fdba74,#ea580c); --accent-soft:rgba(251,146,60,.16);
+    --glass-bg:linear-gradient(135deg,rgba(52,56,84,.52),rgba(13,15,27,.46));
+    --glass-border:rgba(255,255,255,.20); --glass-hi:rgba(255,255,255,.18); --glass-spot:rgba(255,255,255,.12);
+    --field-bg:rgba(255,255,255,.09); --field-border:rgba(255,255,255,.22); --chip-bg:rgba(255,255,255,.08); --track:rgba(226,234,245,.22);
+    --pill-bg:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+    --glass-control-bg:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+    --wallpaper:
+      radial-gradient(50% 40% at 88% -4%,rgba(129,92,246,.38),rgba(129,92,246,0) 62%),
+      radial-gradient(52% 42% at 6% 16%,rgba(37,78,168,.42),rgba(37,78,168,0) 64%),
+      radial-gradient(60% 50% at 70% 105%,rgba(76,29,149,.35),rgba(76,29,149,0) 65%),
+      linear-gradient(158deg,#0a0f2e 0%,#131038 44%,#1d1445 76%,#0e0926 100%);
+    --btn-bg:linear-gradient(135deg,#fdba74,#ea580c); --btn-text:#ffffff; --btn-hover:linear-gradient(135deg,#fec58a,#f06a0d);
+    --chip-on-bg:linear-gradient(135deg,#fdba74,#ea580c); --chip-on-text:#ffffff; --band-on-bg:linear-gradient(135deg,#fdba74,#ea580c); --band-on-text:#ffffff;
+    --header-bg:linear-gradient(135deg,rgba(40,44,70,.42),rgba(10,12,24,.34)); --input-bg:rgba(255,255,255,.09); --pad-on-bg:rgba(251,146,60,.16); --pad-on-border:#fb923c;
+    --stat-main-bg:linear-gradient(135deg,rgba(52,56,84,.58),rgba(13,15,27,.50)); --stat-main-border:rgba(255,255,255,.20);
+    --scene-bg:#090c11; --overlay-bg:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05)); --overlay-text:#eef3fa;
+    --warn-bg:linear-gradient(135deg,rgba(80,24,24,.55),rgba(50,14,14,.45)); --warn-border:rgba(248,113,113,.5); --warn-text:#fecaca; --warn-b:#ffffff;
+    --code-bg:rgba(255,255,255,.09); --shadow:0 20px 44px rgba(0,0,0,.45);
     --gv-world:linear-gradient(180deg,#1b2a44 0%,#27405f 46%,#101623 47%,#0c1119 100%);
     --gv-grid:rgba(255,255,255,.05); --mark-lb:#ffffff; --mark-shadow:0 1px 4px #000; --mark-dg:#ffd9a8;
-    --hud-bg:rgba(6,9,14,.8); --hud-b:#ffffff; --cap-bg:rgba(6,9,14,.7); --cap-text:#aebdd2;
+    --hud-bg:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05)); --hud-b:#ffffff; --cap-bg:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05)); --cap-text:rgba(226,234,245,.78);
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg-grad);background-color:var(--bg);color:var(--text);font-family:"Noto Sans JP",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -188,33 +208,81 @@
   .foot-link:hover{border-color:var(--teal)}
   .foot-link span{color:var(--teal)}
 
-  /* ===== LIGHT : SAO system-window / hologram ===== */
-  [data-theme="light"] body{background-image:linear-gradient(rgba(34,184,216,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(34,184,216,.05) 1px,transparent 1px);background-size:44px 44px}
-  [data-theme="light"] header{box-shadow:0 1px 0 rgba(34,184,216,.35),0 6px 24px rgba(34,184,216,.10);backdrop-filter:blur(8px)}
-  [data-theme="light"] .card,[data-theme="light"] .stat{
-    border-color:#6fcbe2;
-    box-shadow:0 0 0 1px rgba(111,203,226,.28),0 0 22px rgba(56,189,248,.13),var(--shadow);
-    background-image:
-      linear-gradient(var(--holo),var(--holo)),linear-gradient(var(--holo),var(--holo)),
-      linear-gradient(var(--holo),var(--holo)),linear-gradient(var(--holo),var(--holo)),
-      linear-gradient(var(--holo),var(--holo)),linear-gradient(var(--holo),var(--holo)),
-      linear-gradient(var(--holo),var(--holo)),linear-gradient(var(--holo),var(--holo));
-    background-repeat:no-repeat;
-    background-size:16px 2px,2px 16px,16px 2px,2px 16px,16px 2px,2px 16px,16px 2px,2px 16px;
-    background-position:left 6px top 6px,left 6px top 6px,right 6px top 6px,right 6px top 6px,left 6px bottom 6px,left 6px bottom 6px,right 6px bottom 6px,right 6px bottom 6px;
+  /* ===== Liquid Glass（ガラス試作と同一の質感） ===== */
+  html{background:transparent}
+  body{background:transparent;min-height:100vh}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--wallpaper);transition:opacity .4s}
+  [data-theme="light"] body{background-color:#6db1e4}
+  [data-theme="dark"] body{background-color:#131038}
+
+  /* ガラスのナビバー */
+  header{position:sticky;top:0;z-index:50;background:var(--header-bg);border-bottom:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-hi),0 10px 30px rgba(10,40,70,.12);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+  .head-in{padding-top:10px;padding-bottom:10px}
+  .brand-mark{background:var(--accent-grad);color:#ffffff;border:1px solid rgba(255,255,255,.55);border-radius:12px;box-shadow:inset 0 1px 0 var(--glass-hi),0 6px 16px rgba(15,50,80,.18);text-shadow:0 1px 2px rgba(0,0,0,.18)}
+  .brand-name span{color:var(--accent2)}
+
+  /* ガラスパネル（カード／統計）＋ポインター追従ハイライト */
+  .card,.stat{position:relative;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--radius);box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -14px 28px rgba(255,255,255,.05),var(--shadow);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+  .stat{overflow:hidden}
+  .card::before,.stat::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),var(--glass-spot),rgba(255,255,255,0) 65%);opacity:0;transition:opacity .35s ease;z-index:0}
+  .card:hover::before,.stat:hover::before{opacity:1}
+  .card>*,.stat>*{position:relative;z-index:1}
+  .card-head span{color:var(--accent2)}
+  .stat.main{border-color:var(--glass-border);background:var(--stat-main-bg)}
+  .stat.main .v{color:var(--accent2)}
+
+  /* ガラスピル（ヘッダー／フッターの操作要素） */
+  .head-link,.theme-toggle,.foot-link{background:var(--pill-bg);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-hi),0 8px 20px rgba(15,50,80,.14);backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%);transition:transform .45s var(--ease-spring),border-color .2s ease,box-shadow .3s ease}
+  .head-link:hover,.theme-toggle:hover,.foot-link:hover{transform:translateY(-1px) scale(1.03);border-color:var(--glass-border)}
+  .head-link:active,.theme-toggle:active,.foot-link:active{transform:scale(.96);transition-duration:.12s}
+  .theme-toggle svg{color:var(--accent2)}
+  [data-theme="dark"] .brand-mark{color:#ffffff}
+
+  /* フォーム部品のガラス質感 */
+  select,input[type=number]{background:var(--field-bg);border:1px solid var(--field-border);border-radius:14px;box-shadow:inset 0 1px 0 var(--glass-hi)}
+  select:focus,input:focus{outline:none;border-color:var(--accent-main);box-shadow:0 0 0 3px var(--accent-soft),inset 0 1px 0 var(--glass-hi)}
+  input[type=range]{accent-color:var(--accent-main)}
+  .chip,.pad-opt{background:var(--chip-bg);border:1px solid var(--field-border);box-shadow:inset 0 1px 0 var(--glass-hi);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);transition:transform .4s var(--ease-spring),background .2s ease,color .2s ease,border-color .2s ease}
+  .chip{border-radius:999px}
+  .pad-opt{border-radius:18px}
+  .chip:hover,.pad-opt:hover{transform:translateY(-1px) scale(1.03)}
+  .chip:active,.pad-opt:active{transform:scale(.96);transition-duration:.1s}
+  .chip.on{background:var(--chip-on-bg);border-color:rgba(255,255,255,.55);color:var(--chip-on-text)}
+  .pad-opt.on{border-color:var(--pad-on-border);background:var(--pad-on-bg)}
+  .pad-opt.on b{color:var(--accent2)}
+
+  /* センシ帯のガラスチップ */
+  .band div{background:var(--chip-bg);border:1px solid var(--field-border);border-radius:16px;box-shadow:inset 0 1px 0 var(--glass-hi);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);transition:background .25s ease,color .25s ease,transform .3s var(--ease-spring)}
+  .band div.on{color:var(--band-on-text);background:var(--band-on-bg);border-color:rgba(255,255,255,.55);transform:scale(1.03);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 18px var(--accent-soft)}
+  .band div.on b{color:var(--band-on-text)}
+
+  /* ピル型ボタン＋バネ系アニメーション */
+  .btn{border-radius:999px;border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-hi),0 10px 22px rgba(15,50,80,.16);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);transition:transform .45s var(--ease-spring),box-shadow .3s ease,background .3s ease,opacity .2s ease}
+  .btn:hover:not(:disabled){transform:translateY(-2px) scale(1.02)}
+  .btn:active:not(:disabled){transform:translateY(1px) scale(.97);transition-duration:.12s}
+  .btn.primary{background:var(--btn-bg);color:var(--btn-text);border-color:rgba(255,255,255,.55);text-shadow:0 1px 2px rgba(0,0,0,.18)}
+  .btn.primary:hover{background:var(--btn-hover)}
+  .btn.ghost{background:var(--glass-control-bg);color:var(--text)}
+
+  /* 3Dキャンバス自体はガラス化しない。周囲のバッジ／ヒントだけガラスピル化 */
+  #scene-wrap{background:var(--scene-bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .live-badge span,.scene-hint,.gv-hud,.gv-cap{background:var(--pill-bg);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-hi),0 8px 20px rgba(15,50,80,.14);backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%);color:var(--overlay-text)}
+  .live-badge span{border-radius:999px;padding:7px 15px}
+  .scene-hint{border-radius:999px;padding:6px 13px}
+  .gv-hud{border-radius:999px}
+  .gv-cap{border-radius:999px}
+  .gv{border-top:1px solid var(--glass-border)}
+
+  /* 警告・コード・フッター */
+  .warn{background:var(--warn-bg);border-top:1px solid var(--warn-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%)}
+  .howto code{background:var(--code-bg);border:1px solid var(--glass-border)}
+  footer{border-top:1px solid var(--glass-border)}
+  .foot-link span{color:var(--accent2)}
+  [data-theme="dark"] .hero p,[data-theme="dark"] footer p{text-shadow:0 1px 8px rgba(0,0,0,.35)}
+
+  @media (prefers-reduced-motion: reduce){
+    .btn,.chip,.pad-opt,.theme-toggle,.head-link,.foot-link,.band div{transition:none}
   }
-  [data-theme="light"] .card-head{background:linear-gradient(90deg,rgba(34,184,216,.20),rgba(34,184,216,.05) 55%,transparent);border-bottom:1px solid rgba(34,184,216,.45);padding-bottom:12px;box-shadow:inset 3px 0 0 var(--holo)}
-  [data-theme="light"] .card-head span{color:#0787a5}
-  [data-theme="light"] .stat.main{background-color:#e2f6fc}
-  [data-theme="light"] .stat.main .v{color:#067d99;text-shadow:0 0 14px rgba(34,184,216,.35)}
-  [data-theme="light"] .theme-toggle{border-color:#57bcd9;box-shadow:0 0 14px rgba(34,184,216,.22);background:rgba(255,255,255,.94)}
-  [data-theme="light"] .theme-toggle svg{color:#e8a13a}
-  [data-theme="light"] select,[data-theme="light"] input[type=number]{border-color:#9fd8e8}
-  [data-theme="light"] #scene-wrap{box-shadow:inset 0 0 0 1px rgba(34,184,216,.4),inset 0 0 42px rgba(34,184,216,.14)}
-  [data-theme="light"] .live-badge span,[data-theme="light"] .scene-hint,[data-theme="light"] .gv-hud,[data-theme="light"] .gv-cap{border-color:#6fcbe2;box-shadow:0 0 12px rgba(34,184,216,.20)}
-  [data-theme="light"] .cross::before,[data-theme="light"] .cross::after{background:#00c853;box-shadow:0 0 4px rgba(255,255,255,.9)}
-  [data-theme="dark"] .theme-toggle svg{color:#ffd479}
-  [data-theme="dark"] .brand-mark{color:#14100c}
 </style>
 </head>
 <body>
@@ -656,6 +724,14 @@
   syncThemeToggle();
   var themeBtn=$("theme-toggle");
   if(themeBtn) themeBtn.addEventListener("click",function(){ setTheme(isDark() ? "light" : "dark", true); });
+  /* ガラスパネルのポインター追従ハイライト（見た目のみ） */
+  Array.prototype.forEach.call(document.querySelectorAll(".card,.stat"),function(panel){
+    panel.addEventListener("pointermove",function(e){
+      var r=panel.getBoundingClientRect();
+      panel.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");
+      panel.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");
+    });
+  });
   dpiNum.value=state.dpi; syncDpiChips();
   try{
     if(typeof THREE==="undefined") throw new Error("three not loaded");
