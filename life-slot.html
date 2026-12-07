@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ja">
   <head>
+<link rel="canonical" href="https://manalab-jp.github.io/manalab-site/life-slot.html">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
@@ -4206,11 +4207,21 @@ var shareBlob = null, shareUrl = null;
 function loadImg(src) {
 return new Promise(function (res, rej) {
 var im = new Image();
+var done = false;
+/* タイムアウト付き: 画像の読み込みが止まったまま (onload/onerror共に来ない) だと
+   drawShareImage の await が永遠に返らず、保存ボタンが無反応になる不具合の原因。
+   4秒で失敗扱いにして呼び出し側の try/catch に逃がし、その画像抜きで描画を続ける */
+var timer = setTimeout(function () {
+if (done) return;
+done = true;
+im.src = "";
+rej(new Error("loadImg timeout: " + src));
+}, 4000);
 /* Canvas汚染防止: 外部CDN画像はCORSモードで読み込む。crossOriginなしで描画すると
    canvasがtaintedになり toBlob が SecurityError で失敗する (valorant-api.com は ACAO:* を返す) */
 im.crossOrigin = "anonymous";
-im.onload = function () { res(im);};
-im.onerror = rej;
+im.onload = function () { if (done) return; done = true; clearTimeout(timer); res(im); };
+im.onerror = function () { if (done) return; done = true; clearTimeout(timer); rej(new Error("loadImg failed: " + src)); };
 im.src = src;
 });
 }
