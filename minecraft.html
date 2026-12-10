@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>マイクラJava版 変換・計算ツール by ManaLab — ネザー座標・経験値・スライムチャンク判定</title>
+    <link rel="canonical" href="https://manalab-jp.github.io/manalab-site/minecraft.html">
+    <meta name="description" content="Minecraft Java版向けの無料計算ツール集。ネザー座標変換、経験値計算、チャンク・スライムチャンク判定、アイテム数、ゲーム時間、建築ブロック数、かまど燃料、距離・方位の全8ツール。">
+    <meta property="og:url" content="https://manalab-jp.github.io/manalab-site/minecraft.html">
+    <meta property="og:image" content="https://manalab-jp.github.io/manalab-site/ogp-minecraft.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://manalab-jp.github.io/manalab-site/ogp-minecraft.png">
+    <meta property="og:title" content="マイクラJava版 変換・計算ツール by ManaLab — ネザー座標・経験値・スライムチャンク判定">
+    <meta property="og:description" content="Minecraft Java版向けの無料計算ツール集。ネザー座標変換、経験値計算、チャンク・スライムチャンク判定、アイテム数、ゲーム時間、建築ブロック数、かまど燃料、距離・方位の全8ツール。">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #ecefe7;
+        --surface: #ffffff;
+        --surface-2: #e2e8d8;
+        --ink: #1e261b;
+        --muted: #5b6854;
+        --line: #c3cfb6;
+        --accent: #3d7a24;
+        --accent-strong: #2f6119;
+        --accent-ink: #ffffff;
+        --nether: #b23a24;
+        --nether-bg: #f9e9e3;
+        --gold: #9a7414;
+        --result-bg: #f2f6ec;
+        --shadow: 5px 5px 0 rgba(31, 46, 20, .14);
+        --tex: rgba(46, 64, 32, .055);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #11150e;
+          --surface: #1a2015;
+          --surface-2: #232c1c;
+          --ink: #e9efe1;
+          --muted: #a4b296;
+          --line: #3a472c;
+          --accent: #82cc55;
+          --accent-strong: #9bdd72;
+          --accent-ink: #131a0c;
+          --nether: #e0704f;
+          --nether-bg: #2c1c14;
+          --gold: #d9b45a;
+          --result-bg: #151b10;
+          --shadow: 5px 5px 0 rgba(0, 0, 0, .5);
+          --tex: rgba(233, 239, 225, .05);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background-color: var(--bg);
+        background-image:
+          linear-gradient(45deg, var(--tex) 25%, transparent 25%, transparent 75%, var(--tex) 75%),
+          linear-gradient(45deg, var(--tex) 25%, transparent 25%, transparent 75%, var(--tex) 75%);
+        background-size: 16px 16px;
+        background-position: 0 0, 8px 8px;
+        color: var(--ink);
+        font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, select, input { font: inherit; color: inherit; }
+      button, select, input[type="number"], input[type="text"] { min-height: 44px; }
+      .pixel { font-family: "DotGothic16", "Zen Kaku Gothic New", sans-serif; letter-spacing: .02em; text-shadow: 2px 2px 0 rgba(10, 16, 6, .18); }
+      ::selection { background: #6abe30; color: #101408; }
+
+      /* 自作ピクセルアートアイコン */
+      .px-icon { width: 22px; height: 22px; flex: none; image-rendering: pixelated; shape-rendering: crispEdges; }
+      header h1 .px-icon { width: .92em; height: .92em; vertical-align: -.06em; margin-right: 10px; }
+      nav.tabs button .px-icon { width: 20px; height: 20px; }
+      section.tool h2 { display: flex; align-items: center; gap: 10px; }
+      section.tool h2 .px-icon { width: 30px; height: 30px; }
+      .num { font-variant-numeric: tabular-nums; }
+
+      /* 草ブロック風の帯（上が草・下が土のピクセルチェック柄） */
+      .grass-strip {
+        height: 30px;
+        background-image:
+          repeating-conic-gradient(#71c437 0% 25%, #5da32c 0% 50%),
+          repeating-conic-gradient(#79553a 0% 25%, #684628 0% 50%);
+        background-size: 16px 16px, 16px 14px;
+        background-position: 0 0, 8px 16px;
+        background-repeat: repeat-x, repeat-x;
+        image-rendering: pixelated;
+      }
+
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 56px; }
+
+      header { padding: 26px 0 6px; }
+      header h1 { font-size: clamp(26px, 6vw, 38px); margin: 0 0 8px; line-height: 1.3; }
+      header h1 .java-tag {
+        display: inline-block; vertical-align: middle;
+        font-size: .42em; background: var(--accent); color: var(--accent-ink);
+        padding: 3px 10px 4px; margin-left: 8px; border-radius: 0; letter-spacing: .08em;
+        box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25), inset 0 2px 0 rgba(255, 255, 255, .3);
+      }
+      header p.lead { margin: 0; color: var(--muted); font-size: 15px; max-width: 40em; }
+
+      /* ツール切り替えタブ */
+      nav.tabs {
+        display: flex; flex-wrap: wrap; gap: 8px;
+        margin: 22px 0 18px;
+      }
+      nav.tabs button {
+        flex: 1 1 auto;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        padding: 10px 12px;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 0;
+        cursor: pointer;
+        font-weight: 700; font-size: 15px;
+        box-shadow: var(--shadow), inset 0 -4px 0 rgba(0, 0, 0, .08), inset 0 3px 0 rgba(255, 255, 255, .35);
+      }
+      nav.tabs button[aria-selected="true"] {
+        background: var(--accent); border-color: var(--accent-strong);
+        color: var(--accent-ink);
+        box-shadow: var(--shadow), inset 0 -4px 0 rgba(0, 0, 0, .22), inset 0 3px 0 rgba(255, 255, 255, .3);
+      }
+      nav.tabs button:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+        outline: 3px solid var(--gold); outline-offset: 2px;
+      }
+
+      section.tool {
+        background: var(--surface);
+        border: 3px solid var(--line);
+        border-radius: 0;
+        box-shadow: var(--shadow);
+        padding: 20px 18px 22px;
+      }
+      section.tool[hidden] { display: none; }
+      section.tool h2 { font-size: 22px; margin: 0 0 4px; }
+      section.tool .desc { color: var(--muted); font-size: 14.5px; margin: 0 0 18px; }
+
+      .seg {
+        display: flex; gap: 0; border: 2px solid var(--line); border-radius: 0;
+        overflow: hidden; margin-bottom: 16px;
+      }
+      .seg button {
+        flex: 1; padding: 10px 8px; background: var(--surface-2); border: 0;
+        cursor: pointer; font-weight: 700; font-size: 14.5px; min-height: 44px;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--accent); color: var(--accent-ink);
+        box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .22), inset 0 3px 0 rgba(255, 255, 255, .28);
+      }
+      .seg.nether button[aria-pressed="true"] { background: var(--nether); color: #fff; }
+
+      .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+      .field label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 5px; }
+      .field label .axis { color: var(--accent-strong); }
+      .field input, .field select {
+        width: 100%; padding: 8px 12px;
+        background: var(--result-bg); border: 2px solid var(--line); border-radius: 0;
+        font-size: 18px; font-variant-numeric: tabular-nums;
+        box-shadow: inset 3px 3px 0 rgba(10, 16, 6, .13);
+      }
+
+      .result {
+        margin-top: 18px;
+        background: var(--result-bg);
+        border: 2px solid var(--line);
+        border-radius: 0;
+        box-shadow: inset 3px 3px 0 rgba(10, 16, 6, .07);
+        padding: 16px;
+      }
+      .result .big {
+        font-size: clamp(24px, 5.5vw, 34px); line-height: 1.35; margin: 2px 0 4px;
+        word-break: break-all;
+      }
+      .result .big .arrow { color: var(--muted); font-size: .6em; padding: 0 .2em; }
+      .result .sub { color: var(--muted); font-size: 14px; margin: 0; }
+      .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 18px; margin-top: 6px; }
+      .result-grid dt { font-size: 13px; color: var(--muted); font-weight: 700; }
+      .result-grid dd { margin: 0; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; word-break: break-all; }
+      .result-grid { }
+      dl.result-grid { margin-bottom: 0; }
+      .result-grid dd .stack-note { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
+      .verdict { font-size: clamp(20px, 5vw, 28px); line-height: 1.4; margin: 2px 0 4px; }
+      .verdict.yes { color: var(--accent-strong); }
+
+      .cmd-row { display: flex; gap: 8px; align-items: stretch; margin-top: 14px; flex-wrap: wrap; }
+      .cmd-row code {
+        flex: 1 1 220px; display: flex; align-items: center;
+        background: #141a0e; border: 2px solid #05070a; border-radius: 0;
+        color: #8be26a;
+        box-shadow: inset 3px 3px 0 rgba(0, 0, 0, .45);
+        padding: 8px 12px; font-size: 14.5px; white-space: normal; overflow-wrap: anywhere;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      }
+      .copy-btn {
+        padding: 8px 16px; background: var(--surface); border: 2px solid var(--accent);
+        color: var(--accent-strong); border-radius: 0; cursor: pointer; font-weight: 700; font-size: 14.5px;
+        box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .1), inset 0 3px 0 rgba(255, 255, 255, .3);
+      }
+      .copy-btn.done { background: var(--accent); color: var(--accent-ink); }
+
+      .note {
+        margin-top: 18px; border-top: 2px dashed var(--line); padding-top: 14px;
+        font-size: 14px; color: var(--muted);
+      }
+      .note h3 { font-size: 15px; color: var(--ink); margin: 0 0 6px; }
+      .note ul { margin: 0; padding-left: 1.25em; }
+      .note li { margin: 3px 0; }
+      .note code, .desc code {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        background: var(--surface-2); padding: 1px 6px; border-radius: 0; font-size: .92em;
+      }
+
+      .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+      .presets button {
+        padding: 8px 14px; border-radius: 0; cursor: pointer;
+        background: var(--surface-2); border: 2px solid var(--line); font-weight: 700; font-size: 14.5px;
+        box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .1), inset 0 3px 0 rgba(255, 255, 255, .3);
+      }
+      .presets button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+
+      .subblock { margin-top: 22px; border-top: 2px dashed var(--line); padding-top: 16px; }
+      .subblock:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+      .subblock h3 { font-size: 17px; margin: 0 0 10px; }
+
+      footer { margin-top: 28px; color: var(--muted); font-size: 13.5px; }
+      footer p { margin: 4px 0; }
+      kbd {
+        font-family: ui-monospace, Menlo, monospace; font-size: .9em;
+        background: var(--surface-2); border: 1.5px solid var(--line); border-bottom-width: 3px;
+        border-radius: 0; padding: 0 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grass-strip" aria-hidden="true"></div>
+    <div class="wrap">
+      <header>
+        <h1 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#79553a"/><rect x="2" y="9" width="3" height="2" fill="#5f4128"/><rect x="10" y="11" width="3" height="2" fill="#5f4128"/><rect x="6" y="13" width="2" height="2" fill="#8a6544"/><rect x="12" y="7" width="2" height="2" fill="#5f4128"/><rect width="16" height="5" fill="#6abe30"/><rect y="5" width="16" height="1" fill="#5da32c"/><rect x="3" y="5" width="2" height="3" fill="#6abe30"/><rect x="9" y="5" width="2" height="2" fill="#6abe30"/><rect x="13" y="5" width="2" height="3" fill="#5da32c"/><rect x="1" y="1" width="3" height="2" fill="#7ed34a"/><rect x="8" y="2" width="3" height="1" fill="#7ed34a"/><rect x="12" y="1" width="2" height="2" fill="#57a328"/></svg>マイクラ変換ツール<span class="java-tag">Java版</span></h1>
+        <p class="lead">Minecraft Java版でよく使う変換・計算をまとめたツール集。座標はF3のデバッグ画面で表示される値をそのまま入力すればOK。仕様が共通のものは統合版でも使える。</p>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="ツール切り替え">
+        <button role="tab" id="tab-nether" aria-controls="panel-nether" aria-selected="true" data-tool="nether"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#17102b"/><rect x="1" y="1" width="2" height="2" fill="#2c1e4d"/><rect x="13" y="12" width="2" height="2" fill="#2c1e4d"/><rect x="3" y="1" width="10" height="14" fill="#8b3fd9"/><rect x="5" y="3" width="3" height="4" fill="#b678f0"/><rect x="9" y="7" width="3" height="5" fill="#a55eea"/><rect x="4" y="10" width="3" height="3" fill="#c99bf5"/><rect x="10" y="2" width="2" height="2" fill="#7b2fbe"/></svg>ネザー座標</button>
+        <button role="tab" id="tab-xp" aria-controls="panel-xp" aria-selected="false" data-tool="xp"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="1" width="4" height="2" fill="#8a6d3b"/><rect x="6" y="3" width="4" height="2" fill="#cfd8d3"/><rect x="4" y="5" width="8" height="2" fill="#cfd8d3"/><rect x="3" y="7" width="10" height="8" fill="#3fae4a"/><rect x="5" y="8" width="2" height="5" fill="#7ed37f"/><rect x="10" y="9" width="2" height="2" fill="#e3f9b0"/><rect x="8" y="12" width="2" height="2" fill="#2f8f3a"/></svg>経験値</button>
+        <button role="tab" id="tab-chunk" aria-controls="panel-chunk" aria-selected="false" data-tool="chunk"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="4" height="4" fill="#7d8f6d"/><rect x="6" y="1" width="4" height="4" fill="#7d8f6d"/><rect x="11" y="1" width="4" height="4" fill="#7d8f6d"/><rect x="1" y="6" width="4" height="4" fill="#7d8f6d"/><rect x="6" y="6" width="4" height="4" fill="#57a639"/><rect x="11" y="6" width="4" height="4" fill="#7d8f6d"/><rect x="1" y="11" width="4" height="4" fill="#7d8f6d"/><rect x="6" y="11" width="4" height="4" fill="#7d8f6d"/><rect x="11" y="11" width="4" height="4" fill="#7d8f6d"/></svg>チャンク</button>
+        <button role="tab" id="tab-item" aria-controls="panel-item" aria-selected="false" data-tool="item"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="3" width="14" height="5" fill="#b3803a"/><rect x="1" y="3" width="14" height="2" fill="#c99648"/><rect x="1" y="8" width="14" height="6" fill="#96622a"/><rect x="1" y="8" width="14" height="1" fill="#5f3d16"/><rect x="1" y="3" width="2" height="11" fill="#7c5222"/><rect x="13" y="3" width="2" height="11" fill="#7c5222"/><rect x="7" y="7" width="2" height="4" fill="#d8d8d8"/><rect x="7" y="8" width="2" height="2" fill="#8f8f8f"/></svg>アイテム数</button>
+        <button role="tab" id="tab-time" aria-controls="panel-time" aria-selected="false" data-tool="time"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" fill="#c9a227"/><rect x="1" y="1" width="14" height="2" fill="#e3c34f"/><rect x="3" y="3" width="10" height="10" fill="#ece5cd"/><rect x="7" y="4" width="2" height="5" fill="#3a3a3a"/><rect x="7" y="7" width="5" height="2" fill="#3a3a3a"/><rect x="7" y="7" width="2" height="2" fill="#1f1f1f"/></svg>ゲーム時間</button>
+        <button role="tab" id="tab-build" aria-controls="panel-build" aria-selected="false" data-tool="build"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#8a8a8a"/><rect width="16" height="2" fill="#9c9c9c"/><rect y="4" width="16" height="1" fill="#5f5f5f"/><rect y="9" width="16" height="1" fill="#5f5f5f"/><rect y="14" width="16" height="1" fill="#5f5f5f"/><rect x="7" width="1" height="4" fill="#5f5f5f"/><rect x="3" y="5" width="1" height="4" fill="#5f5f5f"/><rect x="11" y="5" width="1" height="4" fill="#5f5f5f"/><rect x="7" y="10" width="1" height="4" fill="#5f5f5f"/><rect x="2" y="1" width="3" height="1" fill="#a8a8a8"/><rect x="10" y="6" width="3" height="1" fill="#a8a8a8"/><rect x="4" y="11" width="3" height="1" fill="#a8a8a8"/></svg>建築</button>
+        <button role="tab" id="tab-fuel" aria-controls="panel-fuel" aria-selected="false" data-tool="fuel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="7" y="1" width="3" height="4" fill="#e8762c"/><rect x="5" y="4" width="6" height="5" fill="#e8762c"/><rect x="3" y="7" width="10" height="6" fill="#d95f1e"/><rect x="6" y="6" width="4" height="5" fill="#f5b53f"/><rect x="7" y="8" width="2" height="4" fill="#fde08a"/><rect x="2" y="13" width="12" height="2" fill="#5f4128"/><rect x="4" y="12" width="3" height="2" fill="#79553a"/><rect x="10" y="12" width="3" height="2" fill="#79553a"/></svg>かまど燃料</button>
+        <button role="tab" id="tab-dist" aria-controls="panel-dist" aria-selected="false" data-tool="dist"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="1" width="10" height="14" fill="#c9a227"/><rect x="1" y="3" width="14" height="10" fill="#c9a227"/><rect x="3" y="3" width="10" height="10" fill="#ece5cd"/><rect x="7" y="4" width="2" height="4" fill="#c0392b"/><rect x="7" y="9" width="2" height="3" fill="#5b6854"/><rect x="7" y="7" width="2" height="2" fill="#3a3a3a"/></svg>距離・方位</button>
+      </nav>
+
+      <!-- ============ ネザー座標 ============ -->
+      <section class="tool" id="panel-nether" role="tabpanel" aria-labelledby="tab-nether">
+        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#17102b"/><rect x="1" y="1" width="2" height="2" fill="#2c1e4d"/><rect x="13" y="12" width="2" height="2" fill="#2c1e4d"/><rect x="3" y="1" width="10" height="14" fill="#8b3fd9"/><rect x="5" y="3" width="3" height="4" fill="#b678f0"/><rect x="9" y="7" width="3" height="5" fill="#a55eea"/><rect x="4" y="10" width="3" height="3" fill="#c99bf5"/><rect x="10" y="2" width="2" height="2" fill="#7b2fbe"/></svg>ネザー座標変換</h2>
+        <p class="desc">ネザーでは1ブロック進むと通常世界の8ブロック分になる。ポータルを置くべき座標を計算する（Y座標は変換に影響しない）。</p>
+
+        <div class="seg nether" role="group" aria-label="変換方向">
+          <button type="button" id="dir-to-nether" aria-pressed="true">通常世界 → ネザー</button>
+          <button type="button" id="dir-to-over" aria-pressed="false">ネザー → 通常世界</button>
+        </div>
+
+        <div class="fields">
+          <div class="field">
+            <label for="nether-x"><span class="axis">X</span> 座標 <span id="nether-from-label">（通常世界）</span></label>
+            <input type="number" id="nether-x" value="800" step="any" />
+          </div>
+          <div class="field">
+            <label for="nether-z"><span class="axis">Z</span> 座標 <span id="nether-from-label-z">（通常世界）</span></label>
+            <input type="number" id="nether-z" value="-240" step="any" />
+          </div>
+        </div>
+
+        <div class="result" aria-live="polite">
+          <div class="sub" id="nether-result-label">ネザー側でポータルを置く座標</div>
+          <div class="big pixel num" id="nether-result">X 100 ／ Z -30</div>
+          <p class="sub" id="nether-range"></p>
+          <dl class="result-grid">
+            <div><dt>水平距離（入力側）</dt><dd class="num" id="nether-dist-from">—</dd></div>
+            <div><dt>水平距離（変換側）</dt><dd class="num" id="nether-dist-to">—</dd></div>
+          </dl>
+          <div class="cmd-row">
+            <code id="nether-cmd">/execute in minecraft:the_nether run tp @s 100 ~ -30</code>
+            <button type="button" class="copy-btn" data-copy="nether-cmd">コマンドをコピー</button>
+          </div>
+        </div>
+
+        <div class="note">
+          <h3>Java版のポイント</h3>
+          <ul>
+            <li>マイナス座標は単純な割り算ではなく<strong>切り捨て（床関数）</strong>で処理される。例：通常世界 X=-100 はネザー X=-13（-100÷8=-12.5 → 切り捨てて-13）。このツールも同じ計算をしている。</li>
+            <li>ポータルに入ったとき、到着側では水平<strong>128ブロック</strong>以内にある既存ポータルを探す。近くに別のポータルがあると意図せず繋がることがあるので、変換先の座標ぴったりに置くのが確実。</li>
+            <li>座標は <kbd>F3</kbd> の「XYZ」の値を使う。「Targeted Block」ではなくプレイヤー自身の座標で計算すること。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ 経験値 ============ -->
+      <section class="tool" id="panel-xp" role="tabpanel" aria-labelledby="tab-xp" hidden>
+        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="1" width="4" height="2" fill="#8a6d3b"/><rect x="6" y="3" width="4" height="2" fill="#cfd8d3"/><rect x="4" y="5" width="8" height="2" fill="#cfd8d3"/><rect x="3" y="7" width="10" height="8" fill="#3fae4a"/><rect x="5" y="8" width="2" height="5" fill="#7ed37f"/><rect x="10" y="9" width="2" height="2" fill="#e3f9b0"/><rect x="8" y="12" width="2" height="2" fill="#2f8f3a"/></svg>経験値計算機</h2>
+        <p class="desc">レベルと経験値ポイントの換算。エンチャントや金床の作業前に、必要な経験値の目安を調べられる。</p>
+
+        <div class="subblock">
+          <h3 class="pixel">レベルA → レベルB に必要な経験値</h3>
+          <div class="fields">
+            <div class="field">
+              <label for="xp-from">今のレベル</label>
+              <input type="number" id="xp-from" value="0" min="0" step="1" />
+            </div>
+            <div class="field">
+              <label for="xp-to">目標レベル</label>
+              <input type="number" id="xp-to" value="30" min="0" step="1" />
+            </div>
+          </div>
+          <div class="result" aria-live="polite">
+            <div class="sub">必要な経験値</div>
+            <div class="big pixel num"><span id="xp-need">1,395</span> <span style="font-size:.5em">pt</span></div>
+            <dl class="result-grid">
+              <div><dt>経験値ボトル換算（目安）</dt><dd class="num" id="xp-bottles">—</dd></div>
+              <div><dt>ゾンビ・スケルトン換算（5pt）</dt><dd class="num" id="xp-mobs">—</dd></div>
+              <div><dt>レベル0からの累計だと</dt><dd class="num" id="xp-total-at-b">—</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="subblock">
+          <h3 class="pixel">累計経験値 → 現在のレベル</h3>
+          <div class="fields">
+            <div class="field">
+              <label for="xp-total">累計経験値（pt）</label>
+              <input type="number" id="xp-total" value="1395" min="0" step="1" />
+            </div>
+          </div>
+          <div class="result" aria-live="polite">
+            <dl class="result-grid">
+              <div><dt>現在のレベル</dt><dd class="num" id="xp-level-now">30</dd></div>
+              <div><dt>次のレベルまで</dt><dd class="num" id="xp-level-rest">—</dd></div>
+              <div><dt>このレベルの進み具合</dt><dd class="num" id="xp-level-prog">—</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="note">
+          <h3>仕様メモ</h3>
+          <ul>
+            <li>レベルが上がるほど1レベルに必要な経験値は増える（レベル16までは緩やか、31以降は急増）。</li>
+            <li>経験値ボトルは1本で 3〜11pt（平均7pt）。ボトル換算は平均値で割った目安なので、実際は運次第で前後する。</li>
+            <li>死亡するとレベルではなく「7×レベル分（最大100pt）」の経験値オーブしか残らない。レベル30で死ぬと100pt止まりなので、使い切ってから冒険に出るのが安全。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ チャンク ============ -->
+      <section class="tool" id="panel-chunk" role="tabpanel" aria-labelledby="tab-chunk" hidden>
+        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="4" height="4" fill="#7d8f6d"/><rect x="6" y="1" width="4" height="4" fill="#7d8f6d"/><rect x="11" y="1" width="4" height="4" fill="#7d8f6d"/><rect x="1" y="6" width="4" height="4" fill="#7d8f6d"/><rect x="6" y="6" width="4" height="4" fill="#57a639"/><rect x="11" y="6" width="4" height="4" fill="#7d8f6d"/><rect x="1" y="11" width="4" height="4" fill="#7d8f6d"/><rect x="6" y="11" width="4" height="4" fill="#7d8f6d"/><rect x="11" y="11" width="4" height="4" fill="#7d8f6d"/></svg>チャンク・リージョン変換</h2>
+        <p class="desc">ブロック座標からチャンク座標と、Java版のセーブデータに入っているリージョンファイル名（<code>r.x.z.mca</code>）を調べる。</p>
+
+        <div class="subblock">
+          <h3 class="pixel">ブロック座標 → チャンク</h3>
+          <div class="fields">
+            <div class="field">
+              <label for="chunk-x"><span class="axis">X</span> 座標（ブロック）</label>
+              <input type="number" id="chunk-x" value="255" step="any" />
+            </div>
+            <div class="field">
+              <label for="chunk-z"><span class="axis">Z</span> 座標（ブロック）</label>
+              <input type="number" id="chunk-z" value="-129" step="any" />
+            </div>
+          </div>
+          <div class="result" aria-live="polite">
+            <dl class="result-grid">
+              <div><dt>チャンク座標</dt><dd class="num" id="chunk-pos">—</dd></div>
+              <div><dt>チャンク内座標（0〜15）</dt><dd class="num" id="chunk-local">—</dd></div>
+              <div><dt>このチャンクのブロック範囲</dt><dd class="num" id="chunk-range">—</dd></div>
+              <div><dt>リージョンファイル（Java版）</dt><dd class="num" id="chunk-region">—</dd></div>
+            </dl>
+            <div class="cmd-row">
+              <code id="chunk-cmd">r.0.-1.mca</code>
+              <button type="button" class="copy-btn" data-copy="chunk-cmd">ファイル名をコピー</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="subblock">
+          <h3 class="pixel">チャンク座標 → ブロック範囲</h3>
+          <div class="fields">
+            <div class="field">
+              <label for="chunk-cx">チャンク X</label>
+              <input type="number" id="chunk-cx" value="15" step="1" />
+            </div>
+            <div class="field">
+              <label for="chunk-cz">チャンク Z</label>
+              <input type="number" id="chunk-cz" value="-9" step="1" />
+            </div>
+          </div>
+          <div class="result" aria-live="polite">
+            <div class="sub">このチャンクが占めるブロック座標の範囲</div>
+            <div class="big pixel num" id="chunk-from-range">—</div>
+          </div>
+        </div>
+
+        <div class="subblock">
+          <h3 class="pixel">スライムチャンク判定（Java版）</h3>
+          <p class="desc" style="margin-bottom:12px">上の「チャンク座標 → ブロック範囲」のチャンク座標に対して判定する。ワールドシードは <code>/seed</code> コマンドで確認できる（文字シードにも対応）。</p>
+          <div class="fields">
+            <div class="field">
+              <label for="slime-seed">ワールドシード</label>
+              <input type="text" id="slime-seed" value="0" autocomplete="off" spellcheck="false" />
+            </div>
+          </div>
+          <div class="result" aria-live="polite">
+            <div class="sub" id="slime-target">対象チャンク</div>
+            <div class="verdict pixel" id="slime-verdict">—</div>
+            <p class="sub">スライムチャンクは全体の約10%。地下（Y&lt;40）で湧くため、トラップは湧き層を掘り抜いて作るのが基本。沼地バイオームではチャンクに関係なく夜に湧く。</p>
+          </div>
+        </div>
+
+        <div class="note">
+          <h3>Java版のポイント</h3>
+          <ul>
+            <li>チャンクは16×16ブロック。マイナス座標では割り算の切り捨てが効く（X=-1 はチャンク -1 の内側15）。</li>
+            <li>リージョンは32×32チャンク（512×512ブロック）単位で、ワールドフォルダの <code>region</code> フォルダに <code>r.&lt;X&gt;.&lt;Z&gt;.mca</code> として保存される。ネザーは <code>DIM-1/region</code>、エンドは <code>DIM1/region</code>。</li>
+            <li><kbd>F3</kbd> を開くと「Chunk:」の行にチャンク内座標がそのまま表示される。スライムチャンク調査やトラップの範囲確認に使う。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ アイテム数 ============ -->
+      <section class="tool" id="panel-item" role="tabpanel" aria-labelledby="tab-item" hidden>
+        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="3" width="14" height="5" fill="#b3803a"/><rect x="1" y="3" width="14" height="2" fill="#c99648"/><rect x="1" y="8" width="14" height="6" fill="#96622a"/><rect x="1" y="8" width="14" height="1" fill="#5f3d16"/><rect x="1" y="3" width="2" height="11" fill="#7c5222"/><rect x="13" y="3" width="2" height="11" fill="#7c5222"/><rect x="7" y="7" width="2" height="4" fill="#d8d8d8"/><rect x="7" y="8" width="2" height="2" fill="#8f8f8f"/></svg>アイテム数・スタック変換</h2>
+        <p class="desc">大量の素材が何スタック・何箱分になるかを換算する。倉庫整理や建築の資材見積もり用。</p>
+
+        <div class="seg" role="group" aria-label="変換方向">
+          <button type="button" id="item-dir-count" aria-pressed="true">個数 → 箱・スタック</button>
+          <button type="button" id="item-dir-stack" aria-pressed="false">スタック → 個数</button>
+        </div>
+
+        <div class="fields">
+          <div class="field">
+            <label for="item-stack-size">1スタックの個数</label>
+            <select id="item-stack-size">
+              <option value="64" selected>64（通常のブロック・素材）</option>
+              <option value="16">16（卵・雪玉・エンパなど）</option>
+              <option value="1">1（道具・防具など）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="item-count" id="item-count-label">アイテムの個数</label>
+            <input type="number" id="item-count" value="10000" min="0" step="1" />
+          </div>
+        </div>
+
+        <div class="result" aria-live="polite" id="item-result-count">
+          <dl class="result-grid">
+            <div><dt>スタック数</dt><dd class="num" id="item-stacks">—</dd></div>
+            <div><dt>シュルカーボックス（27スタック）</dt><dd class="num" id="item-shulker">—</dd></div>
+            <div><dt>チェスト（27スタック）</dt><dd class="num" id="item-chest">—</dd></div>
+            <div><dt>ラージチェスト（54スタック）</dt><dd class="num" id="item-large">—</dd></div>
+            <div><dt>インベントリ（36スタック）</dt><dd class="num" id="item-inv">—</dd></div>
+          </dl>
+        </div>
+        <div class="result" aria-live="polite" id="item-result-stack" hidden>
+          <div class="sub">合計の個数</div>
+          <div class="big pixel num" id="item-total">—</div>
+          <p class="sub" id="item-total-sub"></p>
+        </div>
+
+        <div class="note">
+          <h3>容量メモ</h3>
+          <ul>
+            <li>シュルカーボックス・チェスト・エンダーチェストは27スタック、ラージチェストは54スタック、プレイヤーのインベントリはホットバー込みで36スタック。</li>
+            <li>シュルカーボックス自体はスタックできない（1スタック＝1個）ので、持ち運びの計算では箱そのものの個数も別途必要になる。</li>
+            <li>バケツやハチミツ入り瓶など、同じ「16個」でも空バケツは16・中身入りは1など例外がある。迷ったらゲーム内で確認を。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ ゲーム時間 ============ -->
+      <section class="tool" id="panel-time" role="tabpanel" aria-labelledby="tab-time" hidden>
+        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" fill="#c9a227"/><rect x="1" y="1" width="14" height="2" fill="#e3c34f"/><rect x="3" y="3" width="10" height="10" fill="#ece5cd"/><rect x="7" y="4" width="2" height="5" fill="#3a3a3a"/><rect x="7" y="7" width="5" height="2" fill="#3a3a3a"/><rect x="7" y="7" width="2" height="2" fill="#1f1f1f"/></svg>ゲーム時間変換</h2>
+        <p class="desc">ティック（tick）と現実時間・ゲーム内時刻の換算。1日＝24,000ティック＝現実の20分。</p>
+
+        <div class="subblock">
+          <h3 class="pixel">ティック → 時間</h3>
+          <div class="fields">
+            <div class="field">
+              <label for="time-ticks">ティック数</label>
+              <input type="number" id="time-ticks" value="6000" min="0" step="1" />
+            </div>
+          </div>
+          <div class="presets" role="group" aria-label="/time set プリセット">
+            <button type="button" data-ticks="1000">朝（1000）</button>
+            <button type="button" data-ticks="6000">正午（6000）</button>
+            <button type="button" data-ticks="13000">夜（13000）</button>
+            <button type="button" data-ticks="18000">真夜中（18000）</button>
+            <button type="button" data-ticks="0">日の出（0）</button>
+          </div>
+          <div class="result" aria-live="polite">
+            <dl class="result-grid">
+              <div><dt>ゲーム内時刻</dt><dd class="num" id="time-clock">—</dd></div>
+              <div><dt>現実時間</dt><dd class="num" id="time-real">—</dd></div>
+              <div><dt>ゲーム内日数</dt><dd class="num" id="time-days">—</dd></div>
+              <div><dt>月の満ち欠け（その日の夜）</dt><dd class="num" id="time-moon">—</dd></div>
+            </dl>
+            <div class="cmd-row">
+              <code id="time-cmd">/time set 6000</code>
+              <button type="button" class="copy-btn" data-copy="time-cmd">コマンドをコピー</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="subblock">
+          <h3 class="pixel">現実時間 → ティック</h3>
+          <div class="fields">
+            <div class="field">
+              <label for="time-minutes">現実時間（分）</label>
+              <input type="number" id="time-minutes" value="20" min="0" step="any" />
+            </div>
+          </div>
+          <div class="result" aria-live="polite">
+            <dl class="result-grid">
+              <div><dt>ティック数</dt><dd class="num" id="time-to-ticks">—</dd></div>
+              <div><dt>ゲーム内日数</dt><dd class="num" id="time-to-days">—</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="note">
+          <h3>仕様メモ</h3>
+          <ul>
+            <li>昼は10,000ティック（現実の約8分20秒）、夜はモンスターが湧く時間が含まれる。ベッドで寝ると夜をスキップできるのは全員が寝たとき（Java版は初期設定で全員就寝が必要）。</li>
+            <li><code>/time set day</code> は1000、<code>noon</code> は6000、<code>night</code> は13000、<code>midnight</code> は18000 と同じ。</li>
+            <li>作物の成長やモブのスポーンはティック単位で処理される。1秒＝20ティックが全ての基本。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ 建築 ============ -->
+      <section class="tool" id="panel-build" role="tabpanel" aria-labelledby="tab-build" hidden>
+        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#8a8a8a"/><rect width="16" height="2" fill="#9c9c9c"/><rect y="4" width="16" height="1" fill="#5f5f5f"/><rect y="9" width="16" height="1" fill="#5f5f5f"/><rect y="14" width="16" height="1" fill="#5f5f5f"/><rect x="7" width="1" height="4" fill="#5f5f5f"/><rect x="3" y="5" width="1" height="4" fill="#5f5f5f"/><rect x="11" y="5" width="1" height="4" fill="#5f5f5f"/><rect x="7" y="10" width="1" height="4" fill="#5f5f5f"/><rect x="2" y="1" width="3" height="1" fill="#a8a8a8"/><rect x="10" y="6" width="3" height="1" fill="#a8a8a8"/><rect x="4" y="11" width="3" height="1" fill="#a8a8a8"/></svg>建築ブロック数計算</h2>
+        <p class="desc">建物の外寸から、必要なブロック数を部位ごとに計算する。壁・床・天井は厚さ1ブロックの想定で、スタック換算（64個）も併記する。</p>
+
+        <div class="fields">
+          <div class="field">
+            <label for="build-w">幅（<span class="axis">X</span>方向・ブロック）</label>
+            <input type="number" id="build-w" value="20" min="1" step="1" />
+          </div>
+          <div class="field">
+            <label for="build-d">奥行き（<span class="axis">Z</span>方向・ブロック）</label>
+            <input type="number" id="build-d" value="15" min="1" step="1" />
+          </div>
+          <div class="field">
+            <label for="build-h">高さ（<span class="axis">Y</span>方向・ブロック）</label>
+            <input type="number" id="build-h" value="6" min="1" step="1" />
+          </div>
+        </div>
+
+        <div class="result" aria-live="polite">
+          <dl class="result-grid">
+            <div><dt>床1層だけ</dt><dd class="num" id="build-floor">—</dd></div>
+            <div><dt>壁だけ（外周×高さ）</dt><dd class="num" id="build-walls">—</dd></div>
+            <div><dt>床＋天井＋壁（中空の箱）</dt><dd class="num" id="build-shell">—</dd></div>
+            <div><dt>埋め尽くし（体積）</dt><dd class="num" id="build-solid">—</dd></div>
+          </dl>
+        </div>
+
+        <div class="note">
+          <h3>使い方メモ</h3>
+          <ul>
+            <li>「中空の箱」は床・天井・壁を全部同じブロックで作る場合の総数。素材が部位ごとに違う場合は「床1層」「壁だけ」の数字を組み合わせて使う（天井は床1層と同じ数）。</li>
+            <li>ドア・窓・階段で空ける分は差し引いていない。開口部が多い建物は少し多めに出るので、余った分は予備として見ておくとちょうどいい。</li>
+            <li>ハーフブロックで床を張る場合は、床1層の個数がそのままハーフブロックの必要数になる（ブロック換算では半分）。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ かまど燃料 ============ -->
+      <section class="tool" id="panel-fuel" role="tabpanel" aria-labelledby="tab-fuel" hidden>
+        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="7" y="1" width="3" height="4" fill="#e8762c"/><rect x="5" y="4" width="6" height="5" fill="#e8762c"/><rect x="3" y="7" width="10" height="6" fill="#d95f1e"/><rect x="6" y="6" width="4" height="5" fill="#f5b53f"/><rect x="7" y="8" width="2" height="4" fill="#fde08a"/><rect x="2" y="13" width="12" height="2" fill="#5f4128"/><rect x="4" y="12" width="3" height="2" fill="#79553a"/><rect x="10" y="12" width="3" height="2" fill="#79553a"/></svg>かまど燃料計算</h2>
+        <p class="desc">焼きたい個数に対して燃料がいくつ要るかと、かかり時間を計算する。燻製器・溶鉱炉は焼く速さが2倍で、燃料1個で焼ける数も2倍になる。</p>
+
+        <div class="seg" role="group" aria-label="かまどの種類">
+          <button type="button" id="fuel-kind-furnace" aria-pressed="true">かまど（10秒／個）</button>
+          <button type="button" id="fuel-kind-fast" aria-pressed="false">燻製器・溶鉱炉（5秒／個）</button>
+        </div>
+
+        <div class="fields">
+          <div class="field">
+            <label for="fuel-items">焼く個数</label>
+            <input type="number" id="fuel-items" value="320" min="0" step="1" />
+          </div>
+          <div class="field">
+            <label for="fuel-type">燃料の種類</label>
+            <select id="fuel-type">
+              <option value="8" selected>石炭・木炭（8個分）</option>
+              <option value="80">石炭ブロック（80個分）</option>
+              <option value="100">溶岩バケツ（100個分）</option>
+              <option value="20">乾燥した昆布ブロック（20個分）</option>
+              <option value="12">ブレイズロッド（12個分）</option>
+              <option value="1.5">木材・原木（1.5個分）</option>
+              <option value="0.75">木のハーフブロック（0.75個分）</option>
+              <option value="0.5">棒（0.5個分）</option>
+              <option value="0.25">竹（0.25個分）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fuel-units">かまどの台数（並列）</label>
+            <input type="number" id="fuel-units" value="1" min="1" step="1" />
+          </div>
+        </div>
+
+        <div class="result" aria-live="polite">
+          <div class="sub">必要な燃料</div>
+          <div class="big pixel num" id="fuel-need">—</div>
+          <dl class="result-grid">
+            <div><dt>燃料1個で焼ける数</dt><dd class="num" id="fuel-per">—</dd></div>
+            <div><dt>余る焼成枠</dt><dd class="num" id="fuel-leftover">—</dd></div>
+            <div><dt>かかり時間（並列込み）</dt><dd class="num" id="fuel-time">—</dd></div>
+          </dl>
+        </div>
+
+        <div class="note">
+          <h3>仕様メモ</h3>
+          <ul>
+            <li>溶鉱炉は鉱石・金属系、燻製器は食料だけが焼ける。石やガラスは通常のかまどでしか焼けない。</li>
+            <li>溶岩バケツは焼き終わると空のバケツが残る。ホッパーで自動補充する仕組みとは相性が悪いので、大量精錬では石炭ブロックや昆布ブロックの方が扱いやすい。</li>
+            <li>「余る焼成枠」は燃料を無駄なく使い切るために追加で焼ける個数。石炭ブロックなど大容量の燃料ほど端数が出やすい。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ 距離・方位 ============ -->
+      <section class="tool" id="panel-dist" role="tabpanel" aria-labelledby="tab-dist" hidden>
+        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="1" width="10" height="14" fill="#c9a227"/><rect x="1" y="3" width="14" height="10" fill="#c9a227"/><rect x="3" y="3" width="10" height="10" fill="#ece5cd"/><rect x="7" y="4" width="2" height="4" fill="#c0392b"/><rect x="7" y="9" width="2" height="3" fill="#5b6854"/><rect x="7" y="7" width="2" height="2" fill="#3a3a3a"/></svg>距離・方位計算</h2>
+        <p class="desc">2点の座標から水平距離と、目的地へ向くべき方向（F3のYaw）を計算する。拠点から構造物までの移動計画用。</p>
+
+        <div class="fields">
+          <div class="field">
+            <label for="dist-x1">出発点 <span class="axis">X</span></label>
+            <input type="number" id="dist-x1" value="0" step="any" />
+          </div>
+          <div class="field">
+            <label for="dist-z1">出発点 <span class="axis">Z</span></label>
+            <input type="number" id="dist-z1" value="0" step="any" />
+          </div>
+          <div class="field">
+            <label for="dist-x2">目的地 <span class="axis">X</span></label>
+            <input type="number" id="dist-x2" value="300" step="any" />
+          </div>
+          <div class="field">
+            <label for="dist-z2">目的地 <span class="axis">Z</span></label>
+            <input type="number" id="dist-z2" value="-400" step="any" />
+          </div>
+        </div>
+
+        <div class="result" aria-live="polite">
+          <div class="sub">水平距離</div>
+          <div class="big pixel num" id="dist-result">—</div>
+          <dl class="result-grid">
+            <div><dt>座標の差（目的地−出発点）</dt><dd class="num" id="dist-delta">—</dd></div>
+            <div><dt>向く方向（Yaw／方位）</dt><dd class="num" id="dist-yaw">—</dd></div>
+            <div><dt>徒歩の目安（4.3 m/秒）</dt><dd class="num" id="dist-walk">—</dd></div>
+            <div><dt>ダッシュの目安（5.6 m/秒）</dt><dd class="num" id="dist-sprint">—</dd></div>
+          </dl>
+          <div class="cmd-row">
+            <code id="dist-cmd">/tp @s 300 ~ -400</code>
+            <button type="button" class="copy-btn" data-copy="dist-cmd">コマンドをコピー</button>
+          </div>
+        </div>
+
+        <div class="note">
+          <h3>Java版のポイント</h3>
+          <ul>
+            <li>Yawは <kbd>F3</kbd> の「Facing」の行に表示される。南が0、東が-90、北が180、西が90。表示値が計算結果に近づくよう向きを合わせれば、まっすぐ目的地へ進める。</li>
+            <li>移動時間は平地を直進した場合の目安。地形の起伏や水場で実際は長くなる。長距離ならネザー経由（距離1/8）やエリトラの方が速い。</li>
+            <li>Y座標（高さ）の差は含めていない。山岳や洞窟など高低差が大きい場合は、水平距離より実際の移動が長くなる。</li>
+          </ul>
+        </div>
+      </section>
+
+      <footer>
+        <p>Minecraft Java版（PC）向け。座標・経験値・時間の仕様は統合版と共通の部分も多いが、リージョンファイルやコマンドの表記はJava版のもの。</p>
+        <p>ManaLab のツール集のひとつとして作成。</p>
+      </footer>
+    </div>
+    <div class="grass-strip" aria-hidden="true"></div>
+
+    <script>
+      "use strict";
+      var $ = function (id) { return document.getElementById(id); };
+      var floorDiv = function (a, b) { return Math.floor(a / b); };
+      var mod = function (a, b) { return ((a % b) + b) % b; };
+      var fmt = function (n) { return Math.round(n).toLocaleString("ja-JP"); };
+      var parseNum = function (el) {
+        var v = parseFloat(el.value);
+        return isNaN(v) ? null : v;
+      };
+
+      /* ---------- タブ切り替え ---------- */
+      var tabs = document.querySelectorAll("nav.tabs button");
+      tabs.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          tabs.forEach(function (b) { b.setAttribute("aria-selected", "false"); });
+          btn.setAttribute("aria-selected", "true");
+          ["nether", "xp", "chunk", "item", "time", "build", "fuel", "dist"].forEach(function (name) {
+            $("panel-" + name).hidden = name !== btn.dataset.tool;
+          });
+        });
+      });
+
+      /* ---------- コピー ---------- */
+      document.querySelectorAll("[data-copy]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var text = $(btn.dataset.copy).textContent;
+          var done = function () {
+            var old = btn.textContent;
+            btn.textContent = "コピーしました";
+            btn.classList.add("done");
+            setTimeout(function () { btn.textContent = old; btn.classList.remove("done"); }, 1600);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, done);
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(ta);
+            done();
+          }
+        });
+      });
+
+      /* ---------- ネザー座標 ---------- */
+      var netherDir = "toNether";
+      function setNetherDir(dir) {
+        netherDir = dir;
+        $("dir-to-nether").setAttribute("aria-pressed", dir === "toNether" ? "true" : "false");
+        $("dir-to-over").setAttribute("aria-pressed", dir === "toOver" ? "true" : "false");
+        var from = dir === "toNether" ? "（通常世界）" : "（ネザー）";
+        $("nether-from-label").textContent = from;
+        $("nether-from-label-z").textContent = from;
+        calcNether();
+      }
+      $("dir-to-nether").addEventListener("click", function () { setNetherDir("toNether"); });
+      $("dir-to-over").addEventListener("click", function () { setNetherDir("toOver"); });
+
+      function calcNether() {
+        var x = parseNum($("nether-x"));
+        var z = parseNum($("nether-z"));
+        if (x === null || z === null) {
+          $("nether-result").textContent = "座標を入力してください";
+          $("nether-range").textContent = "";
+          $("nether-dist-from").textContent = "—";
+          $("nether-dist-to").textContent = "—";
+          $("nether-cmd").textContent = "—";
+          return;
+        }
+        var ox, oz, label, rangeText, cmd;
+        if (netherDir === "toNether") {
+          ox = floorDiv(x, 8); oz = floorDiv(z, 8);
+          label = "ネザー側でポータルを置く座標";
+          rangeText = "このネザー座標に対応する通常世界は X " + fmt(ox * 8) + "〜" + fmt(ox * 8 + 7) + " ／ Z " + fmt(oz * 8) + "〜" + fmt(oz * 8 + 7) + " の範囲。";
+          cmd = "/execute in minecraft:the_nether run tp @s " + ox + " ~ " + oz;
+          $("nether-dist-from").textContent = fmt(Math.hypot(x, z)) + " ブロック";
+          $("nether-dist-to").textContent = fmt(Math.hypot(ox, oz)) + " ブロック";
+        } else {
+          ox = x * 8; oz = z * 8;
+          label = "通常世界側でポータルを置く座標（範囲の始点）";
+          rangeText = "正確な対応範囲は X " + fmt(ox) + "〜" + fmt(ox + 7) + " ／ Z " + fmt(oz) + "〜" + fmt(oz + 7) + "。この範囲内なら同じネザーポータルに繋がる。";
+          cmd = "/execute in minecraft:overworld run tp @s " + ox + " ~ " + oz;
+          $("nether-dist-from").textContent = fmt(Math.hypot(x, z)) + " ブロック";
+          $("nether-dist-to").textContent = fmt(Math.hypot(ox, oz)) + " ブロック";
+        }
+        $("nether-result-label").textContent = label;
+        $("nether-result").textContent = "X " + fmt(ox) + " ／ Z " + fmt(oz);
+        $("nether-range").textContent = rangeText;
+        $("nether-cmd").textContent = cmd;
+      }
+      $("nether-x").addEventListener("input", calcNether);
+      $("nether-z").addEventListener("input", calcNether);
+      calcNether();
+
+      /* ---------- 経験値 ---------- */
+      function totalXp(level) {
+        if (level <= 16) return level * level + 6 * level;
+        if (level <= 31) return 2.5 * level * level - 40.5 * level + 360;
+        return 4.5 * level * level - 162.5 * level + 2220;
+      }
+      function xpToNext(level) {
+        if (level <= 15) return 2 * level + 7;
+        if (level <= 30) return 5 * level - 38;
+        return 9 * level - 158;
+      }
+      function calcXpRange() {
+        var a = parseNum($("xp-from"));
+        var b = parseNum($("xp-to"));
+        if (a === null || b === null || a < 0 || b < 0) {
+          $("xp-need").textContent = "—";
+          $("xp-bottles").textContent = "—";
+          $("xp-mobs").textContent = "—";
+          $("xp-total-at-b").textContent = "—";
+          return;
+        }
+        a = Math.floor(a); b = Math.floor(b);
+        var need = Math.max(0, totalXp(b) - totalXp(a));
+        $("xp-need").textContent = fmt(need);
+        $("xp-bottles").textContent = "約 " + fmt(Math.ceil(need / 7)) + " 本";
+        $("xp-mobs").textContent = "約 " + fmt(Math.ceil(need / 5)) + " 体分";
+        $("xp-total-at-b").textContent = "累計 " + fmt(totalXp(b)) + " pt でレベル " + fmt(b);
+      }
+      function calcXpLevel() {
+        var xp = parseNum($("xp-total"));
+        if (xp === null || xp < 0) {
+          $("xp-level-now").textContent = "—";
+          $("xp-level-rest").textContent = "—";
+          $("xp-level-prog").textContent = "—";
+          return;
+        }
+        xp = Math.floor(xp);
+        var level = 0;
+        while (totalXp(level + 1) <= xp) level++;
+        var inLevel = xp - totalXp(level);
+        var span = xpToNext(level);
+        $("xp-level-now").textContent = fmt(level);
+        $("xp-level-rest").textContent = "あと " + fmt(span - inLevel) + " pt";
+        $("xp-level-prog").textContent = fmt(inLevel) + " / " + fmt(span) + " pt";
+      }
+      ["xp-from", "xp-to"].forEach(function (id) { $(id).addEventListener("input", calcXpRange); });
+      $("xp-total").addEventListener("input", calcXpLevel);
+      calcXpRange();
+      calcXpLevel();
+
+      /* ---------- チャンク ---------- */
+      function calcChunk() {
+        var x = parseNum($("chunk-x"));
+        var z = parseNum($("chunk-z"));
+        if (x === null || z === null) {
+          $("chunk-pos").textContent = "—";
+          $("chunk-local").textContent = "—";
+          $("chunk-range").textContent = "—";
+          $("chunk-region").textContent = "—";
+          $("chunk-cmd").textContent = "—";
+          return;
+        }
+        x = Math.floor(x); z = Math.floor(z);
+        var cx = floorDiv(x, 16), cz = floorDiv(z, 16);
+        var lx = mod(x, 16), lz = mod(z, 16);
+        var rx = floorDiv(cx, 32), rz = floorDiv(cz, 32);
+        var file = "r." + rx + "." + rz + ".mca";
+        $("chunk-pos").textContent = "X " + fmt(cx) + " ／ Z " + fmt(cz);
+        $("chunk-local").textContent = "X " + lx + " ／ Z " + lz;
+        $("chunk-range").textContent = "X " + fmt(cx * 16) + "〜" + fmt(cx * 16 + 15) + " ／ Z " + fmt(cz * 16) + "〜" + fmt(cz * 16 + 15);
+        $("chunk-region").textContent = file;
+        $("chunk-cmd").textContent = file;
+      }
+      function calcChunkReverse() {
+        var cx = parseNum($("chunk-cx"));
+        var cz = parseNum($("chunk-cz"));
+        if (cx === null || cz === null) { $("chunk-from-range").textContent = "—"; return; }
+        cx = Math.floor(cx); cz = Math.floor(cz);
+        $("chunk-from-range").textContent =
+          "X " + fmt(cx * 16) + "〜" + fmt(cx * 16 + 15) + " ／ Z " + fmt(cz * 16) + "〜" + fmt(cz * 16 + 15);
+      }
+      $("chunk-x").addEventListener("input", calcChunk);
+      $("chunk-z").addEventListener("input", calcChunk);
+      $("chunk-cx").addEventListener("input", calcChunkReverse);
+      $("chunk-cz").addEventListener("input", calcChunkReverse);
+      calcChunk();
+      calcChunkReverse();
+
+      /* ---------- アイテム数 ---------- */
+      var itemDir = "count";
+      function setItemDir(dir) {
+        itemDir = dir;
+        $("item-dir-count").setAttribute("aria-pressed", dir === "count" ? "true" : "false");
+        $("item-dir-stack").setAttribute("aria-pressed", dir === "stack" ? "true" : "false");
+        $("item-count-label").textContent = dir === "count" ? "アイテムの個数" : "スタック数";
+        $("item-result-count").hidden = dir !== "count";
+        $("item-result-stack").hidden = dir !== "stack";
+        calcItem();
+      }
+      $("item-dir-count").addEventListener("click", function () { setItemDir("count"); });
+      $("item-dir-stack").addEventListener("click", function () { setItemDir("stack"); });
+
+      function boxText(stacks, per) {
+        var boxes = Math.floor(stacks / per);
+        var rest = stacks % per;
+        if (boxes === 0) return fmt(rest) + " スタック";
+        if (rest === 0) return fmt(boxes) + " 箱分";
+        return fmt(boxes) + " 箱 ＋ " + fmt(rest) + " スタック";
+      }
+      function calcItem() {
+        var size = parseInt($("item-stack-size").value, 10);
+        var n = parseNum($("item-count"));
+        if (n === null || n < 0) {
+          $("item-stacks").textContent = "—";
+          $("item-shulker").textContent = "—";
+          $("item-chest").textContent = "—";
+          $("item-large").textContent = "—";
+          $("item-inv").textContent = "—";
+          $("item-total").textContent = "—";
+          $("item-total-sub").textContent = "";
+          return;
+        }
+        n = Math.floor(n);
+        if (itemDir === "count") {
+          var stacks = Math.floor(n / size);
+          var rest = n % size;
+          $("item-stacks").textContent = fmt(stacks) + " スタック" + (rest ? " あまり " + fmt(rest) + " 個" : "");
+          $("item-shulker").textContent = boxText(stacks, 27);
+          $("item-chest").textContent = boxText(stacks, 27);
+          $("item-large").textContent = boxText(stacks, 54);
+          $("item-inv").textContent = boxText(stacks, 36).replace("箱分", "人分").replace("箱", "人分");
+        } else {
+          var total = n * size;
+          $("item-total").textContent = fmt(total) + " 個";
+          $("item-total-sub").textContent = "シュルカーボックス換算では " + boxText(n, 27) + "、ラージチェスト換算では " + boxText(n, 54) + "。";
+        }
+      }
+      $("item-stack-size").addEventListener("change", calcItem);
+      $("item-count").addEventListener("input", calcItem);
+      calcItem();
+
+      /* ---------- ゲーム時間 ---------- */
+      function clockText(ticks) {
+        var t = mod(Math.floor(ticks), 24000);
+        var minutes = Math.floor(t / 1000 * 60) + 360;
+        minutes = mod(minutes, 1440);
+        var h = Math.floor(minutes / 60);
+        var m = minutes % 60;
+        return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+      }
+      function realText(ticks) {
+        var sec = ticks / 20;
+        if (sec < 60) return (Math.round(sec * 10) / 10) + " 秒";
+        var min = Math.floor(sec / 60);
+        var s = Math.round(sec % 60);
+        if (min < 60) return min + " 分 " + s + " 秒";
+        var h = Math.floor(min / 60);
+        return h + " 時間 " + (min % 60) + " 分";
+      }
+      function calcTime() {
+        var ticks = parseNum($("time-ticks"));
+        if (ticks === null || ticks < 0) {
+          $("time-clock").textContent = "—";
+          $("time-real").textContent = "—";
+          $("time-days").textContent = "—";
+          $("time-moon").textContent = "—";
+          $("time-cmd").textContent = "—";
+          return;
+        }
+        ticks = Math.floor(ticks);
+        $("time-clock").textContent = clockText(ticks);
+        $("time-real").textContent = realText(ticks);
+        var days = ticks / 24000;
+        $("time-days").textContent = (Math.round(days * 100) / 100).toLocaleString("ja-JP") + " 日";
+        var moonNames = ["満月", "欠けゆく凸月", "下弦の月", "欠けゆく三日月", "新月", "満ちゆく三日月", "上弦の月", "満ちゆく凸月"];
+        $("time-moon").textContent = moonNames[mod(Math.floor(ticks / 24000), 8)];
+        $("time-cmd").textContent = "/time set " + mod(ticks, 24000);
+      }
+      function calcTimeReverse() {
+        var min = parseNum($("time-minutes"));
+        if (min === null || min < 0) {
+          $("time-to-ticks").textContent = "—";
+          $("time-to-days").textContent = "—";
+          return;
+        }
+        var ticks = Math.round(min * 60 * 20);
+        $("time-to-ticks").textContent = fmt(ticks) + " ティック";
+        $("time-to-days").textContent = (Math.round(ticks / 24000 * 100) / 100).toLocaleString("ja-JP") + " 日";
+      }
+      $("time-ticks").addEventListener("input", calcTime);
+      $("time-minutes").addEventListener("input", calcTimeReverse);
+      document.querySelectorAll(".presets button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          $("time-ticks").value = btn.dataset.ticks;
+          calcTime();
+        });
+      });
+      calcTime();
+      calcTimeReverse();
+
+      function durationText(sec) {
+        sec = Math.round(sec);
+        if (sec < 60) return sec + " 秒";
+        var min = Math.floor(sec / 60);
+        var s = sec % 60;
+        if (min < 60) return min + " 分" + (s ? " " + s + " 秒" : "");
+        var h = Math.floor(min / 60);
+        return h + " 時間 " + (min % 60) + " 分";
+      }
+      function trimNum(n) {
+        return (Math.round(n * 100) / 100).toLocaleString("ja-JP");
+      }
+
+      /* ---------- スライムチャンク判定 ---------- */
+      function seedToBigInt(text) {
+        text = text.trim();
+        if (!text) return null;
+        if (/^[+-]?\d+$/.test(text)) {
+          try { return BigInt(text); } catch (e) { return null; }
+        }
+        var h = 0;
+        for (var i = 0; i < text.length; i++) h = (31 * h + text.charCodeAt(i)) | 0;
+        return BigInt(h);
+      }
+      function isSlimeChunk(seed, cx, cz) {
+        var x = BigInt(cx), z = BigInt(cz);
+        var a = BigInt.asIntN(32, x * x * 4987142n);
+        var b = BigInt.asIntN(32, x * 5947611n);
+        var c = BigInt.asIntN(32, z * z) * 4392871n;
+        var d = BigInt.asIntN(32, z * 389711n);
+        var combined = (seed + a + b + c + d) ^ 987234911n;
+        var mask = (1n << 48n) - 1n;
+        var state = (combined ^ 25214903917n) & mask;
+        function next31() {
+          state = (state * 25214903917n + 11n) & mask;
+          return Number(state >> 17n);
+        }
+        var bits, val;
+        do {
+          bits = next31();
+          val = bits % 10;
+        } while (((bits - val + 9) | 0) < 0);
+        return val === 0;
+      }
+      function calcSlime() {
+        var cx = parseNum($("chunk-cx"));
+        var cz = parseNum($("chunk-cz"));
+        var seed = seedToBigInt($("slime-seed").value);
+        if (cx === null || cz === null) {
+          $("slime-target").textContent = "対象チャンク";
+          $("slime-verdict").textContent = "チャンク座標を入力してください";
+          $("slime-verdict").classList.remove("yes");
+          return;
+        }
+        cx = Math.floor(cx); cz = Math.floor(cz);
+        $("slime-target").textContent = "対象チャンク X " + fmt(cx) + " ／ Z " + fmt(cz) + "（ブロック X " + fmt(cx * 16) + "〜" + fmt(cx * 16 + 15) + " ／ Z " + fmt(cz * 16) + "〜" + fmt(cz * 16 + 15) + "）";
+        if (seed === null) {
+          $("slime-verdict").textContent = "シードを入力してください";
+          $("slime-verdict").classList.remove("yes");
+          return;
+        }
+        var yes = isSlimeChunk(seed, cx, cz);
+        $("slime-verdict").textContent = yes ? "スライムチャンクです" : "スライムチャンクではありません";
+        $("slime-verdict").classList.toggle("yes", yes);
+      }
+      $("slime-seed").addEventListener("input", calcSlime);
+      $("chunk-cx").addEventListener("input", calcSlime);
+      $("chunk-cz").addEventListener("input", calcSlime);
+      calcSlime();
+
+      /* ---------- 建築 ---------- */
+      function blockText(n) {
+        var stacks = Math.floor(n / 64);
+        var rest = n % 64;
+        var note;
+        if (stacks === 0) note = "1スタック未満";
+        else note = fmt(stacks) + "スタック" + (rest ? "＋" + fmt(rest) + "個" : "ぴったり");
+        if (stacks >= 27) note += "／シュルカー約" + fmt(Math.ceil(stacks / 27)) + "箱";
+        return fmt(n) + " 個<span class=\"stack-note\">" + note + "</span>";
+      }
+      function calcBuild() {
+        var w = parseNum($("build-w"));
+        var d = parseNum($("build-d"));
+        var h = parseNum($("build-h"));
+        var ids = ["build-floor", "build-walls", "build-shell", "build-solid"];
+        if (w === null || d === null || h === null || w < 1 || d < 1 || h < 1) {
+          ids.forEach(function (id) { $(id).textContent = "—"; });
+          return;
+        }
+        w = Math.floor(w); d = Math.floor(d); h = Math.floor(h);
+        var floor = w * d;
+        var walls = (w === 1 || d === 1) ? w * d * h : 2 * (w + d - 2) * h;
+        var solid = w * d * h;
+        var interior = Math.max(w - 2, 0) * Math.max(d - 2, 0) * Math.max(h - 2, 0);
+        $("build-floor").innerHTML = blockText(floor);
+        $("build-walls").innerHTML = blockText(walls);
+        $("build-shell").innerHTML = blockText(solid - interior);
+        $("build-solid").innerHTML = blockText(solid);
+      }
+      ["build-w", "build-d", "build-h"].forEach(function (id) { $(id).addEventListener("input", calcBuild); });
+      calcBuild();
+
+      /* ---------- かまど燃料 ---------- */
+      var fuelFast = false;
+      function setFuelKind(fast) {
+        fuelFast = fast;
+        $("fuel-kind-furnace").setAttribute("aria-pressed", fast ? "false" : "true");
+        $("fuel-kind-fast").setAttribute("aria-pressed", fast ? "true" : "false");
+        calcFuel();
+      }
+      $("fuel-kind-furnace").addEventListener("click", function () { setFuelKind(false); });
+      $("fuel-kind-fast").addEventListener("click", function () { setFuelKind(true); });
+      function calcFuel() {
+        var items = parseNum($("fuel-items"));
+        var units = parseNum($("fuel-units"));
+        var base = parseFloat($("fuel-type").value);
+        if (items === null || items < 0 || units === null || units < 1) {
+          $("fuel-need").textContent = "—";
+          $("fuel-per").textContent = "—";
+          $("fuel-leftover").textContent = "—";
+          $("fuel-time").textContent = "—";
+          return;
+        }
+        items = Math.floor(items);
+        units = Math.floor(units);
+        var per = base * (fuelFast ? 2 : 1);
+        var secPer = fuelFast ? 5 : 10;
+        var need = items === 0 ? 0 : Math.ceil(items / per - 1e-9);
+        var leftover = need * per - items;
+        $("fuel-need").textContent = fmt(need) + " 個";
+        $("fuel-per").textContent = trimNum(per) + " 個";
+        $("fuel-leftover").textContent = leftover <= 1e-9 ? "なし（ぴったり）" : trimNum(leftover) + " 個分";
+        $("fuel-time").textContent = items === 0 ? "0 秒" : durationText(Math.ceil(items / units) * secPer);
+      }
+      $("fuel-items").addEventListener("input", calcFuel);
+      $("fuel-units").addEventListener("input", calcFuel);
+      $("fuel-type").addEventListener("change", calcFuel);
+      calcFuel();
+
+      /* ---------- 距離・方位 ---------- */
+      function calcDist() {
+        var x1 = parseNum($("dist-x1")), z1 = parseNum($("dist-z1"));
+        var x2 = parseNum($("dist-x2")), z2 = parseNum($("dist-z2"));
+        if (x1 === null || z1 === null || x2 === null || z2 === null) {
+          $("dist-result").textContent = "座標を入力してください";
+          $("dist-delta").textContent = "—";
+          $("dist-yaw").textContent = "—";
+          $("dist-walk").textContent = "—";
+          $("dist-sprint").textContent = "—";
+          $("dist-cmd").textContent = "—";
+          return;
+        }
+        var dx = x2 - x1, dz = z2 - z1;
+        var dist = Math.hypot(dx, dz);
+        var sign = function (n) { return (n > 0 ? "+" : "") + trimNum(n); };
+        $("dist-result").textContent = trimNum(dist) + " ブロック";
+        $("dist-delta").textContent = "ΔX " + sign(dx) + " ／ ΔZ " + sign(dz);
+        var plain = function (n) { return String(Math.round(n * 100) / 100); };
+        if (dist === 0) {
+          $("dist-yaw").textContent = "同じ地点";
+          $("dist-cmd").textContent = "/tp @s " + plain(x2) + " ~ " + plain(z2);
+        } else {
+          var yaw = Math.atan2(-dx, dz) * 180 / Math.PI;
+          var names = ["南", "南西", "西", "北西", "北", "北東", "東", "南東"];
+          var idx = ((Math.round(yaw / 45) % 8) + 8) % 8;
+          $("dist-yaw").textContent = trimNum(yaw) + "°（" + names[idx] + "）";
+          $("dist-cmd").textContent = "/tp @s " + plain(x2) + " ~ " + plain(z2) + " " + plain(yaw) + " ~";
+        }
+        $("dist-walk").textContent = durationText(dist / 4.3);
+        $("dist-sprint").textContent = durationText(dist / 5.6);
+      }
+      ["dist-x1", "dist-z1", "dist-x2", "dist-z2"].forEach(function (id) { $(id).addEventListener("input", calcDist); });
+      calcDist();
+    </script>
+  <div class="ad-slot" style="margin:28px auto 8px;text-align:center;">
+<p style="font-size:10px;color:#8a93a6;margin:0 0 6px;letter-spacing:.12em;">広告</p>
+<!-- admax -->
+<script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
+<!-- admax -->
+</div>
+</body>
+</html>
