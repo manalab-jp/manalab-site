@@ -16,31 +16,6 @@
         } catch (e) {}
         document.documentElement.setAttribute("data-theme", t);
         document.documentElement.setAttribute("data-wallpaper", w);
-
-        // ゲーム選択: URLハッシュ（#valorant / #apex / #minecraft）で状態を保持。
-        // 戻る・進む・共有リンクでも選択が再現される。初期表示はVALORANT。
-        var picks=document.querySelectorAll(".game-pick");
-        var panels=document.querySelectorAll("[data-panel]");
-        var games=["valorant","apex","minecraft"];
-        function currentGame(){
-          var h=(location.hash||"").replace("#","");
-          return games.indexOf(h)>=0 ? h : "valorant";
-        }
-        function showGame(animate){
-          var g=currentGame();
-          picks.forEach(function(a){ a.setAttribute("aria-current", a.getAttribute("data-game")===g?"true":"false"); });
-          panels.forEach(function(sec){
-            var on=sec.getAttribute("data-panel")===g;
-            sec.hidden=!on;
-            if(on && animate){
-              sec.classList.remove("panel-in");
-              void sec.offsetWidth;
-              sec.classList.add("panel-in");
-            }
-          });
-        }
-        window.addEventListener("hashchange",function(){ showGame(true); });
-        showGame(false);
       })();
     </script>
     <link rel="icon" href="data:," />
@@ -769,6 +744,41 @@
             el.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");
           });
         });
+        // ゲーム選択: URLハッシュ（#valorant / #apex / #minecraft）で状態を保持。
+        // 戻る・進む・共有リンクでも選択が再現される。初期表示はVALORANT。
+        // DOM構築後に実行するためbody末尾に置く（head実行だと要素が無く空振りする）。
+        var picks=document.querySelectorAll(".game-pick");
+        var panels=document.querySelectorAll("[data-panel]");
+        var games=["valorant","apex","minecraft"];
+        function currentGame(){
+          var h=(location.hash||"").replace("#","");
+          return games.indexOf(h)>=0 ? h : "valorant";
+        }
+        function showGame(g,animate){
+          if(games.indexOf(g)<0) g="valorant";
+          picks.forEach(function(a){ a.setAttribute("aria-current", a.getAttribute("data-game")===g?"true":"false"); });
+          panels.forEach(function(sec){
+            var on=sec.getAttribute("data-panel")===g;
+            sec.hidden=!on;
+            if(on && animate){
+              sec.classList.remove("panel-in");
+              void sec.offsetWidth;
+              sec.classList.add("panel-in");
+            }
+          });
+        }
+        picks.forEach(function(a){
+          a.addEventListener("click",function(e){
+            e.preventDefault();
+            var g=a.getAttribute("data-game");
+            if(location.hash!=="#"+g){
+              history.pushState(null,"","#"+g);
+            }
+            showGame(g,true);
+          });
+        });
+        window.addEventListener("hashchange",function(){ showGame(currentGame(),true); });
+        showGame(currentGame(),false);
       })();
     </script>
   </body>
