@@ -241,11 +241,20 @@
         border-radius: 0; padding: 0 6px;
       }
     </style>
-  </head>
+  <style>
+/* ManaLabトップへ戻るボタン */
+.manalab-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;line-height:1;text-decoration:none;box-shadow:0 1px 2px rgb(15 23 42/.08);flex:none}
+.manalab-back svg{width:16px;height:16px;flex:none}
+.manalab-back:hover{border-color:var(--accent,#0f766e)}
+.manalab-back:focus-visible{outline:3px solid var(--accent,#0f766e);outline-offset:2px}
+.manalab-back--row{margin:0 0 16px}
+</style>
+</head>
   <body>
     <div class="grass-strip" aria-hidden="true"></div>
     <div class="wrap">
       <header>
+        <a class="manalab-back manalab-back--row" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>ManaLabトップへ</a>
         <h1 class="pixel"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAeFBMVEV5VTqWbEq5hVyHh4dwsEZoqD5iojhsrEJhoTdpqT9npz1goDZXly1QkCZzs0l2tkyKuVp+vlRqqkCDslOBsFFmpjyQv2CSwWKTwmN/v1WXxmdvr0VkpDqcy2xrq0GNvF11tUttrUN0tEpfnzVxsUd0WERsbGxZPSmGrpghAAAAjElEQVR42gXBB0LCAAAEwd2LGkAFG3ZqIPf/HzLDebPebv+m8XXztlounk8cx5eP994/TN+f68W42nPo7n/Zu55/vn779Fg6t5e2U0+lBTEV2s5YoIptoUAIMEBCgggkClZBEUSKAgUstAAkCJIQm1QHEDQ4K5VCRQMAJCBcUZoSRRpKEwRFogwoKL0BxA0LD3lN79UAAAAASUVORK5CYII=" alt="" aria-hidden="true" width="16" height="16" />マイクラ変換ツール<span class="java-tag">Java版</span></h1>
         <p class="lead">Minecraft Java版でよく使う変換・計算をまとめたツール集。座標はF3のデバッグ画面で表示される値をそのまま入力すればOK。仕様が共通のものは統合版でも使える。</p>
       </header>

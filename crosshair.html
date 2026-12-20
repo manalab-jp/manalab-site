@@ -304,10 +304,19 @@
       .h2-mark{width:34px;height:34px;border-radius:9px;background:#fff1f3;display:grid;place-items:center;flex:none}
       .h2-mark img{width:21px;height:21px;object-fit:contain;display:block}
     </style>
-  </head>
+  <style>
+/* ManaLabトップへ戻るボタン */
+.manalab-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;line-height:1;text-decoration:none;box-shadow:0 1px 2px rgb(15 23 42/.08);flex:none}
+.manalab-back svg{width:16px;height:16px;flex:none}
+.manalab-back:hover{border-color:var(--accent,#0f766e)}
+.manalab-back:focus-visible{outline:3px solid var(--accent,#0f766e);outline-offset:2px}
+.manalab-back--row{margin:0 0 16px}
+</style>
+</head>
   <body>
     <div class="wrap">
       <header class="top">
+        <a class="manalab-back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>ManaLabトップへ</a>
         <span class="game-mark" aria-hidden="true"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAAXNSR0IArs4c6QAAAFdQTFRFAAAA/0hQ/0VT/0BQ/0VT/0VS/0ZU/0ZU/0VV/0dU/0ZU/0RU/0ZT/0ZU/0VU/0ZV/0VU/0ZU/0VV/0VV/0ZU/0VV/0ZW/0hU/0dU/0RU/0ZU/0ZT/0VUqN5dCQAAAB10Uk5TACCQEJ9g/49gcH9AUO/v37+vbzDPn19AT3CAoM8hME5OAAAClklEQVR4nO2Z61LiQBCFCWjjRhQw7K63939OFRUkmZk+fUOt6u8nVdNzKplz0s3MZkmSJEmSJEnyc+jmizPtdNEVf76k5Xn2X9JVRQD9Ocf+PdUF0HX8/itqCbgpvx1HutumAFoHH8RuTW0BtIkVsCVOQKwVeuIFRFrhjhABNETtPxAmYB1khfcDCAigXYgVFof9WQH0N0LAknAB1Pvv35NEAP3z3n9FMgHembxPYIkA50w+GgAW4JvJO5IL8MzkJWkE+GVyP64MCvBqT/5PCqMCfKwwOoASAS5WWEz3xwXQ1i5gWyiLC7Bn8uQACgVYM/muWFQi4MbUnpwmsEqAqT0pGEAuwNKe7ColZQL0mTxOYK0AbSYXDaASoMvkVb2eWIAmkysG0AlQZHLNAEoB8vZk06qmECC1Qv0AagXIrFBOYJsAycg4MKV0AvBMbh5AvQA4k0stiIsAdGSsJrBZANaetA2w57785PiFSHvSSOADldP0wK/kM7mVwJ881hbP+bWcFVgDvDKvL2/m5ztMJtdakC/sjPqbmcwbgHmGyBtsZDJggFvmHQJerLcn0yFwyqq9/2z2yNeoWQF5gVUDHHniq5TbEz6BmwY41nnm6xRHxtIQCCkfgzzJQiYDBxD9nnJf8zcmmcy0IHvgjgLJ5FGxDthf0FOJM9nJAEeATD5pT4bnNcNGNl4hloq9ZUQyOeAf7S9c8wKCbxkNmewEYoXQW0Ykk2NvGc3tiZnB1p44gLQnYbeMewArRN0yfgB85GNuGT9BMjnklvHA78hk91vGE1xGRhMOI6MR+8ho5Psz2TgyOmAaGV34/vZEPTJ6oR4Z3VCOjI6oRkZXFCOjM78ik1t/wjlwecESKyBJkiRJkiRJ/HkB4o9fvW8/kk4AAAAASUVORK5CYII=" alt="" width="128" height="128"></span>
         <h1>クロスヘア<span class="accent">メーカー</span></h1>
         <span class="byline">VALORANT用クロスヘア作成ツール ／ by <b>ManaLab</b></span>

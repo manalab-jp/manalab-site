@@ -153,11 +153,20 @@
       footer p { margin: 4px 0; }
       footer a { color: var(--accent-strong); font-weight: 700; }
     </style>
-  </head>
+  <style>
+/* ManaLabトップへ戻るボタン */
+.manalab-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;line-height:1;text-decoration:none;box-shadow:0 1px 2px rgb(15 23 42/.08);flex:none}
+.manalab-back svg{width:16px;height:16px;flex:none}
+.manalab-back:hover{border-color:var(--accent,#0f766e)}
+.manalab-back:focus-visible{outline:3px solid var(--accent,#0f766e);outline-offset:2px}
+.manalab-back--row{margin:0 0 16px}
+</style>
+</head>
   <body>
     <div class="grass-strip" aria-hidden="true"></div>
     <div class="wrap">
       <header>
+        <a class="manalab-back manalab-back--row" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>ManaLabトップへ</a>
         <h1 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="1" width="4" height="2" fill="#8a6d3b"/><rect x="6" y="3" width="4" height="2" fill="#cfd8d3"/><rect x="4" y="5" width="8" height="2" fill="#cfd8d3"/><rect x="3" y="7" width="10" height="8" fill="#3fae4a"/><rect x="5" y="8" width="2" height="5" fill="#7ed37f"/><rect x="10" y="9" width="2" height="2" fill="#e3f9b0"/><rect x="8" y="12" width="2" height="2" fill="#2f8f3a"/></svg>エンチャント早見表<span class="java-tag">Java版</span></h1>
         <p class="lead">Minecraft Java版の装備ごとのおすすめ（最強）構成と、金床で経験値を無駄にしない付け方の順序をまとめた早見表。座標や経験値の計算は<a href="minecraft.html">マイクラ変換ツール</a>へ。</p>
       </header>
