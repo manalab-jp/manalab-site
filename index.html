@@ -16,6 +16,31 @@
         } catch (e) {}
         document.documentElement.setAttribute("data-theme", t);
         document.documentElement.setAttribute("data-wallpaper", w);
+
+        // ゲーム選択: URLハッシュ（#valorant / #apex / #minecraft）で状態を保持。
+        // 戻る・進む・共有リンクでも選択が再現される。初期表示はVALORANT。
+        var picks=document.querySelectorAll(".game-pick");
+        var panels=document.querySelectorAll("[data-panel]");
+        var games=["valorant","apex","minecraft"];
+        function currentGame(){
+          var h=(location.hash||"").replace("#","");
+          return games.indexOf(h)>=0 ? h : "valorant";
+        }
+        function showGame(animate){
+          var g=currentGame();
+          picks.forEach(function(a){ a.setAttribute("aria-current", a.getAttribute("data-game")===g?"true":"false"); });
+          panels.forEach(function(sec){
+            var on=sec.getAttribute("data-panel")===g;
+            sec.hidden=!on;
+            if(on && animate){
+              sec.classList.remove("panel-in");
+              void sec.offsetWidth;
+              sec.classList.add("panel-in");
+            }
+          });
+        }
+        window.addEventListener("hashchange",function(){ showGame(true); });
+        showGame(false);
       })();
     </script>
     <link rel="icon" href="data:," />
@@ -215,7 +240,218 @@
       @media(prefers-reduced-motion:reduce){
         .blob{animation:none} .card,.use-btn,.wall-dot,.theme-opt{transition:none}
       }
+
+      /* ============================================================
+         Liquid Glass 試作（macOS 26 本家寄せ）— 2026-12-20
+         方針: 浮いている層（上部ナビ）だけを本物のガラスにし、
+         ヒーロー・カード・フッター等の本文側は不透明面に戻す。
+         ガラスのぼかし層は画面で1枚だけ（DESIGN.md 準拠）。
+         構造・コンテンツは本番 index.html と同一で、CSSのみ差分。
+         本番反映時はこのブロックを既存ルールへ統合すること。
+         ============================================================ */
+      [data-theme="light"]{
+        --surface:#ffffff;
+        --surface-2:#eef2f7;
+        --surface-border:rgba(15,35,70,.10);
+        --surface-shadow:0 1px 2px rgba(15,35,70,.05), 0 12px 32px rgba(15,35,70,.08);
+        --glass-top:rgba(255,255,255,.68);
+        --glass-bottom:rgba(255,255,255,.46);
+        --glass-edge:rgba(255,255,255,.85);
+        --glass-specular:rgba(255,255,255,.95);
+        --glass-shade:rgba(15,35,70,.10);
+        --glass-sheen:rgba(255,255,255,.38);
+        --glass-shadow:0 16px 40px rgba(15,35,70,.18), 0 3px 12px rgba(15,35,70,.10);
+        --control-bg:rgba(255,255,255,.38);
+      }
+      [data-theme="dark"]{
+        --surface:#101a2e;
+        --surface-2:#1a2740;
+        --surface-border:rgba(255,255,255,.12);
+        --surface-shadow:0 1px 2px rgba(0,0,0,.30), 0 12px 32px rgba(0,0,0,.28);
+        --glass-top:rgba(30,42,68,.62);
+        --glass-bottom:rgba(16,24,42,.52);
+        --glass-edge:rgba(255,255,255,.28);
+        --glass-specular:rgba(255,255,255,.42);
+        --glass-shade:rgba(0,0,0,.35);
+        --glass-sheen:rgba(255,255,255,.14);
+        --glass-shadow:0 16px 44px rgba(0,0,0,.45), 0 3px 12px rgba(0,0,0,.30);
+        --control-bg:rgba(255,255,255,.08);
+      }
+
+      /* 背景は少し落として、ガラス越しでも文字が負けないようにする */
+      .blob{opacity:.62; filter:blur(64px) saturate(135%)}
+      [data-theme="dark"] .blob{opacity:.45; filter:blur(72px) saturate(125%)}
+
+      /* 本文側: 不透明面（ガラス解除）。上辺にだけ弱い光沢を残す */
+      .glass{
+        background:var(--surface);
+        -webkit-backdrop-filter:none; backdrop-filter:none;
+        border:1px solid var(--surface-border);
+        box-shadow:var(--surface-shadow), inset 0 1px 0 var(--glass-sheen);
+      }
+      .glass::before{display:none}
+      .card{transition:transform .45s var(--spring), box-shadow .3s var(--ease)}
+      .card:hover{transform:translateY(-2px); box-shadow:0 2px 4px rgba(15,35,70,.05), 0 18px 40px rgba(15,35,70,.12), inset 0 1px 0 var(--glass-sheen)}
+      [data-theme="dark"] .card:hover{box-shadow:0 2px 4px rgba(0,0,0,.30), 0 18px 44px rgba(0,0,0,.38), inset 0 1px 0 var(--glass-sheen)}
+
+      /* 浮く層: 上部ナビだけが本物の Liquid Glass。
+         スクロールでカードが下を通り、ぼやけて透けるのが本家の見え方 */
+      .top-nav.glass{
+        position:sticky; top:12px; z-index:50; overflow:visible;
+        background:linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+        -webkit-backdrop-filter:blur(20px) saturate(170%) brightness(1.04);
+        backdrop-filter:blur(20px) saturate(170%) brightness(1.04);
+        border:1px solid var(--glass-edge);
+        box-shadow:var(--glass-shadow),
+          inset 0 1px 0 var(--glass-specular),
+          inset 0 -1px 0 var(--glass-shade),
+          inset 1px 0 0 var(--glass-sheen),
+          inset -1px 0 0 var(--glass-sheen);
+      }
+      /* 上辺の光沢＋ポインタ追従の弱いスペキュラ（ナビのみ） */
+      .top-nav.glass::before{
+        display:block; border-radius:inherit;
+        background:
+          radial-gradient(320px circle at var(--mx,50%) var(--my,-30%), rgba(255,255,255,.35), transparent 55%),
+          linear-gradient(180deg, var(--glass-sheen), transparent 48%);
+        opacity:1; transition:none;
+      }
+      .top-nav > *{position:relative; z-index:1}
+      .top-nav .hud{color:var(--text-dim)}
+
+      /* ガラスの中の操作部品は2枚目のぼかしを作らない（半透明の面だけ） */
+      .wall-picker,.theme-switch{
+        background:var(--control-bg);
+        -webkit-backdrop-filter:none; backdrop-filter:none;
+        border:1px solid var(--glass-edge);
+        box-shadow:inset 0 1px 0 var(--glass-sheen);
+      }
+      .theme-opt{color:var(--text-dim)}
+      .theme-opt[aria-pressed="true"]{background:#ffffff; color:#0f172a}
+
+      /* カード内の小部品も不透明に寄せる（アイコンはアクセントの薄い面） */
+      .icon{
+        background:color-mix(in srgb, var(--card-accent,var(--accent)) 12%, var(--surface));
+        border:1px solid color-mix(in srgb, var(--card-accent,var(--accent)) 24%, var(--surface));
+        box-shadow:inset 0 1px 0 var(--glass-sheen);
+        -webkit-backdrop-filter:none; backdrop-filter:none;
+      }
+      .hero-chip,.card-num,.card-tag{
+        background:var(--surface-2);
+        border:1px solid var(--surface-border);
+        -webkit-backdrop-filter:none; backdrop-filter:none;
+      }
+      .badge,.badge-new{-webkit-backdrop-filter:none; backdrop-filter:none}
+      .badge-new{background:color-mix(in srgb, #ff4655 76%, black)}
+
+      /* ボタンは本家の prominent button 的に不透明ソリッド。
+         白文字のコントラスト4.5以上を確保するためアクセントを少し沈める */
+      .use-btn{
+        background:color-mix(in srgb, var(--card-accent,var(--accent)) 72%, black);
+        border:1px solid rgba(255,255,255,.35);
+        box-shadow:0 8px 20px color-mix(in srgb, var(--card-accent,var(--accent)) 26%, transparent),
+          inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(0,0,0,.18);
+        -webkit-backdrop-filter:none; backdrop-filter:none;
+      }
+      .card[data-ink="dark"] .use-btn{background:var(--card-accent,var(--accent))}
+      .use-btn.ghost{background:var(--surface-2); color:var(--text); border-color:var(--surface-border); box-shadow:inset 0 1px 0 var(--glass-sheen)}
+      [data-theme="dark"] .use-btn.ghost{background:var(--surface-2); color:var(--text)}
+
+      @media(max-width:620px){
+        /* 2段に折り返すナビを固定すると画面を圧迫するため、スマホ幅では固定しない */
+        .top-nav.glass{position:relative; top:auto}
+      }
+
+      /* backdrop-filter 非対応・透明度低減・高コントラスト要求時は不透明面へ */
+      @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+        .top-nav.glass{background:var(--surface)}
+        .top-nav.glass::before{display:none}
+      }
+      @media(prefers-reduced-transparency:reduce){
+        .top-nav.glass{background:var(--surface); -webkit-backdrop-filter:none; backdrop-filter:none}
+        .top-nav.glass::before{display:none}
+        .blob{opacity:.35}
+      }
+      @media(prefers-contrast:more){
+        .top-nav.glass{background:var(--surface); -webkit-backdrop-filter:none; backdrop-filter:none; border-color:var(--text-faint)}
+        .top-nav.glass::before{display:none}
+        .glass{border-color:var(--text-faint)}
+      }
+      @media(prefers-reduced-motion:reduce){
+        .blob{animation:none}
+        .card,.use-btn,.wall-dot,.theme-opt,.wallpaper{transition:none}
+        .card:hover,.use-btn:hover,.wall-dot:hover{transform:none}
+        .top-nav.glass::before{background:linear-gradient(180deg, var(--glass-sheen), transparent 48%)}
+      }
+
+      /* ゲーム別カテゴリ（2026-12-20 試作）見出しは不透明・ガラス追加なし */
+      .card h3{margin:0;font-size:20px;font-weight:800;line-height:1.35;letter-spacing:.01em}
+      .card.featured h3{font-size:24px}
+      .cat-section{margin-top:32px}
+      .cat-section:first-child{margin-top:0}
+      .cat-head{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+      .cat-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;color:var(--cat-accent);
+        background:color-mix(in srgb, var(--cat-accent) 14%, var(--surface));
+        border:1px solid color-mix(in srgb, var(--cat-accent) 28%, var(--surface));
+        border-radius:12px;box-shadow:inset 0 1px 0 var(--glass-sheen)}
+      .cat-head h2{margin:0;font-family:"Rajdhani",sans-serif;font-size:24px;font-weight:700;letter-spacing:.08em;line-height:1.2}
+      .cat-note{margin:14px 2px 0;font-size:14px;color:var(--text-faint)}
+    
+      /* ゲーム選択UI（2026-12-20 試作）: まずゲームを選ぶ→そのツールの見える形。
+         選択カードは不透明面。ガラス層は上部ナビ1枚のみ（DESIGN.md準拠） */
+      .game-picker{margin-top:22px}
+      .game-picker h2{margin:0 2px 4px;font-size:20px;font-weight:800;letter-spacing:.01em}
+      .game-picker .picker-note{margin:0 2px 14px;font-size:14px;color:var(--text-faint)}
+      .game-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+      .game-pick{
+        display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;
+        padding:22px 12px 18px;border-radius:var(--radius-lg);text-decoration:none;
+        background:var(--surface);border:2px solid var(--surface-border);
+        box-shadow:var(--surface-shadow), inset 0 1px 0 var(--glass-sheen);
+        transition:transform .45s var(--spring), border-color .2s var(--ease), background .2s var(--ease);
+      }
+      .game-pick:hover{transform:translateY(-3px)}
+      .game-pick:active{transform:scale(.98)}
+      .game-pick:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+      .game-pick[aria-current="true"]{
+        border-color:var(--pick-accent);
+        background:color-mix(in srgb, var(--pick-accent) 8%, var(--surface));
+      }
+      .game-tile svg,.cat-icon svg{display:block;flex:none}
+      .game-tile img,.cat-icon img{display:block;flex:none;object-fit:contain}
+      .tile-minecraft img{width:100%;height:100%;object-fit:cover}
+      .tile-valorant img{width:72%;height:72%}
+      .tile-apex img{width:88%;height:auto}
+      .game-tile{width:60px;height:60px;flex:none;display:grid;place-items:center;border-radius:17px;overflow:hidden;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 8px 18px rgba(15,35,70,.16)}
+      .game-tile.tile-valorant{background:#fff1f3;color:#ff4655}
+      .game-tile.tile-apex{background:#161616}
+      .game-tile.tile-minecraft{background:#5aa832}
+      .game-name{font-family:"Rajdhani",sans-serif;font-size:19px;font-weight:700;letter-spacing:.07em;line-height:1.15;color:var(--text)}
+      .game-count{font-size:12px;font-weight:700;color:var(--text-faint)}
+      .game-pick[aria-current="true"] .game-count{color:var(--pick-accent)}
+      .cat-section[hidden]{display:none}
+      .cat-section{margin-top:26px}
+      .cat-icon{width:44px;height:44px;border-radius:13px;overflow:hidden;border:none;background:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px rgba(15,35,70,.14)}
+      .cat-icon.tile-valorant{background:#fff1f3;color:#ff4655}
+      .cat-icon.tile-apex{background:#161616}
+      .cat-icon.tile-minecraft{background:#5aa832}
+      @keyframes panel-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+      .cat-section.panel-in{animation:panel-in .4s var(--ease)}
+      @media(max-width:620px){
+        .game-grid{gap:10px}
+        .game-pick{padding:16px 6px 14px;border-radius:20px}
+        .game-tile{width:48px;height:48px;border-radius:14px}
+        .game-name{font-size:15px}
+        .game-count{font-size:11px}
+      }
+      @media(prefers-reduced-motion:reduce){
+        .game-pick{transition:none}
+        .game-pick:hover{transform:none}
+        .cat-section.panel-in{animation:none}
+      }
     </style>
+      <noscript><style>.cat-section[hidden]{display:block}</style></noscript>
   </head>
   <body>
     <div class="wallpaper" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
@@ -258,18 +494,89 @@
         </div>
       </header>
 
+      <nav class="game-picker" aria-label="ゲームを選ぶ">
+        <h2>ゲームを選ぶ</h2>
+        <p class="picker-note">遊んでいるゲームをタップすると、そのゲームで使えるツールが表示されます。</p>
+        <div class="game-grid">
+          <a class="game-pick" href="#valorant" data-game="valorant" aria-current="true" style="--pick-accent:#ff4655">
+            <span class="game-tile tile-valorant" aria-hidden="true"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAAXNSR0IArs4c6QAAAFdQTFRFAAAA/0hQ/0VT/0BQ/0VT/0VS/0ZU/0ZU/0VV/0dU/0ZU/0RU/0ZT/0ZU/0VU/0ZV/0VU/0ZU/0VV/0VV/0ZU/0VV/0ZW/0hU/0dU/0RU/0ZU/0ZT/0VUqN5dCQAAAB10Uk5TACCQEJ9g/49gcH9AUO/v37+vbzDPn19AT3CAoM8hME5OAAAClklEQVR4nO2Z61LiQBCFCWjjRhQw7K63939OFRUkmZk+fUOt6u8nVdNzKplz0s3MZkmSJEmSJEnyc+jmizPtdNEVf76k5Xn2X9JVRQD9Ocf+PdUF0HX8/itqCbgpvx1HutumAFoHH8RuTW0BtIkVsCVOQKwVeuIFRFrhjhABNETtPxAmYB1khfcDCAigXYgVFof9WQH0N0LAknAB1Pvv35NEAP3z3n9FMgHembxPYIkA50w+GgAW4JvJO5IL8MzkJWkE+GVyP64MCvBqT/5PCqMCfKwwOoASAS5WWEz3xwXQ1i5gWyiLC7Bn8uQACgVYM/muWFQi4MbUnpwmsEqAqT0pGEAuwNKe7ColZQL0mTxOYK0AbSYXDaASoMvkVb2eWIAmkysG0AlQZHLNAEoB8vZk06qmECC1Qv0AagXIrFBOYJsAycg4MKV0AvBMbh5AvQA4k0stiIsAdGSsJrBZANaetA2w57785PiFSHvSSOADldP0wK/kM7mVwJ881hbP+bWcFVgDvDKvL2/m5ztMJtdakC/sjPqbmcwbgHmGyBtsZDJggFvmHQJerLcn0yFwyqq9/2z2yNeoWQF5gVUDHHniq5TbEz6BmwY41nnm6xRHxtIQCCkfgzzJQiYDBxD9nnJf8zcmmcy0IHvgjgLJ5FGxDthf0FOJM9nJAEeATD5pT4bnNcNGNl4hloq9ZUQyOeAf7S9c8wKCbxkNmewEYoXQW0Ykk2NvGc3tiZnB1p44gLQnYbeMewArRN0yfgB85GNuGT9BMjnklvHA78hk91vGE1xGRhMOI6MR+8ho5Psz2TgyOmAaGV34/vZEPTJ6oR4Z3VCOjI6oRkZXFCOjM78ik1t/wjlwecESKyBJkiRJkiRJ/HkB4o9fvW8/kk4AAAAASUVORK5CYII=" alt="" width="128" height="128"></span>
+            <span class="game-name">VALORANT</span>
+            <span class="game-count">8ツール</span>
+          </a>
+          <a class="game-pick" href="#apex" data-game="apex" aria-current="false" style="--pick-accent:#e8462a">
+            <span class="game-tile tile-apex" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjE3IiBoZWlnaHQ9IjE0NSIgdmlld0JveD0iMCAwIDIxNyAxNDUiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF81NjM0Xzk5MzApIj4KPHBhdGggZD0iTTg3LjY5OTkgMEg2MC43NjIxTDU3LjQ2NjggMTUuMzA3OEg2MC43NjIxVjEwNS40NTZINzYuNzY3NFY3NC44MTIxTDg3LjY3OTkgNzQuODI4MUM5NC45NTM2IDc0LjgzNjEgMTAwLjg1MyA2OC45NDA4IDEwMC44NTMgNjEuNjYyN1YxMy4xNjU1QzEwMC44NTcgNS44OTUyOCA5NC45NjU2IDAgODcuNjk5OSAwWk04NC44NDc5IDU5LjUxMjRINzYuNzY3NFYxNS4zMDc4SDg0Ljg0NzlWNTkuNTEyNFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0xMTUuMTcyIDE1LjMwNzhIMTE4LjQ2N1YxMDUuNDU2SDE1NC44NzJWOTAuMTQ3OUgxMzQuNDcyVjYwLjM3OTdIMTQ4LjgxNlY0NS4wNzE5SDEzNC40NzJWMTUuMzA3OEgxNTQuODcyVjBIMTE4LjQ2N0wxMTUuMTcyIDE1LjMwNzhaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjA1LjEwMSA0OS4wNDA4TDIxNyAwSDIwMC4wODhMMTkyLjY5NCAzMy4yMDU0TDE4NC42NzggMEgxNzIuMTAzTDE2OC44MDggMTUuMzA3OEgxNzIuMTAzTDE4MC4yODggNDkuMDQwOFY1Ni40MTA5TDE2OC4zODkgMTA1LjQ1NkgxODUuMzAxTDE5Mi42OTQgNzIuMjUwMkwyMDAuNzExIDEwNS40NTZIMjE3TDIwNS4xMDEgNTYuNDEwOVY0OS4wNDA4WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTM0Ljc3ODYgMEgxMi43MUw0Ljg1NzExIDc0Ljg0MDFIMy4yMTk0M1Y3NS4xNzU5TDAgOTAuMTQ3OUgzLjI1MTM5TDEuNjQ1NjYgMTA1LjQ1NkgxNS45NTM0TDE3LjI3NTUgOTAuMTQ3OUgzMC4yMTMxTDMxLjUzNTIgMTA1LjQ1Nkg0NS44NDI5TDM0Ljc3ODYgMFpNMTguNjAxNiA3NC44NDAxTDIzLjc0NjMgMTUuMzA3OEwyOC44OTEgNzQuODQwMUgxOC42MDE2WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTM5LjAyNTQgMTMwLjQyNFYxMzMuODA5SDIuMzc3NDVMMS42NDY0OCAxMzAuNDI0SDM5LjAyNTRaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTc5LjYyMSAxMzAuNDI0VjEzMy44MDlIMjE2LjI3M0wyMTcgMTMwLjQyNEgxNzkuNjIxWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTY4LjY3NTggMTQ1SDc3LjQwNzRWMTQxLjYxMUg3Mi4wNjNWMTMzLjgxN0g3Ni4wMzczVjEzMC40MjhINzIuMDYzVjEyMi4wMjZINzcuNDA3NFYxMTguNjM3SDY4LjY3NThWMTQ1WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTU2LjI4NTYgMTIyLjAyNlYxMTguNjM3SDUyLjg5ODRWMTQ1SDYxLjYzVjE0MS42MTFINTYuMjg1NlYxMjIuMDI2WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTkyLjc3NCAxMTguNjM3SDg3LjY1MzNDODYuNDQ3IDExOC42MzcgODUuMzk2NSAxMTkuNjkyIDg1LjM5NjUgMTIwLjg5NVYxNDIuNzc4Qzg1LjM5NjUgMTQzLjk4NSA4Ni40NTEgMTQ1IDg3LjY1MzMgMTQ1SDkyLjc3NEM5NC4wMTYyIDE0NSA5NS4wMzA4IDE0My45ODUgOTUuMDMwOCAxNDIuNzc4VjEzMC40MjRIOTAuNjAxMUw4OS44NzAxIDEzMy44MTNIOTEuNjQzNlYxNDEuNjA3SDg4Ljc4MzdWMTIyLjAyMkg5MS42NDM2VjEyNS40MDRMOTUuMDMwOCAxMjQuNjcyVjEyMC44OTFDOTUuMDMwOCAxMTkuNjg0IDk0LjA1MjIgMTE4LjYzMyA5Mi43NzQgMTE4LjYzM1YxMTguNjM3WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEwMy4wMiAxNDVIMTExLjc1MVYxNDEuNjExSDEwNi40MDdWMTMzLjgxN0gxMTAuMzgxVjEzMC40MjhIMTA2LjQwN1YxMjIuMDI2SDExMS43NTFWMTE4LjYzN0gxMDMuMDJWMTQ1WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEyNy4xMTggMTMzLjgxN0wxMjIuNzc2IDExOC42MzdIMTE5Ljc0VjE0NUgxMjMuMTI3VjEzMC40MjhMMTI3LjYyMSAxNDVIMTMwLjUwNVYxMTguNjM3SDEyNy4xMThWMTMzLjgxN1oiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0xNDUuODcgMTE4LjYzN0gxMzguNDkyVjE0NUgxNDUuODdDMTQ3LjExMiAxNDUgMTQ4LjEyNyAxNDMuOTg1IDE0OC4xMjcgMTQyLjc3OFYxMjAuODk1QzE0OC4xMjcgMTE5LjY4OCAxNDcuMTQ4IDExOC42MzcgMTQ1Ljg3IDExOC42MzdaTTE0NC43MzkgMTQxLjYxMUgxNDEuODc5VjEyMi4wMjZIMTQ0LjczOVYxNDEuNjExWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTE2My40OTMgMTMwLjQyOEgxNTkuNTAyVjEyMi4wM0gxNjIuMzYyVjEyNS40MTJMMTY1Ljc1IDEyNC42OFYxMjAuODU5QzE2NS43NSAxMTkuNTggMTY0Ljc3MSAxMTguNjM3IDE2My40OTMgMTE4LjYzN0gxNTguMzcyQzE1Ny4wMTggMTE4LjYzNyAxNTYuMTE1IDExOS41OCAxNTYuMTE1IDEyMC44OTVWMTMxLjU5MUMxNTYuMTE1IDEzMi43MjIgMTU3LjA1OCAxMzMuODEzIDE1OC4zNzIgMTMzLjgxM0gxNjIuMzYyVjE0MS42MTFIMTU5LjUwMlYxMzguMDM4TDE1Ni4xMTUgMTM4Ljc2OVYxNDIuNzc4QzE1Ni4xMTUgMTQzLjk4NSAxNTcuMTcgMTQ1IDE1OC4zNzIgMTQ1SDE2My40OTNDMTY0LjczNSAxNDUgMTY1Ljc1IDE0My45ODUgMTY1Ljc1IDE0Mi43NzhWMTMyLjY4NkMxNjUuNzUgMTMxLjQ3OSAxNjQuNzcxIDEzMC40MjggMTYzLjQ5MyAxMzAuNDI4WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTE3MC41MjUgMTE5LjA3M0gxNjkuNzM4VjExOC42MzdIMTcxLjc0N1YxMTkuMDczSDE3MC45NjFWMTIyLjAyNkgxNzAuNTI1VjExOS4wNzNaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTczLjc4MSAxMjIuMDI2VjEyMC4xOTZMMTczLjQyMSAxMjEuMjk5SDE3My4wN0wxNzIuNzQyIDEyMC4xOTZWMTIyLjAyNkgxNzIuMjkxVjExOC42MzdIMTcyLjcyNkwxNzMuMjQ2IDEyMC4zMzJMMTczLjc4MSAxMTguNjM3SDE3NC4yMTZWMTIyLjAyNkgxNzMuNzgxWiIgZmlsbD0id2hpdGUiLz4KPC9nPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF81NjM0Xzk5MzAiPgo8cmVjdCB3aWR0aD0iMjE3IiBoZWlnaHQ9IjE0NSIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K" alt="" width="217" height="145"></span>
+            <span class="game-name">APEX</span>
+            <span class="game-count">5ツール</span>
+          </a>
+          <a class="game-pick" href="#minecraft" data-game="minecraft" aria-current="false" style="--pick-accent:#5da33a">
+            <span class="game-tile tile-minecraft" aria-hidden="true"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAABSlBMVEVSpTVRpDU/hik3eSQ3eiRRpDQ1diMpYhspYxw0ciInXRonXhpQojQdPRMHEQUIEwUXLg8AAAAXLw9QoTQWLQ5RojRTpjVRozQuUyAfMRcgMxcsTx5Iky9Jli9Ili9TpjZzwVKCzV+BzV6Czl9osEwtaR4rZh0sZx14yFaI12SH1mOJ2GRttk8taB4rZRwrZhxpuklyw1FywlBzxFJZnD4bQBIaPRFTqDY6diYCAwE7diZSpjU6dSU1dyM2eSQmVRkBAgEqZBwqZRweRxRSpDU1dCMmWhkmWxobQRIgQhUFDQMGDwQHEAQFCwMbNxIcOBILEQgmPBsmPRyAzF6D0WAnPRyE0mEgNxZtvExvwE5QoTNRpTUfPRQEBQMFCAQEBgMbNRJfo0Nmoktgo0R2x1SJ2WWI2GR5ylZwwU+B0F2Az11zw1FWqTlYqzqG5ZrhAAAAAW9yTlQBz6J3mgAAAhxJREFUeNrt2jdbG0EURuFdoQAiGAkwGSGTc85BBJFBIGMymJzx/29dzxZztTzDsMU5/f32LaRuHIeIiIiIiIiIiIiIiIiIiMhwbqgorK8o5FoZ8VEkGivWF4tGrIz4QZfES/XFS2S0iREflZVX/NBXUV5mZcQPujIhVSmjTYz4QSfF7yVltIkR0KBBgwYNGjRo0KBBgwYNGjRo0KBB66qqFr9XXfNTqKaAkSqD6Nq6+gZ99Y1NzS3ampsaxZG6WoPoVGv6l7629o7OLm2dHe1twki6NWUS3d3Tq6+vf2BwSNvgQH+fMNLTbRQ9PDKqb2x8YlJoYnxMGBkZNomWm5qekf5lM9NTVkkFoGdl9Cxo0KBBgwYNGvQncyNqc/Myen7Oc2Ty8U8hhaILSouZJQm9lFlUb6Ihy+hwbFlpZVVGr66oN7GwXXN2bX1DKb4pozfj6s36WtYq2t3a3lHa3ZPMicTernqzvWX3R+3mZKNczjJ63wR6HzRo0KBBgwYNGjRo0KBBgwYNGjRo0KALQR/kfwvlDwKHzh/+ETrMBw59dCw8UOo9Pgoc+uT0TOj0JHDo5Llzoc05TwYP/Ylnm6BBgwYNGjTo70DnTKBtv0K4vPqrdH0jo2+u1ZurS8uPmG7vPN3LN/fem1u7Zufh8Unp8Vl8zp969t48WEa/vL4pvb7L6HfvzYtl9Mc/Tx9fc0NERERERERERERkt/8snolrc3NO0QAAAABJRU5ErkJggg==" alt="" width="180" height="180"></span>
+            <span class="game-name">Minecraft</span>
+            <span class="game-count">2ツール</span>
+          </a>
+        </div>
+      </nav>
+
       <main>
-        <ul class="tools">
-          <li class="card featured glass" data-glass style="--card-accent:#ff5d8f">
+        <section class="cat-section" data-panel="valorant" aria-labelledby="cat-valorant" style="--cat-accent:#ff4655">
+          <div class="cat-head">
+            <span class="cat-icon tile-valorant" aria-hidden="true"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAAXNSR0IArs4c6QAAAFdQTFRFAAAA/0hQ/0VT/0BQ/0VT/0VS/0ZU/0ZU/0VV/0dU/0ZU/0RU/0ZT/0ZU/0VU/0ZV/0VU/0ZU/0VV/0VV/0ZU/0VV/0ZW/0hU/0dU/0RU/0ZU/0ZT/0VUqN5dCQAAAB10Uk5TACCQEJ9g/49gcH9AUO/v37+vbzDPn19AT3CAoM8hME5OAAAClklEQVR4nO2Z61LiQBCFCWjjRhQw7K63939OFRUkmZk+fUOt6u8nVdNzKplz0s3MZkmSJEmSJEnyc+jmizPtdNEVf76k5Xn2X9JVRQD9Ocf+PdUF0HX8/itqCbgpvx1HutumAFoHH8RuTW0BtIkVsCVOQKwVeuIFRFrhjhABNETtPxAmYB1khfcDCAigXYgVFof9WQH0N0LAknAB1Pvv35NEAP3z3n9FMgHembxPYIkA50w+GgAW4JvJO5IL8MzkJWkE+GVyP64MCvBqT/5PCqMCfKwwOoASAS5WWEz3xwXQ1i5gWyiLC7Bn8uQACgVYM/muWFQi4MbUnpwmsEqAqT0pGEAuwNKe7ColZQL0mTxOYK0AbSYXDaASoMvkVb2eWIAmkysG0AlQZHLNAEoB8vZk06qmECC1Qv0AagXIrFBOYJsAycg4MKV0AvBMbh5AvQA4k0stiIsAdGSsJrBZANaetA2w57785PiFSHvSSOADldP0wK/kM7mVwJ881hbP+bWcFVgDvDKvL2/m5ztMJtdakC/sjPqbmcwbgHmGyBtsZDJggFvmHQJerLcn0yFwyqq9/2z2yNeoWQF5gVUDHHniq5TbEz6BmwY41nnm6xRHxtIQCCkfgzzJQiYDBxD9nnJf8zcmmcy0IHvgjgLJ5FGxDthf0FOJM9nJAEeATD5pT4bnNcNGNl4hloq9ZUQyOeAf7S9c8wKCbxkNmewEYoXQW0Ykk2NvGc3tiZnB1p44gLQnYbeMewArRN0yfgB85GNuGT9BMjnklvHA78hk91vGE1xGRhMOI6MR+8ho5Psz2TgyOmAaGV34/vZEPTJ6oR4Z3VCOjI6oRkZXFCOjM78ik1t/wjlwecESKyBJkiRJkiRJ/HkB4o9fvW8/kk4AAAAASUVORK5CYII=" alt="" width="128" height="128"></span>
+            <h2 id="cat-valorant">VALORANT</h2>
+          </div>
+          <ul class="tools">
+
+          <li class="card glass" data-glass style="--card-accent:#ff4655">
             <div class="card-head">
-              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4" opacity="0.55"/><path d="M12 8.2l1.15 2.33 2.57.37-1.86 1.81.44 2.56L12 14.06l-2.3 1.21.44-2.56-1.86-1.81 2.57-.37L12 8.2Z" fill="currentColor" stroke="none"/></svg></span>
-              <span class="badge-new">NEW</span>
+              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13 3.5 16.5 7 13 10.5"/><path d="M20 17H7M11 13.5 7.5 17l3.5 3.5"/></svg></span>
             </div>
-            <span class="card-tag lat">DREAM TEAM GACHA</span>
-            <h2>VCTドリームチームガチャ</h2>
-            <p>VCT・VCJのプロ選手でドリームチームを組むガチャ。国内verと国際verの2種、ロール別に5人を引いて総合ランクを競う。結果は画像でシェア可能。</p>
-            <span class="meta">国内ver／国際verの2種／ロール別5人編成・結果画像シェア対応</span>
-            <a class="use-btn" href="vct-gacha.html" target="_blank" rel="noopener">ガチャを引く <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <span class="card-tag lat">SENSITIVITY</span>
+            <h3>センシ変換ツール</h3>
+            <p>ゲーム間でマウス感度（センシ）を一括変換。乗り換え先のゲームでも、いつもの振り向き感覚をそのまま再現できます。</p>
+            <span class="meta">主要FPS 10タイトル対応</span>
+            <a class="use-btn" href="sens.html" target="_blank" rel="noopener">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </li>
+
+          <li class="card glass" data-glass data-ink="dark" style="--card-accent:#3b82f6">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></svg></span>
+            </div>
+            <span class="card-tag lat">CROSSHAIR</span>
+            <h3>クロスヘアメーカー</h3>
+            <p>VALORANT用のクロスヘアをプレビューしながら作成し、インポート用コードを発行。プロ選手の設定コード集も掲載しています。</p>
+            <span class="meta">プロの設定コード集つき</span>
+            <a class="use-btn" href="crosshair.html" target="_blank" rel="noopener">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </li>
+
+          <li class="card glass" data-glass data-ink="dark" style="--card-accent:#14b8a6">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 8v8l-9 5-9-5V8l9-5Z"/><path d="M12 3v10M3 8l9 5 9-5M12 13v8" opacity="0.55"/></svg></span>
+            </div>
+            <span class="card-tag lat">3D VISUALIZER</span>
+            <h3>振り向き3Dビジュアライザー</h3>
+            <p>180°振り向くのに必要なマウスの移動距離（cm）を3Dで可視化。自分のセンシが「どれくらい動かす設定か」が一目で分かります。</p>
+            <span class="meta">VALORANT／Apex／CS2／OW2／Siege対応</span>
+            <a class="use-btn" href="turn-3d.html" target="_blank" rel="noopener">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </li>
+
+          <li class="card glass" data-glass style="--card-accent:#ff4655">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="5.5" r="2.4"/><path d="M3 20.5c4.5-1 6-4.5 8.5-7.5 2-2.4 3.8-4.3 5.3-5.6"/><path d="M3.5 15.5v5h5" opacity="0.55"/></svg></span>
+            </div>
+            <span class="card-tag lat">MOUSE TRAJECTORY</span>
+            <h3>マウス軌跡チェッカー</h3>
+            <p>ターゲットへフリックしたマウスの軌跡を計測して、ブレや行き過ぎ（オーバーシュート）を分析。<strong>あなたのおすすめセンシを具体的な数値で算出</strong>します。感度探しに迷っている人の指標にどうぞ。</p>
+            <span class="meta">おすすめセンシ算出／方向別分析／軌跡リプレイ・結果画像シェア対応</span>
+            <a class="use-btn" href="mouse-trajectory.html">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </li>
+
+          <li class="card glass" data-glass data-ink="dark" style="--card-accent:#84cc16">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4" width="13" height="17" rx="1.5"/><path d="M9.5 4V2.8h5V4"/><path d="M8.8 11.4l1.7 1.7 3.1-3.4"/><path d="M8.8 17.2h6.4" opacity="0.55"/></svg></span>
+            </div>
+            <span class="card-tag lat">DIAGNOSIS</span>
+            <h3>VALORANTエージェント適性診断</h3>
+            <p>プレイスタイルに関する10問に答えるだけで、相性のいいロールとおすすめエージェントが分かります。自分に合ったキャラ選びの参考にどうぞ。</p>
+            <span class="meta">全10問・結果画像のシェア対応</span>
+            <a class="use-btn" href="agent-shindan.html" target="_blank" rel="noopener">診断する <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </li>
 
           <li class="card glass" data-glass data-ink="dark" style="--card-accent:#c9a227">
@@ -278,95 +585,22 @@
               <span class="badge-new">NEW</span>
             </div>
             <span class="card-tag lat">LIFE SLOT</span>
-            <h2>VALORANT人生スロット</h2>
+            <h3>VALORANT人生スロット</h3>
             <p>1タップで1年が回る、eスポーツ選手人生シミュレーション。アカデミー、プロ、そしてChampions優勝へ。素質はヒミツの「設定1〜6」。</p>
             <span class="meta">設定1〜6／成長期RUSH／結果カードでシェア対応</span>
             <a class="use-btn" href="life-slot.html">人生を回す <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </li>
 
-          <li class="card glass" data-glass data-ink="dark" style="--card-accent:#5da33a">
+          <li class="card featured glass" data-glass style="--card-accent:#ff5d8f">
             <div class="card-head">
-              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9" opacity="0.55"/></svg></span>
+              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4" opacity="0.55"/><path d="M12 8.2l1.15 2.33 2.57.37-1.86 1.81.44 2.56L12 14.06l-2.3 1.21.44-2.56-1.86-1.81 2.57-.37L12 8.2Z" fill="currentColor" stroke="none"/></svg></span>
               <span class="badge-new">NEW</span>
             </div>
-            <span class="card-tag lat">MINECRAFT JAVA</span>
-            <h2>マイクラJava版 変換・計算ツール</h2>
-            <p>ネザー座標変換、経験値計算、スライムチャンク判定など、Java版向けの計算ツール8種。F3画面の読み方やJava版ならではの仕様メモ付き。</p>
-            <span class="meta">ネザー座標／経験値／スライムチャンク判定ほか全8ツール</span>
-            <a class="use-btn" href="minecraft.html">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </li>
-
-
-          <li class="card glass" data-glass style="--card-accent:#ff4655">
-            <div class="card-head">
-              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13 3.5 16.5 7 13 10.5"/><path d="M20 17H7M11 13.5 7.5 17l3.5 3.5"/></svg></span>
-              <span class="card-num" aria-hidden="true">04</span>
-            </div>
-            <span class="card-tag lat">SENSITIVITY</span>
-            <h2>センシ変換ツール</h2>
-            <p>ゲーム間でマウス感度（センシ）を一括変換。乗り換え先のゲームでも、いつもの振り向き感覚をそのまま再現できます。</p>
-            <span class="meta">主要FPS 10タイトル対応</span>
-            <a class="use-btn" href="sens.html" target="_blank" rel="noopener">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </li>
-
-          <li class="card glass" data-glass data-ink="dark" style="--card-accent:#84cc16">
-            <div class="card-head">
-              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="4" width="13" height="17" rx="1.5"/><path d="M9.5 4V2.8h5V4"/><path d="M8.8 11.4l1.7 1.7 3.1-3.4"/><path d="M8.8 17.2h6.4" opacity="0.55"/></svg></span>
-              <span class="card-num" aria-hidden="true">05</span>
-            </div>
-            <span class="card-tag lat">DIAGNOSIS</span>
-            <h2>VALORANTエージェント適性診断</h2>
-            <p>プレイスタイルに関する10問に答えるだけで、相性のいいロールとおすすめエージェントが分かります。自分に合ったキャラ選びの参考にどうぞ。</p>
-            <span class="meta">全10問・結果画像のシェア対応</span>
-            <a class="use-btn" href="agent-shindan.html" target="_blank" rel="noopener">診断する <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </li>
-
-          <li class="card glass" data-glass style="--card-accent:#e8462a">
-            <div class="card-head">
-              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 20 19H4L12 3.5Z"/><path d="M12 9.5 16 17H8L12 9.5Z" opacity="0.55"/></svg></span>
-              <span class="card-num" aria-hidden="true">06</span>
-            </div>
-            <span class="card-tag lat">LEGEND DIAGNOSIS</span>
-            <h2>APEXレジェンド適性診断</h2>
-            <p>日常の質問26問からランダム10問に答えるだけで、あなたに合うレジェンド1人と「やめとけ」キャラまで分かる無料診断です。</p>
-            <span class="meta">全26問からランダム10問・結果画像のシェア対応</span>
-            <a class="use-btn" href="apex-shindan.html">診断する <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </li>
-
-          <li class="card glass" data-glass style="--card-accent:#ff4655">
-            <div class="card-head">
-              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="5.5" r="2.4"/><path d="M3 20.5c4.5-1 6-4.5 8.5-7.5 2-2.4 3.8-4.3 5.3-5.6"/><path d="M3.5 15.5v5h5" opacity="0.55"/></svg></span>
-              <span class="card-num" aria-hidden="true">07</span>
-            </div>
-            <span class="card-tag lat">MOUSE TRAJECTORY</span>
-            <h2>マウス軌跡チェッカー</h2>
-            <p>ターゲットへフリックしたマウスの軌跡を計測して、ブレや行き過ぎ（オーバーシュート）を分析。<strong>あなたのおすすめセンシを具体的な数値で算出</strong>します。感度探しに迷っている人の指標にどうぞ。</p>
-            <span class="meta">おすすめセンシ算出／方向別分析／軌跡リプレイ・結果画像シェア対応</span>
-            <a class="use-btn" href="mouse-trajectory.html">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </li>
-
-          <li class="card glass" data-glass data-ink="dark" style="--card-accent:#14b8a6">
-            <div class="card-head">
-              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 8v8l-9 5-9-5V8l9-5Z"/><path d="M12 3v10M3 8l9 5 9-5M12 13v8" opacity="0.55"/></svg></span>
-              <span class="card-num" aria-hidden="true">08</span>
-            </div>
-            <span class="card-tag lat">3D VISUALIZER</span>
-            <h2>振り向き3Dビジュアライザー</h2>
-            <p>180°振り向くのに必要なマウスの移動距離（cm）を3Dで可視化。自分のセンシが「どれくらい動かす設定か」が一目で分かります。</p>
-            <span class="meta">VALORANT／Apex／CS2／OW2／Siege対応</span>
-            <a class="use-btn" href="turn-3d.html" target="_blank" rel="noopener">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </li>
-
-          <li class="card glass" data-glass data-ink="dark" style="--card-accent:#3b82f6">
-            <div class="card-head">
-              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></svg></span>
-              <span class="card-num" aria-hidden="true">09</span>
-            </div>
-            <span class="card-tag lat">CROSSHAIR</span>
-            <h2>クロスヘアメーカー</h2>
-            <p>VALORANT用のクロスヘアをプレビューしながら作成し、インポート用コードを発行。プロ選手の設定コード集も掲載しています。</p>
-            <span class="meta">プロの設定コード集つき</span>
-            <a class="use-btn" href="crosshair.html" target="_blank" rel="noopener">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <span class="card-tag lat">DREAM TEAM GACHA</span>
+            <h3>VCTドリームチームガチャ</h3>
+            <p>VCT・VCJのプロ選手でドリームチームを組むガチャ。国内verと国際verの2種、ロール別に5人を引いて総合ランクを競う。結果は画像でシェア可能。</p>
+            <span class="meta">国内ver／国際verの2種／ロール別5人編成・結果画像シェア対応</span>
+            <a class="use-btn" href="vct-gacha.html" target="_blank" rel="noopener">ガチャを引く <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </li>
 
           <li class="card glass" data-glass data-ink="dark" style="--card-accent:#f59e0b">
@@ -375,12 +609,116 @@
               <span class="badge">開発中</span>
             </div>
             <span class="card-tag lat">TRACKER × SNS</span>
-            <h2>Valo Planet</h2>
+            <h3>Valo Planet</h3>
             <p>VALORANTの戦績トラッカーに、クリップを上げ合えるSNS機能を組み合わせたアプリ。名場面の自動ピックアップや日本語の反省サマリが特徴です。</p>
             <span class="meta">紹介ページでコンセプトと画面イメージを公開中</span>
             <a class="use-btn ghost" href="https://muse.ai/s/valo-planet-txg6xqxaxoic2vx0/cQqdcYPVoU7DZ0bOuL0V7RqpirILDzelx6H4hwdzrNI" target="_blank" rel="noopener">紹介ページを見る <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </li>
-        </ul>
+
+          </ul>
+
+        </section>
+
+        <section class="cat-section" data-panel="apex" aria-labelledby="cat-apex" style="--cat-accent:#e8462a" hidden>
+          <div class="cat-head">
+            <span class="cat-icon tile-apex" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjE3IiBoZWlnaHQ9IjE0NSIgdmlld0JveD0iMCAwIDIxNyAxNDUiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF81NjM0Xzk5MzApIj4KPHBhdGggZD0iTTg3LjY5OTkgMEg2MC43NjIxTDU3LjQ2NjggMTUuMzA3OEg2MC43NjIxVjEwNS40NTZINzYuNzY3NFY3NC44MTIxTDg3LjY3OTkgNzQuODI4MUM5NC45NTM2IDc0LjgzNjEgMTAwLjg1MyA2OC45NDA4IDEwMC44NTMgNjEuNjYyN1YxMy4xNjU1QzEwMC44NTcgNS44OTUyOCA5NC45NjU2IDAgODcuNjk5OSAwWk04NC44NDc5IDU5LjUxMjRINzYuNzY3NFYxNS4zMDc4SDg0Ljg0NzlWNTkuNTEyNFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0xMTUuMTcyIDE1LjMwNzhIMTE4LjQ2N1YxMDUuNDU2SDE1NC44NzJWOTAuMTQ3OUgxMzQuNDcyVjYwLjM3OTdIMTQ4LjgxNlY0NS4wNzE5SDEzNC40NzJWMTUuMzA3OEgxNTQuODcyVjBIMTE4LjQ2N0wxMTUuMTcyIDE1LjMwNzhaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjA1LjEwMSA0OS4wNDA4TDIxNyAwSDIwMC4wODhMMTkyLjY5NCAzMy4yMDU0TDE4NC42NzggMEgxNzIuMTAzTDE2OC44MDggMTUuMzA3OEgxNzIuMTAzTDE4MC4yODggNDkuMDQwOFY1Ni40MTA5TDE2OC4zODkgMTA1LjQ1NkgxODUuMzAxTDE5Mi42OTQgNzIuMjUwMkwyMDAuNzExIDEwNS40NTZIMjE3TDIwNS4xMDEgNTYuNDEwOVY0OS4wNDA4WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTM0Ljc3ODYgMEgxMi43MUw0Ljg1NzExIDc0Ljg0MDFIMy4yMTk0M1Y3NS4xNzU5TDAgOTAuMTQ3OUgzLjI1MTM5TDEuNjQ1NjYgMTA1LjQ1NkgxNS45NTM0TDE3LjI3NTUgOTAuMTQ3OUgzMC4yMTMxTDMxLjUzNTIgMTA1LjQ1Nkg0NS44NDI5TDM0Ljc3ODYgMFpNMTguNjAxNiA3NC44NDAxTDIzLjc0NjMgMTUuMzA3OEwyOC44OTEgNzQuODQwMUgxOC42MDE2WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTM5LjAyNTQgMTMwLjQyNFYxMzMuODA5SDIuMzc3NDVMMS42NDY0OCAxMzAuNDI0SDM5LjAyNTRaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTc5LjYyMSAxMzAuNDI0VjEzMy44MDlIMjE2LjI3M0wyMTcgMTMwLjQyNEgxNzkuNjIxWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTY4LjY3NTggMTQ1SDc3LjQwNzRWMTQxLjYxMUg3Mi4wNjNWMTMzLjgxN0g3Ni4wMzczVjEzMC40MjhINzIuMDYzVjEyMi4wMjZINzcuNDA3NFYxMTguNjM3SDY4LjY3NThWMTQ1WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTU2LjI4NTYgMTIyLjAyNlYxMTguNjM3SDUyLjg5ODRWMTQ1SDYxLjYzVjE0MS42MTFINTYuMjg1NlYxMjIuMDI2WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTkyLjc3NCAxMTguNjM3SDg3LjY1MzNDODYuNDQ3IDExOC42MzcgODUuMzk2NSAxMTkuNjkyIDg1LjM5NjUgMTIwLjg5NVYxNDIuNzc4Qzg1LjM5NjUgMTQzLjk4NSA4Ni40NTEgMTQ1IDg3LjY1MzMgMTQ1SDkyLjc3NEM5NC4wMTYyIDE0NSA5NS4wMzA4IDE0My45ODUgOTUuMDMwOCAxNDIuNzc4VjEzMC40MjRIOTAuNjAxMUw4OS44NzAxIDEzMy44MTNIOTEuNjQzNlYxNDEuNjA3SDg4Ljc4MzdWMTIyLjAyMkg5MS42NDM2VjEyNS40MDRMOTUuMDMwOCAxMjQuNjcyVjEyMC44OTFDOTUuMDMwOCAxMTkuNjg0IDk0LjA1MjIgMTE4LjYzMyA5Mi43NzQgMTE4LjYzM1YxMTguNjM3WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEwMy4wMiAxNDVIMTExLjc1MVYxNDEuNjExSDEwNi40MDdWMTMzLjgxN0gxMTAuMzgxVjEzMC40MjhIMTA2LjQwN1YxMjIuMDI2SDExMS43NTFWMTE4LjYzN0gxMDMuMDJWMTQ1WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEyNy4xMTggMTMzLjgxN0wxMjIuNzc2IDExOC42MzdIMTE5Ljc0VjE0NUgxMjMuMTI3VjEzMC40MjhMMTI3LjYyMSAxNDVIMTMwLjUwNVYxMTguNjM3SDEyNy4xMThWMTMzLjgxN1oiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0xNDUuODcgMTE4LjYzN0gxMzguNDkyVjE0NUgxNDUuODdDMTQ3LjExMiAxNDUgMTQ4LjEyNyAxNDMuOTg1IDE0OC4xMjcgMTQyLjc3OFYxMjAuODk1QzE0OC4xMjcgMTE5LjY4OCAxNDcuMTQ4IDExOC42MzcgMTQ1Ljg3IDExOC42MzdaTTE0NC43MzkgMTQxLjYxMUgxNDEuODc5VjEyMi4wMjZIMTQ0LjczOVYxNDEuNjExWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTE2My40OTMgMTMwLjQyOEgxNTkuNTAyVjEyMi4wM0gxNjIuMzYyVjEyNS40MTJMMTY1Ljc1IDEyNC42OFYxMjAuODU5QzE2NS43NSAxMTkuNTggMTY0Ljc3MSAxMTguNjM3IDE2My40OTMgMTE4LjYzN0gxNTguMzcyQzE1Ny4wMTggMTE4LjYzNyAxNTYuMTE1IDExOS41OCAxNTYuMTE1IDEyMC44OTVWMTMxLjU5MUMxNTYuMTE1IDEzMi43MjIgMTU3LjA1OCAxMzMuODEzIDE1OC4zNzIgMTMzLjgxM0gxNjIuMzYyVjE0MS42MTFIMTU5LjUwMlYxMzguMDM4TDE1Ni4xMTUgMTM4Ljc2OVYxNDIuNzc4QzE1Ni4xMTUgMTQzLjk4NSAxNTcuMTcgMTQ1IDE1OC4zNzIgMTQ1SDE2My40OTNDMTY0LjczNSAxNDUgMTY1Ljc1IDE0My45ODUgMTY1Ljc1IDE0Mi43NzhWMTMyLjY4NkMxNjUuNzUgMTMxLjQ3OSAxNjQuNzcxIDEzMC40MjggMTYzLjQ5MyAxMzAuNDI4WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTE3MC41MjUgMTE5LjA3M0gxNjkuNzM4VjExOC42MzdIMTcxLjc0N1YxMTkuMDczSDE3MC45NjFWMTIyLjAyNkgxNzAuNTI1VjExOS4wNzNaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTczLjc4MSAxMjIuMDI2VjEyMC4xOTZMMTczLjQyMSAxMjEuMjk5SDE3My4wN0wxNzIuNzQyIDEyMC4xOTZWMTIyLjAyNkgxNzIuMjkxVjExOC42MzdIMTcyLjcyNkwxNzMuMjQ2IDEyMC4zMzJMMTczLjc4MSAxMTguNjM3SDE3NC4yMTZWMTIyLjAyNkgxNzMuNzgxWiIgZmlsbD0id2hpdGUiLz4KPC9nPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF81NjM0Xzk5MzAiPgo8cmVjdCB3aWR0aD0iMjE3IiBoZWlnaHQ9IjE0NSIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K" alt="" width="217" height="145"></span>
+            <h2 id="cat-apex">APEX</h2>
+          </div>
+          <ul class="tools">
+
+          <li class="card glass" data-glass style="--card-accent:#ff4655">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13 3.5 16.5 7 13 10.5"/><path d="M20 17H7M11 13.5 7.5 17l3.5 3.5"/></svg></span>
+            </div>
+            <span class="card-tag lat">SENSITIVITY</span>
+            <h3>センシ変換ツール</h3>
+            <p>ゲーム間でマウス感度（センシ）を一括変換。乗り換え先のゲームでも、いつもの振り向き感覚をそのまま再現できます。</p>
+            <span class="meta">主要FPS 10タイトル対応</span>
+            <a class="use-btn" href="sens.html" target="_blank" rel="noopener">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </li>
+
+          <li class="card glass" data-glass data-ink="dark" style="--card-accent:#3b82f6">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></svg></span>
+            </div>
+            <span class="card-tag lat">CROSSHAIR</span>
+            <h3>クロスヘアメーカー</h3>
+            <p>VALORANT用のクロスヘアをプレビューしながら作成し、インポート用コードを発行。プロ選手の設定コード集も掲載しています。</p>
+            <span class="meta">プロの設定コード集つき</span>
+            <a class="use-btn" href="crosshair.html" target="_blank" rel="noopener">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </li>
+
+          <li class="card glass" data-glass data-ink="dark" style="--card-accent:#14b8a6">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 8v8l-9 5-9-5V8l9-5Z"/><path d="M12 3v10M3 8l9 5 9-5M12 13v8" opacity="0.55"/></svg></span>
+            </div>
+            <span class="card-tag lat">3D VISUALIZER</span>
+            <h3>振り向き3Dビジュアライザー</h3>
+            <p>180°振り向くのに必要なマウスの移動距離（cm）を3Dで可視化。自分のセンシが「どれくらい動かす設定か」が一目で分かります。</p>
+            <span class="meta">VALORANT／Apex／CS2／OW2／Siege対応</span>
+            <a class="use-btn" href="turn-3d.html" target="_blank" rel="noopener">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </li>
+
+          <li class="card glass" data-glass style="--card-accent:#ff4655">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="5.5" r="2.4"/><path d="M3 20.5c4.5-1 6-4.5 8.5-7.5 2-2.4 3.8-4.3 5.3-5.6"/><path d="M3.5 15.5v5h5" opacity="0.55"/></svg></span>
+            </div>
+            <span class="card-tag lat">MOUSE TRAJECTORY</span>
+            <h3>マウス軌跡チェッカー</h3>
+            <p>ターゲットへフリックしたマウスの軌跡を計測して、ブレや行き過ぎ（オーバーシュート）を分析。<strong>あなたのおすすめセンシを具体的な数値で算出</strong>します。感度探しに迷っている人の指標にどうぞ。</p>
+            <span class="meta">おすすめセンシ算出／方向別分析／軌跡リプレイ・結果画像シェア対応</span>
+            <a class="use-btn" href="mouse-trajectory.html">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </li>
+
+          <li class="card glass" data-glass style="--card-accent:#e8462a">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 20 19H4L12 3.5Z"/><path d="M12 9.5 16 17H8L12 9.5Z" opacity="0.55"/></svg></span>
+            </div>
+            <span class="card-tag lat">LEGEND DIAGNOSIS</span>
+            <h3>APEXレジェンド適性診断</h3>
+            <p>日常の質問26問からランダム10問に答えるだけで、あなたに合うレジェンド1人と「やめとけ」キャラまで分かる無料診断です。</p>
+            <span class="meta">全26問からランダム10問・結果画像のシェア対応</span>
+            <a class="use-btn" href="apex-shindan.html">診断する <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </li>
+
+          </ul>
+
+        </section>
+
+        <section class="cat-section" data-panel="minecraft" aria-labelledby="cat-minecraft" style="--cat-accent:#5da33a" hidden>
+          <div class="cat-head">
+            <span class="cat-icon tile-minecraft" aria-hidden="true"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAABSlBMVEVSpTVRpDU/hik3eSQ3eiRRpDQ1diMpYhspYxw0ciInXRonXhpQojQdPRMHEQUIEwUXLg8AAAAXLw9QoTQWLQ5RojRTpjVRozQuUyAfMRcgMxcsTx5Iky9Jli9Ili9TpjZzwVKCzV+BzV6Czl9osEwtaR4rZh0sZx14yFaI12SH1mOJ2GRttk8taB4rZRwrZhxpuklyw1FywlBzxFJZnD4bQBIaPRFTqDY6diYCAwE7diZSpjU6dSU1dyM2eSQmVRkBAgEqZBwqZRweRxRSpDU1dCMmWhkmWxobQRIgQhUFDQMGDwQHEAQFCwMbNxIcOBILEQgmPBsmPRyAzF6D0WAnPRyE0mEgNxZtvExvwE5QoTNRpTUfPRQEBQMFCAQEBgMbNRJfo0Nmoktgo0R2x1SJ2WWI2GR5ylZwwU+B0F2Az11zw1FWqTlYqzqG5ZrhAAAAAW9yTlQBz6J3mgAAAhxJREFUeNrt2jdbG0EURuFdoQAiGAkwGSGTc85BBJFBIGMymJzx/29dzxZztTzDsMU5/f32LaRuHIeIiIiIiIiIiIiIiIiIiMhwbqgorK8o5FoZ8VEkGivWF4tGrIz4QZfES/XFS2S0iREflZVX/NBXUV5mZcQPujIhVSmjTYz4QSfF7yVltIkR0KBBgwYNGjRo0KBBgwYNGjRo0KBB66qqFr9XXfNTqKaAkSqD6Nq6+gZ99Y1NzS3ampsaxZG6WoPoVGv6l7629o7OLm2dHe1twki6NWUS3d3Tq6+vf2BwSNvgQH+fMNLTbRQ9PDKqb2x8YlJoYnxMGBkZNomWm5qekf5lM9NTVkkFoGdl9Cxo0KBBgwYNGvQncyNqc/Myen7Oc2Ty8U8hhaILSouZJQm9lFlUb6Ihy+hwbFlpZVVGr66oN7GwXXN2bX1DKb4pozfj6s36WtYq2t3a3lHa3ZPMicTernqzvWX3R+3mZKNczjJ63wR6HzRo0KBBgwYNGjRo0KBBgwYNGjRo0KALQR/kfwvlDwKHzh/+ETrMBw59dCw8UOo9Pgoc+uT0TOj0JHDo5Llzoc05TwYP/Ylnm6BBgwYNGjTo70DnTKBtv0K4vPqrdH0jo2+u1ZurS8uPmG7vPN3LN/fem1u7Zufh8Unp8Vl8zp969t48WEa/vL4pvb7L6HfvzYtl9Mc/Tx9fc0NERERERERERERkt/8snolrc3NO0QAAAABJRU5ErkJggg==" alt="" width="180" height="180"></span>
+            <h2 id="cat-minecraft">Minecraft</h2>
+          </div>
+          <ul class="tools">
+
+          <li class="card glass" data-glass data-ink="dark" style="--card-accent:#5da33a">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9" opacity="0.55"/></svg></span>
+              <span class="badge-new">NEW</span>
+            </div>
+            <span class="card-tag lat">MINECRAFT JAVA</span>
+            <h3>マイクラJava版 変換・計算ツール</h3>
+            <p>ネザー座標変換、経験値計算、スライムチャンク判定など、Java版向けの計算ツール8種。F3画面の読み方やJava版ならではの仕様メモ付き。</p>
+            <span class="meta">ネザー座標／経験値／スライムチャンク判定ほか全8ツール</span>
+            <a class="use-btn" href="minecraft.html">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </li>
+
+          <li class="card glass" data-glass data-ink="dark" style="--card-accent:#5da33a">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="m12 7 1 2 2 .3-1.5 1.4.4 2.1L12 11.8l-1.9 1 .4-2.1L9 9.3 11 9l1-2Z"/></svg></span>
+              <span class="badge-new">NEW</span>
+            </div>
+            <span class="card-tag lat">ENCHANTMENT</span>
+            <h3>エンチャント早見表</h3>
+            <p>Java版の装備22種について、最強エンチャント構成と排他関係、金床で付ける効率のいい順序をまとめた早見表です。</p>
+            <span class="meta">装備別最強構成／金床の付け方順序つき</span>
+            <a class="use-btn" href="enchant.html">見る <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </li>
+
+          </ul>
+
+        </section>
       </main>
 
       <div class="ad-slot glass" data-glass>
@@ -392,7 +730,7 @@
 
       <footer class="glass" data-glass>
         <span class="f-brand">Mana<span class="lab">Lab</span></span>
-        <span class="f-note">ゲームをもっと快適にする小ツール集 — Liquid Glass 試作版</span>
+        <span class="f-note">ゲームをもっと快適にする小ツール集</span>
       </footer>
     </div>
     <script>

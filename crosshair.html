@@ -297,11 +297,18 @@
       }
       .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
       @media (prefers-reduced-motion: reduce) { .toast { transition: none; } .btn:active { transform: none; } .switch input::after { transition: none; } }
+      /* official game mark */
+      .game-mark{width:44px;height:44px;border-radius:12px;background:#fff1f3;display:grid;place-items:center;flex:none}
+      .game-mark img{width:28px;height:28px;object-fit:contain;display:block}
+      .presets-head h2{display:flex;align-items:center;gap:10px}
+      .h2-mark{width:34px;height:34px;border-radius:9px;background:#fff1f3;display:grid;place-items:center;flex:none}
+      .h2-mark img{width:21px;height:21px;object-fit:contain;display:block}
     </style>
   </head>
   <body>
     <div class="wrap">
       <header class="top">
+        <span class="game-mark" aria-hidden="true"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAAXNSR0IArs4c6QAAAFdQTFRFAAAA/0hQ/0VT/0BQ/0VT/0VS/0ZU/0ZU/0VV/0dU/0ZU/0RU/0ZT/0ZU/0VU/0ZV/0VU/0ZU/0VV/0VV/0ZU/0VV/0ZW/0hU/0dU/0RU/0ZU/0ZT/0VUqN5dCQAAAB10Uk5TACCQEJ9g/49gcH9AUO/v37+vbzDPn19AT3CAoM8hME5OAAAClklEQVR4nO2Z61LiQBCFCWjjRhQw7K63939OFRUkmZk+fUOt6u8nVdNzKplz0s3MZkmSJEmSJEnyc+jmizPtdNEVf76k5Xn2X9JVRQD9Ocf+PdUF0HX8/itqCbgpvx1HutumAFoHH8RuTW0BtIkVsCVOQKwVeuIFRFrhjhABNETtPxAmYB1khfcDCAigXYgVFof9WQH0N0LAknAB1Pvv35NEAP3z3n9FMgHembxPYIkA50w+GgAW4JvJO5IL8MzkJWkE+GVyP64MCvBqT/5PCqMCfKwwOoASAS5WWEz3xwXQ1i5gWyiLC7Bn8uQACgVYM/muWFQi4MbUnpwmsEqAqT0pGEAuwNKe7ColZQL0mTxOYK0AbSYXDaASoMvkVb2eWIAmkysG0AlQZHLNAEoB8vZk06qmECC1Qv0AagXIrFBOYJsAycg4MKV0AvBMbh5AvQA4k0stiIsAdGSsJrBZANaetA2w57785PiFSHvSSOADldP0wK/kM7mVwJ881hbP+bWcFVgDvDKvL2/m5ztMJtdakC/sjPqbmcwbgHmGyBtsZDJggFvmHQJerLcn0yFwyqq9/2z2yNeoWQF5gVUDHHniq5TbEz6BmwY41nnm6xRHxtIQCCkfgzzJQiYDBxD9nnJf8zcmmcy0IHvgjgLJ5FGxDthf0FOJM9nJAEeATD5pT4bnNcNGNl4hloq9ZUQyOeAf7S9c8wKCbxkNmewEYoXQW0Ykk2NvGc3tiZnB1p44gLQnYbeMewArRN0yfgB85GNuGT9BMjnklvHA78hk91vGE1xGRhMOI6MR+8ho5Psz2TgyOmAaGV34/vZEPTJ6oR4Z3VCOjI6oRkZXFCOjM78ik1t/wjlwecESKyBJkiRJkiRJ/HkB4o9fvW8/kk4AAAAASUVORK5CYII=" alt="" width="128" height="128"></span>
         <h1>クロスヘア<span class="accent">メーカー</span></h1>
         <span class="byline">VALORANT用クロスヘア作成ツール ／ by <b>ManaLab</b></span>
         <div class="theme-toggle" role="group" aria-label="テーマ切替">
@@ -377,7 +384,7 @@
 
       <!-- ===== presets ===== -->
       <div class="presets-head">
-        <h2>コード集</h2>
+        <h2><span class="h2-mark" aria-hidden="true"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAAXNSR0IArs4c6QAAAFdQTFRFAAAA/0hQ/0VT/0BQ/0VT/0VS/0ZU/0ZU/0VV/0dU/0ZU/0RU/0ZT/0ZU/0VU/0ZV/0VU/0ZU/0VV/0VV/0ZU/0VV/0ZW/0hU/0dU/0RU/0ZU/0ZT/0VUqN5dCQAAAB10Uk5TACCQEJ9g/49gcH9AUO/v37+vbzDPn19AT3CAoM8hME5OAAAClklEQVR4nO2Z61LiQBCFCWjjRhQw7K63939OFRUkmZk+fUOt6u8nVdNzKplz0s3MZkmSJEmSJEnyc+jmizPtdNEVf76k5Xn2X9JVRQD9Ocf+PdUF0HX8/itqCbgpvx1HutumAFoHH8RuTW0BtIkVsCVOQKwVeuIFRFrhjhABNETtPxAmYB1khfcDCAigXYgVFof9WQH0N0LAknAB1Pvv35NEAP3z3n9FMgHembxPYIkA50w+GgAW4JvJO5IL8MzkJWkE+GVyP64MCvBqT/5PCqMCfKwwOoASAS5WWEz3xwXQ1i5gWyiLC7Bn8uQACgVYM/muWFQi4MbUnpwmsEqAqT0pGEAuwNKe7ColZQL0mTxOYK0AbSYXDaASoMvkVb2eWIAmkysG0AlQZHLNAEoB8vZk06qmECC1Qv0AagXIrFBOYJsAycg4MKV0AvBMbh5AvQA4k0stiIsAdGSsJrBZANaetA2w57785PiFSHvSSOADldP0wK/kM7mVwJ881hbP+bWcFVgDvDKvL2/m5ztMJtdakC/sjPqbmcwbgHmGyBtsZDJggFvmHQJerLcn0yFwyqq9/2z2yNeoWQF5gVUDHHniq5TbEz6BmwY41nnm6xRHxtIQCCkfgzzJQiYDBxD9nnJf8zcmmcy0IHvgjgLJ5FGxDthf0FOJM9nJAEeATD5pT4bnNcNGNl4hloq9ZUQyOeAf7S9c8wKCbxkNmewEYoXQW0Ykk2NvGc3tiZnB1p44gLQnYbeMewArRN0yfgB85GNuGT9BMjnklvHA78hk91vGE1xGRhMOI6MR+8ho5Psz2TgyOmAaGV34/vZEPTJ6oR4Z3VCOjI6oRkZXFCOjM78ik1t/wjlwecESKyBJkiRJkiRJ/HkB4o9fvW8/kk4AAAAASUVORK5CYII=" alt="" width="128" height="128"></span>コード集</h2>
         <p class="sub">最近の大会で活躍した選手の最新プロ設定と、人気の一般向けクロスヘア。「使う」でそのまま編集を始められ、「コピー」でコードだけ持ち帰れます。</p>
       </div>
 
@@ -414,7 +421,7 @@
 
       <footer>
         <span class="brand">Mana<span>Lab</span></span>
-        <span>VALORANTはRiot Games, Inc.の商標です。本ツールは非公式のファンメイドツールです。</span>
+        <span>VALORANTはRiot Games, Inc.の商標です。画像は公式アセットを使用しています。本ツールは非公式のファンメイドツールです。</span>
       </footer>
     </div>
 

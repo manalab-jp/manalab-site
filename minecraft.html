@@ -76,8 +76,8 @@
       .pixel { font-family: "DotGothic16", "Zen Kaku Gothic New", sans-serif; letter-spacing: .02em; text-shadow: 2px 2px 0 rgba(10, 16, 6, .18); }
       ::selection { background: #6abe30; color: #101408; }
 
-      /* 自作ピクセルアートアイコン */
-      .px-icon { width: 22px; height: 22px; flex: none; image-rendering: pixelated; shape-rendering: crispEdges; }
+      /* Minecraft公式アセットのピクセルアイコン（base64埋め込み） */
+      .px-icon { width: 22px; height: 22px; flex: none; image-rendering: pixelated; }
       header h1 .px-icon { width: .92em; height: .92em; vertical-align: -.06em; margin-right: 10px; }
       nav.tabs button .px-icon { width: 20px; height: 20px; }
       section.tool h2 { display: flex; align-items: center; gap: 10px; }
@@ -229,10 +229,12 @@
 
       .subblock { margin-top: 22px; border-top: 2px dashed var(--line); padding-top: 16px; }
       .subblock:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
-      .subblock h3 { font-size: 17px; margin: 0 0 10px; }
+      .subblock h3 { font-size: 17px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+      .subblock h3 .px-icon { width: 24px; height: 24px; }
 
       footer { margin-top: 28px; color: var(--muted); font-size: 13.5px; }
       footer p { margin: 4px 0; }
+      footer a { color: var(--accent-strong); font-weight: 700; }
       kbd {
         font-family: ui-monospace, Menlo, monospace; font-size: .9em;
         background: var(--surface-2); border: 1.5px solid var(--line); border-bottom-width: 3px;
@@ -244,24 +246,24 @@
     <div class="grass-strip" aria-hidden="true"></div>
     <div class="wrap">
       <header>
-        <h1 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#79553a"/><rect x="2" y="9" width="3" height="2" fill="#5f4128"/><rect x="10" y="11" width="3" height="2" fill="#5f4128"/><rect x="6" y="13" width="2" height="2" fill="#8a6544"/><rect x="12" y="7" width="2" height="2" fill="#5f4128"/><rect width="16" height="5" fill="#6abe30"/><rect y="5" width="16" height="1" fill="#5da32c"/><rect x="3" y="5" width="2" height="3" fill="#6abe30"/><rect x="9" y="5" width="2" height="2" fill="#6abe30"/><rect x="13" y="5" width="2" height="3" fill="#5da32c"/><rect x="1" y="1" width="3" height="2" fill="#7ed34a"/><rect x="8" y="2" width="3" height="1" fill="#7ed34a"/><rect x="12" y="1" width="2" height="2" fill="#57a328"/></svg>マイクラ変換ツール<span class="java-tag">Java版</span></h1>
+        <h1 class="pixel"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAeFBMVEV5VTqWbEq5hVyHh4dwsEZoqD5iojhsrEJhoTdpqT9npz1goDZXly1QkCZzs0l2tkyKuVp+vlRqqkCDslOBsFFmpjyQv2CSwWKTwmN/v1WXxmdvr0VkpDqcy2xrq0GNvF11tUttrUN0tEpfnzVxsUd0WERsbGxZPSmGrpghAAAAjElEQVR42gXBB0LCAAAEwd2LGkAFG3ZqIPf/HzLDebPebv+m8XXztlounk8cx5eP994/TN+f68W42nPo7n/Zu55/vn779Fg6t5e2U0+lBTEV2s5YoIptoUAIMEBCgggkClZBEUSKAgUstAAkCJIQm1QHEDQ4K5VCRQMAJCBcUZoSRRpKEwRFogwoKL0BxA0LD3lN79UAAAAASUVORK5CYII=" alt="" aria-hidden="true" width="16" height="16" />マイクラ変換ツール<span class="java-tag">Java版</span></h1>
         <p class="lead">Minecraft Java版でよく使う変換・計算をまとめたツール集。座標はF3のデバッグ画面で表示される値をそのまま入力すればOK。仕様が共通のものは統合版でも使える。</p>
       </header>
 
       <nav class="tabs" role="tablist" aria-label="ツール切り替え">
-        <button role="tab" id="tab-nether" aria-controls="panel-nether" aria-selected="true" data-tool="nether"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#17102b"/><rect x="1" y="1" width="2" height="2" fill="#2c1e4d"/><rect x="13" y="12" width="2" height="2" fill="#2c1e4d"/><rect x="3" y="1" width="10" height="14" fill="#8b3fd9"/><rect x="5" y="3" width="3" height="4" fill="#b678f0"/><rect x="9" y="7" width="3" height="5" fill="#a55eea"/><rect x="4" y="10" width="3" height="3" fill="#c99bf5"/><rect x="10" y="2" width="2" height="2" fill="#7b2fbe"/></svg>ネザー座標</button>
-        <button role="tab" id="tab-xp" aria-controls="panel-xp" aria-selected="false" data-tool="xp"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="1" width="4" height="2" fill="#8a6d3b"/><rect x="6" y="3" width="4" height="2" fill="#cfd8d3"/><rect x="4" y="5" width="8" height="2" fill="#cfd8d3"/><rect x="3" y="7" width="10" height="8" fill="#3fae4a"/><rect x="5" y="8" width="2" height="5" fill="#7ed37f"/><rect x="10" y="9" width="2" height="2" fill="#e3f9b0"/><rect x="8" y="12" width="2" height="2" fill="#2f8f3a"/></svg>経験値</button>
-        <button role="tab" id="tab-chunk" aria-controls="panel-chunk" aria-selected="false" data-tool="chunk"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="4" height="4" fill="#7d8f6d"/><rect x="6" y="1" width="4" height="4" fill="#7d8f6d"/><rect x="11" y="1" width="4" height="4" fill="#7d8f6d"/><rect x="1" y="6" width="4" height="4" fill="#7d8f6d"/><rect x="6" y="6" width="4" height="4" fill="#57a639"/><rect x="11" y="6" width="4" height="4" fill="#7d8f6d"/><rect x="1" y="11" width="4" height="4" fill="#7d8f6d"/><rect x="6" y="11" width="4" height="4" fill="#7d8f6d"/><rect x="11" y="11" width="4" height="4" fill="#7d8f6d"/></svg>チャンク</button>
-        <button role="tab" id="tab-item" aria-controls="panel-item" aria-selected="false" data-tool="item"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="3" width="14" height="5" fill="#b3803a"/><rect x="1" y="3" width="14" height="2" fill="#c99648"/><rect x="1" y="8" width="14" height="6" fill="#96622a"/><rect x="1" y="8" width="14" height="1" fill="#5f3d16"/><rect x="1" y="3" width="2" height="11" fill="#7c5222"/><rect x="13" y="3" width="2" height="11" fill="#7c5222"/><rect x="7" y="7" width="2" height="4" fill="#d8d8d8"/><rect x="7" y="8" width="2" height="2" fill="#8f8f8f"/></svg>アイテム数</button>
-        <button role="tab" id="tab-time" aria-controls="panel-time" aria-selected="false" data-tool="time"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" fill="#c9a227"/><rect x="1" y="1" width="14" height="2" fill="#e3c34f"/><rect x="3" y="3" width="10" height="10" fill="#ece5cd"/><rect x="7" y="4" width="2" height="5" fill="#3a3a3a"/><rect x="7" y="7" width="5" height="2" fill="#3a3a3a"/><rect x="7" y="7" width="2" height="2" fill="#1f1f1f"/></svg>ゲーム時間</button>
-        <button role="tab" id="tab-build" aria-controls="panel-build" aria-selected="false" data-tool="build"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#8a8a8a"/><rect width="16" height="2" fill="#9c9c9c"/><rect y="4" width="16" height="1" fill="#5f5f5f"/><rect y="9" width="16" height="1" fill="#5f5f5f"/><rect y="14" width="16" height="1" fill="#5f5f5f"/><rect x="7" width="1" height="4" fill="#5f5f5f"/><rect x="3" y="5" width="1" height="4" fill="#5f5f5f"/><rect x="11" y="5" width="1" height="4" fill="#5f5f5f"/><rect x="7" y="10" width="1" height="4" fill="#5f5f5f"/><rect x="2" y="1" width="3" height="1" fill="#a8a8a8"/><rect x="10" y="6" width="3" height="1" fill="#a8a8a8"/><rect x="4" y="11" width="3" height="1" fill="#a8a8a8"/></svg>建築</button>
-        <button role="tab" id="tab-fuel" aria-controls="panel-fuel" aria-selected="false" data-tool="fuel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="7" y="1" width="3" height="4" fill="#e8762c"/><rect x="5" y="4" width="6" height="5" fill="#e8762c"/><rect x="3" y="7" width="10" height="6" fill="#d95f1e"/><rect x="6" y="6" width="4" height="5" fill="#f5b53f"/><rect x="7" y="8" width="2" height="4" fill="#fde08a"/><rect x="2" y="13" width="12" height="2" fill="#5f4128"/><rect x="4" y="12" width="3" height="2" fill="#79553a"/><rect x="10" y="12" width="3" height="2" fill="#79553a"/></svg>かまど燃料</button>
-        <button role="tab" id="tab-dist" aria-controls="panel-dist" aria-selected="false" data-tool="dist"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="1" width="10" height="14" fill="#c9a227"/><rect x="1" y="3" width="14" height="10" fill="#c9a227"/><rect x="3" y="3" width="10" height="10" fill="#ece5cd"/><rect x="7" y="4" width="2" height="4" fill="#c0392b"/><rect x="7" y="9" width="2" height="3" fill="#5b6854"/><rect x="7" y="7" width="2" height="2" fill="#3a3a3a"/></svg>距離・方位</button>
+        <button role="tab" id="tab-nether" aria-controls="panel-nether" aria-selected="true" data-tool="nether"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEU7J1QnHj0QDBwGAwsAAAFbDTSxAAAAaUlEQVR42gVAARGAMAj8mUA3AzhYAOUJoED/TB68Ut/xNLiFb9wVhfPpaybePs3KHJ+sqmRCVpCNBbG9+ekJvySq3hPVZI7qgl56aBihTmPph+Cyu4ng3kJ2vRSHMoQ+8FGHLU9o5FwkfyEoFb7iY82bAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" />ネザー座標</button>
+        <button role="tab" id="tab-xp" aria-controls="panel-xp" aria-selected="false" data-tool="xp"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAt0lEQVQ4y2NgoCX4+r///40nUWBMluZAG+b/uopMYJokQ2CaYRhkCAgTbQhIIUUGwAwBaboANYzkcIB5Ywc5BiBrLtpg9n8VKYYgaz75f+L/yA3hYEOIcglIM8jfW4GKTgPZIM2WE3zghhwgZAiy7UeAbJBm9VJrMA0yYCc0YHEaAIs+mN+RDTjwf+r/7aQagOyFE0AX7SJkADZDQBgUmDuI0YwtJcJSIQiDwoiklAjCIE0wjE0dAJs0FKvHezfcAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" />経験値</button>
+        <button role="tab" id="tab-chunk" aria-controls="panel-chunk" aria-selected="false" data-tool="chunk"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAD1BMVEV7zmp7ymJzwmJitkpaqkNwFwlyAAAABXRSTlO0tLS0tDvOO00AAABeSURBVHjaBcCBbcMwEATB2Vf6rzjgGZ2eMnp23YOz4P5r1cRW252qbRPupiy5w74gthscbOhNHK2jYA4CiE5jcbPVNw1iq2MD0+Ge3jgxb/WZxZjd32wzA3SvyKD5AUDRPSx6JPz2AAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" />チャンク</button>
+        <button role="tab" id="tab-item" aria-controls="panel-item" aria-selected="false" data-tool="item"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEWLZzyZcUCAXjZ4WDZrUzJmTShFPztVOh8wLCkoIhwpiTDPAAAAaUlEQVR42l2MwQnDMBRDRfDHV9VN6TXYNZqgZCPjScxfwds2aW7RQyBdHvi4gPECkWKlEnprzcfomNPnGajsB98Cg/DCe0OgcV3WDZYCPykC8Rmo/yg6jgE+Wu8+/O7ZC+piPAvlmpWVf7P/GOxd0BSQAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" />アイテム数</button>
+        <button role="tab" id="tab-time" aria-controls="panel-time" aria-selected="false" data-tool="time"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAJ1BMVEUAAAD797f99V///wD61krMzADpsRXclhOyZBFJaNg6U6x1KAIYFhaXvgRuAAAAAXRSTlMAQObYZgAAAGtJREFUeNpFykEOxDAIQ9GGcYmh3P+84walscTiP3H1qF1npBlwiG6e6XB+nXnfmVuo/mmReLo9Y0G4pB8i3o5swAvD8gCrylBVXPAYxjC46RqmQXMNU7BEpOwWcIoMkxRsUXW3iJTdm3b+AXJGBLvumfVeAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" />ゲーム時間</button>
+        <button role="tab" id="tab-build" aria-controls="panel-build" aria-selected="false" data-tool="build"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAFVBMVEV/f394dnhqbWpaWVpjY2OcmZyLiYujkba6AAAAYklEQVR42lXOUQrEQAgE0Sob+/5HXjLDEvJQ8M+i+2obltIHj4Yt5WiFsEiLFNGwjlJQHEIdUD2XYb4yM/qsc8geTffC25At97pjFmtvDzhZESgPMVWKouOMuWnI+/9D/iE/bMYCbu05nvoAAAAASUVORK5CYII=" alt="" aria-hidden="true" width="16" height="16" />建築</button>
+        <button role="tab" id="tab-fuel" aria-controls="panel-fuel" aria-selected="false" data-tool="fuel"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAANlBMVEX//////5f/2ADFxcWwsLCoqKj/jwCdnZ2RkZGFhYV3d3fDXRtoaGhdW1tQTk48OzshISERERGoiOACAAAAkklEQVR42j3EQU7DQBBE0V81PZYQiPtfkw0m9kwXUiLlLZ6+AQUEEaFoGrdfDVnqZrvTu9ubSqIpAHK1Mc1hPflAshiGJAE3VAAaIAZSYj0IAGLsWaBpbSvtNqk8FN78URhFBawoVuEecwjIrzcpNI6/z+tmnnytjTFj/dz3OlNjC6t9kRWadY3I1LwroaQ65+QfaSRTKmVa0BYAAAAASUVORK5CYII=" alt="" aria-hidden="true" width="16" height="16" />かまど燃料</button>
+        <button role="tab" id="tab-dist" aria-controls="panel-dist" aria-selected="false" data-tool="dist"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAJ1BMVEUAAAA1NTVeXl6CgoIvLy9PTU3/FBS+FRVkZGT////Y2NioqKgYFxfv2A6sAAAAAXRSTlMAQObYZgAAAFdJREFUeNqNzzkWwCAMA9FgYRIv9z9vQH5ZStTN73RsrnG/jIBAHkpB63NNJKuZJEpWX5QPdOgLQRmrQYDZjLN3QAvczcIdooQjZzgiRFZTMgjJLuI2f958SwM/4JqRZAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="16" height="16" />距離・方位</button>
       </nav>
 
       <!-- ============ ネザー座標 ============ -->
       <section class="tool" id="panel-nether" role="tabpanel" aria-labelledby="tab-nether">
-        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#17102b"/><rect x="1" y="1" width="2" height="2" fill="#2c1e4d"/><rect x="13" y="12" width="2" height="2" fill="#2c1e4d"/><rect x="3" y="1" width="10" height="14" fill="#8b3fd9"/><rect x="5" y="3" width="3" height="4" fill="#b678f0"/><rect x="9" y="7" width="3" height="5" fill="#a55eea"/><rect x="4" y="10" width="3" height="3" fill="#c99bf5"/><rect x="10" y="2" width="2" height="2" fill="#7b2fbe"/></svg>ネザー座標変換</h2>
+        <h2 class="pixel"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEU7J1QnHj0QDBwGAwsAAAFbDTSxAAAAaUlEQVR42gVAARGAMAj8mUA3AzhYAOUJoED/TB68Ut/xNLiFb9wVhfPpaybePs3KHJ+sqmRCVpCNBbG9+ekJvySq3hPVZI7qgl56aBihTmPph+Cyu4ng3kJ2vRSHMoQ+8FGHLU9o5FwkfyEoFb7iY82bAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" />ネザー座標変換</h2>
         <p class="desc">ネザーでは1ブロック進むと通常世界の8ブロック分になる。ポータルを置くべき座標を計算する（Y座標は変換に影響しない）。</p>
 
         <div class="seg nether" role="group" aria-label="変換方向">
@@ -306,7 +308,7 @@
 
       <!-- ============ 経験値 ============ -->
       <section class="tool" id="panel-xp" role="tabpanel" aria-labelledby="tab-xp" hidden>
-        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="1" width="4" height="2" fill="#8a6d3b"/><rect x="6" y="3" width="4" height="2" fill="#cfd8d3"/><rect x="4" y="5" width="8" height="2" fill="#cfd8d3"/><rect x="3" y="7" width="10" height="8" fill="#3fae4a"/><rect x="5" y="8" width="2" height="5" fill="#7ed37f"/><rect x="10" y="9" width="2" height="2" fill="#e3f9b0"/><rect x="8" y="12" width="2" height="2" fill="#2f8f3a"/></svg>経験値計算機</h2>
+        <h2 class="pixel"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAt0lEQVQ4y2NgoCX4+r///40nUWBMluZAG+b/uopMYJokQ2CaYRhkCAgTbQhIIUUGwAwBaboANYzkcIB5Ywc5BiBrLtpg9n8VKYYgaz75f+L/yA3hYEOIcglIM8jfW4GKTgPZIM2WE3zghhwgZAiy7UeAbJBm9VJrMA0yYCc0YHEaAIs+mN+RDTjwf+r/7aQagOyFE0AX7SJkADZDQBgUmDuI0YwtJcJSIQiDwoiklAjCIE0wjE0dAJs0FKvHezfcAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" />経験値計算機</h2>
         <p class="desc">レベルと経験値ポイントの換算。エンチャントや金床の作業前に、必要な経験値の目安を調べられる。</p>
 
         <div class="subblock">
@@ -361,7 +363,7 @@
 
       <!-- ============ チャンク ============ -->
       <section class="tool" id="panel-chunk" role="tabpanel" aria-labelledby="tab-chunk" hidden>
-        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="4" height="4" fill="#7d8f6d"/><rect x="6" y="1" width="4" height="4" fill="#7d8f6d"/><rect x="11" y="1" width="4" height="4" fill="#7d8f6d"/><rect x="1" y="6" width="4" height="4" fill="#7d8f6d"/><rect x="6" y="6" width="4" height="4" fill="#57a639"/><rect x="11" y="6" width="4" height="4" fill="#7d8f6d"/><rect x="1" y="11" width="4" height="4" fill="#7d8f6d"/><rect x="6" y="11" width="4" height="4" fill="#7d8f6d"/><rect x="11" y="11" width="4" height="4" fill="#7d8f6d"/></svg>チャンク・リージョン変換</h2>
+        <h2 class="pixel"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAD1BMVEV7zmp7ymJzwmJitkpaqkNwFwlyAAAABXRSTlO0tLS0tDvOO00AAABeSURBVHjaBcCBbcMwEATB2Vf6rzjgGZ2eMnp23YOz4P5r1cRW252qbRPupiy5w74gthscbOhNHK2jYA4CiE5jcbPVNw1iq2MD0+Ge3jgxb/WZxZjd32wzA3SvyKD5AUDRPSx6JPz2AAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" />チャンク・リージョン変換</h2>
         <p class="desc">ブロック座標からチャンク座標と、Java版のセーブデータに入っているリージョンファイル名（<code>r.x.z.mca</code>）を調べる。</p>
 
         <div class="subblock">
@@ -409,7 +411,7 @@
         </div>
 
         <div class="subblock">
-          <h3 class="pixel">スライムチャンク判定（Java版）</h3>
+          <h3 class="pixel"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEUAAAD////J/s6M14J2vm1xrGNXkU9QgElHekI0Uy9iH+u5AAAAAXRSTlMAQObYZgAAAFVJREFUeNpjwAo6OqB0iGsniOYIMXYOnwBiOCobu4IYrUYqxi6VIIaxi4lrJojhbOzqDmK0hYS4pIMYHKkuYeUgxZxl6eVlIAbDzLS0mRCjZ87EajMAwtYVZJQJk8IAAAAASUVORK5CYII=" alt="" aria-hidden="true" width="16" height="16" />スライムチャンク判定（Java版）</h3>
           <p class="desc" style="margin-bottom:12px">上の「チャンク座標 → ブロック範囲」のチャンク座標に対して判定する。ワールドシードは <code>/seed</code> コマンドで確認できる（文字シードにも対応）。</p>
           <div class="fields">
             <div class="field">
@@ -436,7 +438,7 @@
 
       <!-- ============ アイテム数 ============ -->
       <section class="tool" id="panel-item" role="tabpanel" aria-labelledby="tab-item" hidden>
-        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="3" width="14" height="5" fill="#b3803a"/><rect x="1" y="3" width="14" height="2" fill="#c99648"/><rect x="1" y="8" width="14" height="6" fill="#96622a"/><rect x="1" y="8" width="14" height="1" fill="#5f3d16"/><rect x="1" y="3" width="2" height="11" fill="#7c5222"/><rect x="13" y="3" width="2" height="11" fill="#7c5222"/><rect x="7" y="7" width="2" height="4" fill="#d8d8d8"/><rect x="7" y="8" width="2" height="2" fill="#8f8f8f"/></svg>アイテム数・スタック変換</h2>
+        <h2 class="pixel"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEWLZzyZcUCAXjZ4WDZrUzJmTShFPztVOh8wLCkoIhwpiTDPAAAAaUlEQVR42l2MwQnDMBRDRfDHV9VN6TXYNZqgZCPjScxfwds2aW7RQyBdHvi4gPECkWKlEnprzcfomNPnGajsB98Cg/DCe0OgcV3WDZYCPykC8Rmo/yg6jgE+Wu8+/O7ZC+piPAvlmpWVf7P/GOxd0BSQAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" />アイテム数・スタック変換</h2>
         <p class="desc">大量の素材が何スタック・何箱分になるかを換算する。倉庫整理や建築の資材見積もり用。</p>
 
         <div class="seg" role="group" aria-label="変換方向">
@@ -486,7 +488,7 @@
 
       <!-- ============ ゲーム時間 ============ -->
       <section class="tool" id="panel-time" role="tabpanel" aria-labelledby="tab-time" hidden>
-        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" fill="#c9a227"/><rect x="1" y="1" width="14" height="2" fill="#e3c34f"/><rect x="3" y="3" width="10" height="10" fill="#ece5cd"/><rect x="7" y="4" width="2" height="5" fill="#3a3a3a"/><rect x="7" y="7" width="5" height="2" fill="#3a3a3a"/><rect x="7" y="7" width="2" height="2" fill="#1f1f1f"/></svg>ゲーム時間変換</h2>
+        <h2 class="pixel"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAJ1BMVEUAAAD797f99V///wD61krMzADpsRXclhOyZBFJaNg6U6x1KAIYFhaXvgRuAAAAAXRSTlMAQObYZgAAAGtJREFUeNpFykEOxDAIQ9GGcYmh3P+84walscTiP3H1qF1npBlwiG6e6XB+nXnfmVuo/mmReLo9Y0G4pB8i3o5swAvD8gCrylBVXPAYxjC46RqmQXMNU7BEpOwWcIoMkxRsUXW3iJTdm3b+AXJGBLvumfVeAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" />ゲーム時間変換</h2>
         <p class="desc">ティック（tick）と現実時間・ゲーム内時刻の換算。1日＝24,000ティック＝現実の20分。</p>
 
         <div class="subblock">
@@ -546,7 +548,7 @@
 
       <!-- ============ 建築 ============ -->
       <section class="tool" id="panel-build" role="tabpanel" aria-labelledby="tab-build" hidden>
-        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#8a8a8a"/><rect width="16" height="2" fill="#9c9c9c"/><rect y="4" width="16" height="1" fill="#5f5f5f"/><rect y="9" width="16" height="1" fill="#5f5f5f"/><rect y="14" width="16" height="1" fill="#5f5f5f"/><rect x="7" width="1" height="4" fill="#5f5f5f"/><rect x="3" y="5" width="1" height="4" fill="#5f5f5f"/><rect x="11" y="5" width="1" height="4" fill="#5f5f5f"/><rect x="7" y="10" width="1" height="4" fill="#5f5f5f"/><rect x="2" y="1" width="3" height="1" fill="#a8a8a8"/><rect x="10" y="6" width="3" height="1" fill="#a8a8a8"/><rect x="4" y="11" width="3" height="1" fill="#a8a8a8"/></svg>建築ブロック数計算</h2>
+        <h2 class="pixel"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAFVBMVEV/f394dnhqbWpaWVpjY2OcmZyLiYujkba6AAAAYklEQVR42lXOUQrEQAgE0Sob+/5HXjLDEvJQ8M+i+2obltIHj4Yt5WiFsEiLFNGwjlJQHEIdUD2XYb4yM/qsc8geTffC25At97pjFmtvDzhZESgPMVWKouOMuWnI+/9D/iE/bMYCbu05nvoAAAAASUVORK5CYII=" alt="" aria-hidden="true" width="16" height="16" />建築ブロック数計算</h2>
         <p class="desc">建物の外寸から、必要なブロック数を部位ごとに計算する。壁・床・天井は厚さ1ブロックの想定で、スタック換算（64個）も併記する。</p>
 
         <div class="fields">
@@ -585,7 +587,7 @@
 
       <!-- ============ かまど燃料 ============ -->
       <section class="tool" id="panel-fuel" role="tabpanel" aria-labelledby="tab-fuel" hidden>
-        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="7" y="1" width="3" height="4" fill="#e8762c"/><rect x="5" y="4" width="6" height="5" fill="#e8762c"/><rect x="3" y="7" width="10" height="6" fill="#d95f1e"/><rect x="6" y="6" width="4" height="5" fill="#f5b53f"/><rect x="7" y="8" width="2" height="4" fill="#fde08a"/><rect x="2" y="13" width="12" height="2" fill="#5f4128"/><rect x="4" y="12" width="3" height="2" fill="#79553a"/><rect x="10" y="12" width="3" height="2" fill="#79553a"/></svg>かまど燃料計算</h2>
+        <h2 class="pixel"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAANlBMVEX//////5f/2ADFxcWwsLCoqKj/jwCdnZ2RkZGFhYV3d3fDXRtoaGhdW1tQTk48OzshISERERGoiOACAAAAkklEQVR42j3EQU7DQBBE0V81PZYQiPtfkw0m9kwXUiLlLZ6+AQUEEaFoGrdfDVnqZrvTu9ubSqIpAHK1Mc1hPflAshiGJAE3VAAaIAZSYj0IAGLsWaBpbSvtNqk8FN78URhFBawoVuEecwjIrzcpNI6/z+tmnnytjTFj/dz3OlNjC6t9kRWadY3I1LwroaQ65+QfaSRTKmVa0BYAAAAASUVORK5CYII=" alt="" aria-hidden="true" width="16" height="16" />かまど燃料計算</h2>
         <p class="desc">焼きたい個数に対して燃料がいくつ要るかと、かかり時間を計算する。燻製器・溶鉱炉は焼く速さが2倍で、燃料1個で焼ける数も2倍になる。</p>
 
         <div class="seg" role="group" aria-label="かまどの種類">
@@ -640,7 +642,7 @@
 
       <!-- ============ 距離・方位 ============ -->
       <section class="tool" id="panel-dist" role="tabpanel" aria-labelledby="tab-dist" hidden>
-        <h2 class="pixel"><svg class="px-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="1" width="10" height="14" fill="#c9a227"/><rect x="1" y="3" width="14" height="10" fill="#c9a227"/><rect x="3" y="3" width="10" height="10" fill="#ece5cd"/><rect x="7" y="4" width="2" height="4" fill="#c0392b"/><rect x="7" y="9" width="2" height="3" fill="#5b6854"/><rect x="7" y="7" width="2" height="2" fill="#3a3a3a"/></svg>距離・方位計算</h2>
+        <h2 class="pixel"><img class="px-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAJ1BMVEUAAAA1NTVeXl6CgoIvLy9PTU3/FBS+FRVkZGT////Y2NioqKgYFxfv2A6sAAAAAXRSTlMAQObYZgAAAFdJREFUeNqNzzkWwCAMA9FgYRIv9z9vQH5ZStTN73RsrnG/jIBAHkpB63NNJKuZJEpWX5QPdOgLQRmrQYDZjLN3QAvczcIdooQjZzgiRFZTMgjJLuI2f958SwM/4JqRZAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="16" height="16" />距離・方位計算</h2>
         <p class="desc">2点の座標から水平距離と、目的地へ向くべき方向（F3のYaw）を計算する。拠点から構造物までの移動計画用。</p>
 
         <div class="fields">
@@ -689,6 +691,8 @@
 
       <footer>
         <p>Minecraft Java版（PC）向け。座標・経験値・時間の仕様は統合版と共通の部分も多いが、リージョンファイルやコマンドの表記はJava版のもの。</p>
+        <p><a href="enchant.html">エンチャント早見表</a>（Java版の装備別エンチャント一覧）もどうぞ。</p>
+        <p>アイテム画像はMinecraft公式アセットを使用。MinecraftはMojang Studios / Microsoftの商標で、本ページは非公式のファンツールです。</p>
         <p>ManaLab のツール集のひとつとして作成。</p>
       </footer>
     </div>
