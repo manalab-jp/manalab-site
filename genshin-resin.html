@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>原神 樹脂タイマー by ManaLab — 満タン時刻を計算</title>
+<link rel="canonical" href="https://manalab-jp.github.io/manalab-site/genshin-resin.html">
+<meta name="description" content="原神の天然樹脂タイマー。現在の樹脂を記録すると、満タン（200）や目標値に到達する時刻・残り時間を計算します。入力は端末に保存され、再訪時に残り時間が分かります。">
+<meta property="og:url" content="https://manalab-jp.github.io/manalab-site/genshin-resin.html">
+<meta property="og:image" content="https://manalab-jp.github.io/manalab-site/ogp-index.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://manalab-jp.github.io/manalab-site/ogp-index.png">
+<meta property="og:title" content="原神 樹脂タイマー by ManaLab">
+<meta property="og:description" content="天然樹脂が満タン・目標値に到達する時刻を計算する無料ツール。">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --bg:#F7F3EA; --surface:#FFFFFF; --surface-2:#EFE7D6; --text:#23201A; --muted:#5C5546;
+  --accent:#0B6E5D; --accent-strong:#084F42; --accent-text:#FFFFFF; --gold:#8A5A12; --danger:#B3261E;
+  --border:#DDD2BC; --result-bg:#EFF6F1;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px;
+  --shadow:0 1px 2px rgb(35 32 26/.06),0 8px 24px rgb(35 32 26/.06);
+  --glass:rgba(255,255,255,.72);
+  --font-sans:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171512;--surface:#221F1A;--surface-2:#2C2820;--text:#F0EADD;--muted:#B8AE99;--border:#3E382C;--accent:#3FB79B;--accent-strong:#7AD3BE;--accent-text:#0C1F1A;--gold:#D9A94E;--result-bg:#1B2620;--glass:rgba(34,31,26,.72);--shadow:0 1px 2px rgb(0 0 0/.4),0 8px 24px rgb(0 0 0/.35)}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:16px;line-height:1.65}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 56px}
+header{padding:26px 0 6px}
+header h1{font-size:clamp(26px,6vw,38px);margin:0 0 8px;line-height:1.3;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1 img{width:48px;height:48px;border-radius:var(--radius-md)}
+.lead{margin:0;color:var(--muted);font-size:15px;max-width:44em}
+nav.anchors{position:sticky;top:8px;z-index:10;display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 18px;padding:10px;background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.45)}
+@supports not (backdrop-filter:blur(1px)){nav.anchors{background:var(--surface)}}
+nav.anchors a{padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:999px;color:var(--text);text-decoration:none;font-weight:700;font-size:15px}
+section.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:var(--space-6);margin:0 0 var(--space-6)}
+section.panel h2{font-size:24px;margin:0 0 var(--space-2);display:flex;align-items:center;gap:10px}
+section.panel h2 svg{width:26px;height:26px;flex:none;color:var(--accent)}
+.desc{color:var(--muted);font-size:14px;margin:0 0 var(--space-4)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:var(--space-4)}
+label.field{display:block;font-weight:700;font-size:14px}
+label.field span{display:block;color:var(--muted);font-weight:400;font-size:13px;margin-top:2px}
+input[type=number],select{width:100%;margin-top:6px;padding:12px;min-height:48px;font-size:18px;font-family:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-md)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:var(--space-3) 0}
+.chips button,.btn{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.btn-primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.result{background:var(--result-bg);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-4);margin-top:var(--space-4)}
+.result .big{font-size:32px;font-weight:800;line-height:1.25}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:var(--space-3);margin-top:var(--space-3)}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-3)}
+.stat .k{font-size:13px;color:var(--muted);font-weight:700}
+.stat .v{font-size:20px;font-weight:800;line-height:1.35}
+.stat .s{font-size:13px;color:var(--muted)}
+.bar{height:14px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:var(--space-3) 0 4px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .4s ease}
+.note{font-size:13.5px;color:var(--muted);margin-top:var(--space-3)}
+.note li{margin:4px 0}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;min-height:48px;cursor:pointer}
+.toggle input{width:22px;height:22px;accent-color:var(--accent)}
+footer{margin-top:28px;color:var(--muted);font-size:13.5px}
+footer p{margin:4px 0}
+.manalab-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;font-weight:700;line-height:1;text-decoration:none;box-shadow:0 1px 2px rgb(15 23 42/.08)}
+.manalab-back svg{width:16px;height:16px}
+.manalab-back--row{margin:0 0 16px}
+@media (max-width:560px){section.panel{padding:var(--space-4)}}
+footer a{color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a class="manalab-back manalab-back--row" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>ManaLabトップへ</a>
+<h1><img src="data:image/png;base64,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" alt="原神" width="48" height="48">原神 樹脂タイマー</h1>
+<p class="lead">天然樹脂が満タン（200）や目標値に到達する時刻を計算するツール。現在の値を記録すると自動で増えていき、入力はこの端末に保存されます。</p>
+</header>
+
+<nav class="anchors" aria-label="ページ内リンクと関連ツール">
+<a href="#resin">樹脂タイマー</a>
+<a href="genshin-gacha.html">ガチャ天井計算</a>
+<a href="#spec">仕様メモ</a>
+</nav>
+
+<section class="panel" id="resin">
+<h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.2A8.5 8.5 0 1 1 10.8 4 6.8 6.8 0 0 0 20 13.2z"/></svg>樹脂タイマー</h2>
+<p class="desc">天然樹脂は8分で1回復し、上限は200。現在の樹脂を入れて「今の値として記録」を押すと、そこから自動で増えていきます。</p>
+<div class="grid">
+<label class="field">現在の天然樹脂（0〜200）
+<input type="number" id="resinNow" min="0" max="200" step="1" inputmode="numeric" value="0">
+</label>
+<label class="field">目標値（1〜200）
+<span>満タン以外で使いたい量も指定できます</span>
+<input type="number" id="resinTarget" min="1" max="200" step="1" inputmode="numeric" value="200">
+</label>
+</div>
+<div class="chips" aria-label="現在の樹脂のクイック入力">
+<button type="button" data-set-resin="0">使い切った（0）</button>
+<button type="button" data-set-resin="40">40</button>
+<button type="button" data-set-resin="80">80</button>
+<button type="button" data-set-resin="120">120</button>
+<button type="button" data-set-resin="160">160</button>
+</div>
+<div class="chips" aria-label="目標値のクイック入力">
+<button type="button" data-set-target="40">目標40</button>
+<button type="button" data-set-target="60">目標60（濃縮1個分）</button>
+<button type="button" data-set-target="120">目標120</button>
+<button type="button" data-set-target="200">目標200（満タン）</button>
+</div>
+<button type="button" class="btn btn-primary" id="resinRecord">今の値として記録</button>
+<button type="button" class="btn" id="resinClear">記録を消す</button>
+
+<div class="result" aria-live="polite">
+<div class="k" style="font-size:13px;color:var(--muted);font-weight:700">推定の現在樹脂</div>
+<div class="big"><span id="resinEst">0</span> <span style="font-size:16px;color:var(--muted)">/ 200</span></div>
+<div class="bar" role="img" aria-label="樹脂の回復割合"><i id="resinBar" style="width:0%"></i></div>
+<div class="result-grid">
+<div class="stat"><div class="k">目標値まで</div><div class="v" id="resinToTarget">—</div><div class="s" id="resinToTargetAt"></div></div>
+<div class="stat"><div class="k">満タン（200）まで</div><div class="v" id="resinToFull">—</div><div class="s" id="resinToFullAt"></div></div>
+<div class="stat"><div class="k">次の+1まで</div><div class="v" id="resinNext">—</div><div class="s">記録した時刻を基準にした目安</div></div>
+<div class="stat"><div class="k">濃縮樹脂にできる数</div><div class="v" id="resinCondensed">0個</div><div class="s">天然樹脂60で1個・所持上限5個</div></div>
+</div>
+<p class="note" id="resinSavedNote">まだ記録がありません。現在の樹脂を入れて記録してください。</p>
+</div>
+<ul class="note">
+<li>回復の区切り（何分何秒に+1されるか）はゲーム側のタイマー次第のため、表示は記録時刻を基準にした目安です。ずれている場合は現在の値を入れ直して記録し直してください。</li>
+<li>脆弱樹脂・刹那樹脂は1個で60回復（上限200を超えて回復可能）。目標まであと少しなら、待つより1個使う方が早い場合があります。</li>
+</ul>
+</section>
+
+<section class="panel" id="spec">
+<h2>仕様メモ</h2>
+<ul class="note" style="margin-top:0">
+<li>天然樹脂：上限200、8分で1回復（0から満タンまで26時間40分、1日で180回復）。上限はVer.4.7で160から200に引き上げ。</li>
+<li>濃縮樹脂：天然樹脂60で合成、所持上限5個。秘境・地脈で報酬3回分（2025年9月の調整後）。週ボスには使えません。</li>
+</ul>
+</section>
+
+<footer>
+<p>画像は原神公式サイトのアイコンを使用。原神はHoYoverseの商標で、本ページは非公式のファンツールです。</p>
+<p>ManaLab のツール集のひとつとして作成。</p>
+<p>関連ツール：<a href="genshin-gacha.html">原神 ガチャ天井計算</a></p>
+</footer>
+</div>
+<div class="ad-slot" style="margin:28px auto 8px;text-align:center;">
+<p style="font-size:10px;color:#8a93a6;margin:0 0 6px;letter-spacing:.12em;">広告</p>
+<!-- admax -->
+<script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
+<!-- admax -->
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function clamp(v,min,max){v=Number(v);if(!isFinite(v))v=min;return Math.min(max,Math.max(min,Math.floor(v)))}
+function fmtDur(ms){
+  if(ms<=0)return"到達済み";
+  var s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
+  if(h>=24)return Math.floor(h/24)+"日"+(h%24)+"時間"+m+"分";
+  if(h>0)return h+"時間"+m+"分";
+  if(m>0)return m+"分"+sec+"秒";
+  return sec+"秒";
+}
+function fmtAt(t){
+  var d=new Date(t),now=new Date();
+  var hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+  var sameDay=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
+  var tom=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  var isTom=d.getFullYear()===tom.getFullYear()&&d.getMonth()===tom.getMonth()&&d.getDate()===tom.getDate();
+  if(sameDay)return"今日 "+hm+"ごろ";
+  if(isTom)return"明日 "+hm+"ごろ";
+  return (d.getMonth()+1)+"/"+d.getDate()+" "+hm+"ごろ";
+}
+
+/* ---- 樹脂タイマー ---- */
+var RESIN_KEY="manalab.genshin.resin";
+var record=null;
+try{record=JSON.parse(localStorage.getItem(RESIN_KEY)||"null")}catch(e){}
+if(record&&typeof record.value==="number"){
+  $("resinNow").value=record.value;
+  if(record.target)$("resinTarget").value=record.target;
+}
+function saveRecord(){
+  try{localStorage.setItem(RESIN_KEY,JSON.stringify(record))}catch(e){}
+}
+function resinTick(){
+  var target=clamp($("resinTarget").value,1,200);
+  var est,baseValue,baseTime;
+  if(record){
+    baseValue=record.value;baseTime=record.at;
+    var gained=Math.floor((Date.now()-baseTime)/(8*60*1000));
+    est=Math.min(200,baseValue+Math.max(0,gained));
+    $("resinSavedNote").textContent="記録中："+fmtAt(baseTime).replace("ごろ","")+"に"+baseValue+"として記録。再訪してもこの記録から推定します。";
+  }else{
+    est=clamp($("resinNow").value,0,200);
+    baseValue=est;baseTime=Date.now();
+  }
+  $("resinEst").textContent=est;
+  $("resinBar").style.width=(est/200*100)+"%";
+  function until(goal){
+    if(est>=goal)return{ms:0,at:Date.now()};
+    var need=goal-est;
+    var at;
+    if(record){
+      at=baseTime+(goal-baseValue)*8*60*1000;
+      if(at<Date.now())at=Date.now();
+    }else{
+      at=Date.now()+need*8*60*1000;
+    }
+    return{ms:at-Date.now(),at:at};
+  }
+  var ut=until(target),uf=until(200);
+  $("resinToTarget").textContent=est>=target?"到達済み":fmtDur(ut.ms);
+  $("resinToTargetAt").textContent=est>=target?"目標"+target+"に到達しています":"目標"+target+"は "+fmtAt(ut.at);
+  $("resinToFull").textContent=est>=200?"満タン":fmtDur(uf.ms);
+  $("resinToFullAt").textContent=est>=200?"これ以上は回復しません":"満タンは "+fmtAt(uf.at);
+  if(est>=200){$("resinNext").textContent="—"}
+  else if(record){
+    var nextAt=baseTime+(est-baseValue+1)*8*60*1000;
+    $("resinNext").textContent=fmtDur(nextAt-Date.now());
+  }else{$("resinNext").textContent="最大8分"}
+  $("resinCondensed").textContent=Math.min(5,Math.floor(est/60))+"個分";
+}
+$("resinRecord").addEventListener("click",function(){
+  record={value:clamp($("resinNow").value,0,200),target:clamp($("resinTarget").value,1,200),at:Date.now()};
+  saveRecord();resinTick();
+});
+$("resinClear").addEventListener("click",function(){
+  record=null;try{localStorage.removeItem(RESIN_KEY)}catch(e){}
+  $("resinSavedNote").textContent="記録を消しました。現在の樹脂を入れて記録してください。";
+  resinTick();
+});
+document.querySelectorAll("[data-set-resin]").forEach(function(b){
+  b.addEventListener("click",function(){$("resinNow").value=b.getAttribute("data-set-resin");if(!record)resinTick()});
+});
+document.querySelectorAll("[data-set-target]").forEach(function(b){
+  b.addEventListener("click",function(){
+    $("resinTarget").value=b.getAttribute("data-set-target");
+    if(record){record.target=clamp($("resinTarget").value,1,200);saveRecord()}
+    resinTick();
+  });
+});
+$("resinNow").addEventListener("input",function(){if(!record)resinTick()});
+$("resinTarget").addEventListener("input",function(){
+  if(record){record.target=clamp($("resinTarget").value,1,200);saveRecord()}
+  resinTick();
+});
+resinTick();
+setInterval(resinTick,1000);
+})();
+</script>
+</body>
+</html>
