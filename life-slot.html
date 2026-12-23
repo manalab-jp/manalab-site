@@ -1538,13 +1538,13 @@ function newGame(name, role) {
     k = STAT_DEFS[i].key;
     caps[k] = clamp(Math.round(24 + setting * 11.5 + rnd(-5, 6) + (ROLE_BONUS[role][k] > 1.2 ? 6 : 0)), 20, 99);
   }
-  caps.popularity = clamp(Math.round(30 + setting * 8 + rnd(0, 18)), 25, 99);
+  caps.popularity = clamp(Math.round(38 + setting * 7 + rnd(0, 20)), 30, 99);
   var start = {};
   for (i = 0; i < STAT_DEFS.length; i++) {
     k = STAT_DEFS[i].key;
     start[k] = Math.round(clamp(4 + setting * 1.6 + rnd(0, 5), 3, caps[k]));
   }
-  start.popularity = ri(2, 8);
+  start.popularity = ri(3, 10);
   return {
     name: name, role: role, startRole: role, setting: setting, growthType: growthType,
     age: 13, stats: start, caps: caps, peak: Object.assign({}, start),
@@ -1599,6 +1599,14 @@ function finishLife(age) {
   G.finished = true; G.retireAge = age;
 }
 
+/* 人気の加算: 大会出場・配信などで付く。既に人気が高いほど伸びは鈍る(飽和防止)。
+   大会に出ればある程度は知られ、配信で人を集められるかは運次第、という実情に寄せる */
+function gainPop(amount) {
+  var eff = amount * clamp(1.05 - G.stats.popularity / 85, 0.25, 1.05) * ROLE_BONUS[G.role].popularity;
+  G.stats.popularity = clamp(G.stats.popularity + eff, 1, 99);
+  if (G.stats.popularity > G.peak.popularity) G.peak.popularity = G.stats.popularity;
+}
+
 /* 1年ぶんの成長。戻り値: {deltas, note:{text, mode}|null, tier} */
 function growStats() {
   var curve = growthCurve(G.age);
@@ -1618,9 +1626,9 @@ function growStats() {
     G.stats[k] = v;
     if (v > G.peak[k]) G.peak[k] = v;
   }
-  var stagePop = { rank: 0.6, academy: 1.1, challengers: 1.8, amateur: 0.8, university: 1.4 }[G.stage] || 0.6;
-  var pv = G.stats.popularity + rnd(-0.5, stagePop) * ROLE_BONUS[G.role].popularity;
-  var popCap = G.stage === "challengers" ? 78 : G.stage === "academy" ? 55 : G.stage === "amateur" ? 62 : G.stage === "university" ? 65 : 45;
+  var stagePop = { rank: 0.8, academy: 1.5, challengers: 2.2, amateur: 1.1, university: 1.7 }[G.stage] || 0.8;
+  var pv = G.stats.popularity + rnd(-0.3, stagePop) * ROLE_BONUS[G.role].popularity;
+  var popCap = G.stage === "challengers" ? 85 : G.stage === "academy" ? 62 : G.stage === "amateur" ? 68 : G.stage === "university" ? 72 : 50;
   if (G.streamerStar) popCap = 99;
   pv = clamp(pv, 1, Math.min(G.caps.popularity + 15, popCap));
   deltas.popularity = Math.round(pv) - Math.round(G.stats.popularity);
@@ -2060,6 +2068,8 @@ function runCup(kind) {
   };
   G.cups[kind] = cup;
   G.totals.matches += cup.matches; G.totals.wins += wins; G.totals.acsSum += acsSum;
+  /* 大会に出れば名前は知られる。上位に進むほど人気が付く */
+  gainPop([1, 2, 3, 5, 7, 10][wins]);
   return cup;
 }
 
@@ -2519,9 +2529,9 @@ var mn = meiyRisingNote();
 if (mn) note = mn;
 else if (chance(0.16)) note = proMatchNote();
 }
-if (chance(0.10)) {
-G.stats.popularity = clamp(G.stats.popularity + ri(3, 6), 1, 99);
-if (G.stats.popularity > G.peak.popularity) G.peak.popularity = G.stats.popularity;
+if (chance(0.08 + G.rankIdx * 0.02)) {
+/* ランクが高いほど配信・切り抜きで目に留まりやすい */
+gainPop(ri(3, 6) + (G.rankIdx >= 7 ? ri(1, 3) : 0));
 if (!note) note = { text: "配信の切り抜きが少し伸びた", mode: ""};
 }
 if (G.school === "full" && playedAge >= 16 && playedAge <= 18 && chance(0.09)) {
@@ -2548,15 +2558,17 @@ if (G.stage === "challengers" || (G.stage === "university" && G.flags.wecc)) {
 // シーズン順位: Challengers(VCJ)は年ごとにチーム順位が決まり、結果画面の経歴に推移として残る。大学からVCJに出るのはWECC所属の場合だけ
 var spl = clamp(Math.round(10 - (power() - 42) / 5 + rnd(-2, 2)), 1, 12);
 G.seasonPlaces.push({ league: "VCJ", place: spl });
+/* VCJに出続けていれば、順位に応じてファンは付いてくる */
+gainPop(spl === 1 ? 5 : spl <= 3 ? 4 : spl <= 6 ? 2 : 1);
 seasonPlaceNote = { text: "今季のVCJは" + (spl === 1 ? "優勝" : spl + "位") + "でシーズン終了", mode: spl <= 3 ? "up" : spl >= 9 ? "bad" : "" };
 } else if (G.stage === "university") {
 // 他大学のサークルは学生大会中心: VCJ順位は付けず、学生大会の結果を伝える
 var upw = power();
 if (upw >= 60 && chance(0.45)) {
-G.stats.popularity = clamp(G.stats.popularity + ri(2, 5), 1, 99);
-if (G.stats.popularity > G.peak.popularity) G.peak.popularity = G.stats.popularity;
+gainPop(ri(4, 7));
 seasonPlaceNote = { text: "学生大会で優勝！ サークルにトロフィーが増えた", mode: "up" };
 } else if (chance(0.55)) {
+gainPop(ri(1, 3));
 seasonPlaceNote = { text: pick(["学生大会はベスト8で終了", "学生大会はベスト4。あと一歩だった", "学生大会に出場。力は付いてきている"]), mode: "" };
 }
 }
@@ -2598,13 +2610,15 @@ if (!note) note = { text: "コミュニティ大会で優勝！ 名前が売れ�
 G.stats.decision = clamp(G.stats.decision + 1, 1, 99);
 if (!note) note = { text: "コミュニティ大会はベスト8。実力は付いてきた", mode: ""};
 }
-} else if (ev < 0.35 && G.stage === "challengers") {
-// 配信活動: プロ活動の合間にTwitchでランク配信を続ける年。配信を頑張る年は人気が伸びやすく、
-// その年の実力(成績)が高いほど伸び幅も大きい。伸びた人気は二つ名や引退後の進路判定にも効く
-var stGain = ri(3, 5) + (power() >= 62 ? ri(2, 5) : power() >= 52 ? ri(1, 3) : 0);
-G.stats.popularity = clamp(G.stats.popularity + stGain, 1, 99);
-if (G.stats.popularity > G.peak.popularity) G.peak.popularity = G.stats.popularity;
-if (!note) note = { text: "オフの時間にTwitchでランク配信を続けた。フォロワーが増えてきた", mode: "up" };
+} else if (ev < 0.38 && G.stage === "challengers") {
+// 配信活動: 多くの選手がプロ活動の合間にTwitchでランク配信をしている前提。
+// 配信を頑張る年は人気が伸びやすく、その年の実力(成績)が高いほど伸び幅も大きい。
+// ただし大きく人を集められるかは運次第(稀にバズる)
+var stGain = ri(3, 6) + (power() >= 62 ? ri(2, 4) : power() >= 52 ? ri(1, 3) : 0);
+var stBuzz = chance(0.08);
+if (stBuzz) stGain += ri(7, 12);
+gainPop(stGain);
+if (!note) note = { text: stBuzz ? "配信の切り抜きがバズった！ フォロワーが一気に増えた" : "オフの時間にTwitchでランク配信を続けた。フォロワーが増えてきた", mode: "up" };
 } else if (ev < 0.42 && G.stage === "challengers" && G.stageYear >= 2 && !G.flags.teamFolded) {
 // 年次の移籍: 契約満了や他チームからのオファーで、所属が1年単位で動くことがある
 var ntm = pick(CHALLENGERS_TEAMS.filter(function (t) { return t !== G.team; }));
@@ -2619,6 +2633,13 @@ G.flags.igl = true;
 G.stats.decision = clamp(G.stats.decision + 4, 1, 99);
 G.stats.teamwork = clamp(G.stats.teamwork + 4, 1, 99);
 if (!note) note = { text: "IGLに抜てき コールが評価された", mode: "up"};
+}
+/* 配信活動(年次): アカデミー/Challengers/大学の選手も多くが配信をしている。
+   続けていれば少しずつ人は付くが、大きく伸びる年は運次第 */
+if (chance(0.40)) {
+var yrGain = ri(2, 4) + (power() >= 58 ? ri(1, 2) : 0);
+if (chance(0.06)) yrGain += ri(6, 11);
+gainPop(yrGain);
 }
 var np = calcPosition();
 if (np!== prevPos) {
@@ -2663,8 +2684,8 @@ G.stats.popularity = clamp(G.stats.popularity + ri(22, 32), 1, 99);
 if (G.stats.popularity > G.peak.popularity) G.peak.popularity = G.stats.popularity;
 setStage(4, "人気ストリーマー");
 note = { text: "配信が大バズり！！ 人生の当たりルートが開けた", mode: "up", word: { big: "大バズり", sub: "配信が仕事になるかもしれない"}};
-} else if (chance(0.12)) {
-G.stats.popularity = clamp(G.stats.popularity + ri(3, 6), 1, 99);
+} else if (chance(0.35)) {
+gainPop(ri(3, 6));
 if (!note) note = { text: "配信の視聴者が少しずつ増えてきた", mode: ""};
 }
 }
@@ -3546,6 +3567,12 @@ if (bestScore === 9) setStage(9, "Champions優勝");
 else if (bestScore === 8) setStage(8, "Masters優勝");
 else if (bestScore === 7) setStage(7, "Champions出場");
 else if (bestScore === 6) setStage(6, "Masters出場");
+/* 国際大会に出た選手はある程度人気が付く。出場そのものと、各大会の順位で伸びる */
+var tourneyPop = 3;
+tourneys.forEach(function (t) {
+  tourneyPop += t.result === "優勝" ? 6 : t.result === "準優勝" ? 4 : t.result === "ベスト4" ? 3 : t.result === "ベスト8" ? 1.5 : 0.5;
+});
+gainPop(tourneyPop);
 var hasTitle = tourneys.some(function (t) { return t.result === "優勝"; });
 var hasFinal = tourneys.some(function (t) { return t.result === "準優勝" || t.result === "ベスト4"; });
 hot = hasTitle ? 2 : 1;
@@ -3624,14 +3651,18 @@ season.flags.push("別れ");
 }
 }
 }
-/* 配信活動: プロ活動の合間にTwitchでランク配信をする年がある。配信を頑張る年は人気が伸びやすく、
-   その年の成績(タイトル獲得=hot2/国際大会上位=hot1)が良いほど伸び幅も大きい。
+/* 国内リーグで戦い続けていれば、順位に応じてファンは付いてくる(Cups出場年は上で加算済み) */
+if (!cups) gainPop(place <= 3 ? 3 : place <= 6 ? 1.5 : 1);
+/* 配信活動: 多くの選手がプロ活動の合間にTwitchでランク配信をしている前提で、ほぼ毎年ある。
+   その年の成績(タイトル獲得=hot2/国際大会上位=hot1)が良いほど伸び幅も大きいが、
+   しっかり人を集められるかは運次第(稀に大きくバズる年がある)。
    伸びた人気は、二つ名や引退後のストリーマー転向など人気を見る既存の判定にそのまま効く */
-if (!S.done && chance(0.34)) {
-var sgain = ri(3, 5) + (hot >= 2 ? ri(4, 6) : hot === 1 ? ri(2, 4) : 0);
-G.stats.popularity = clamp(G.stats.popularity + sgain, 1, 99);
-if (G.stats.popularity > G.peak.popularity) G.peak.popularity = G.stats.popularity;
-season.flags.push("配信で人気上昇");
+if (!S.done && chance(0.55)) {
+var sgain = ri(2, 5) + (hot >= 2 ? ri(3, 6) : hot === 1 ? ri(2, 4) : 0);
+var sBuzz = chance(0.06);
+if (sBuzz) sgain += ri(7, 13);
+gainPop(sgain);
+season.flags.push(sBuzz ? "配信がバズった" : "配信で人気上昇");
 }
 season.line = season.league + " " + (season.place === 1 ? "優勝" : season.place + "位") + "｜" + season.line;
 S.seasons.push(season);
