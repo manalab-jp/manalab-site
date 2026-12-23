@@ -1582,14 +1582,11 @@
           if (canvas.toBlob) {
             canvas.toBlob(function (blob) {
               if (!blob) { showToast("画像の保存に失敗しました"); return; }
-              var url = URL.createObjectURL(blob);
-              triggerDownload(url, "valorant-agent-shindan.png");
-              setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-              showToast("画像を保存しました");
+              saveShareBlob(blob, "valorant-agent-shindan.png");
             }, "image/png");
           } else {
             triggerDownload(canvas.toDataURL("image/png"), "valorant-agent-shindan.png");
-            showToast("画像を保存しました");
+            showToast("画像をダウンロードしました");
           }
         } catch (e) {
           /* Canvasが汚染されていた場合はテキストのみで描き直して保存を成立させる */
@@ -1597,10 +1594,36 @@
             try {
               drawShareImage(lastResult);
               triggerDownload(canvas.toDataURL("image/png"), "valorant-agent-shindan.png");
-              showToast("画像を保存しました");
+              showToast("画像をダウンロードしました");
             } catch (e2) { showToast("画像の保存に失敗しました"); }
           }
         }
+      }
+      /* iPhone等のタッチ端末では共有シート経由で写真アプリへ保存できるようにし、
+         PCでは従来どおりダウンロードする */
+      function saveShareBlob(blob, filename) {
+        var file = null;
+        try { file = new File([blob], filename, { type: "image/png" }); } catch (e) { file = null; }
+        var isTouchDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+          (navigator.maxTouchPoints > 1 && window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+        var canShareFile = !!(file && navigator.share && navigator.canShare &&
+          navigator.canShare({ files: [file] }));
+        if (isTouchDevice && canShareFile) {
+          navigator.share({ files: [file], title: "VALORANTエージェント適性診断" })
+            .then(function () { /* 保存先は共有シート側で選ぶため、完了は断言しない */ })
+            .catch(function (err) {
+              if (err && err.name === "AbortError") return; /* ユーザーのキャンセル */
+              downloadShareBlob(blob, filename);
+            });
+          return;
+        }
+        downloadShareBlob(blob, filename);
+      }
+      function downloadShareBlob(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        triggerDownload(url, filename);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        showToast("画像をダウンロードしました");
       }
       /* おすすめエージェントのモチーフアイコンをSVG→Image経由でシェア画像に描く */
       function drawAgentIconOnShare(r, done) {
