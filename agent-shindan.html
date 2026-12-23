@@ -8,7 +8,7 @@
     <script>(function(){try{var t=localStorage.getItem("manalab.theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
     <meta name="description" content="旅行・買い物・カラオケなど、普段の性格や日常の行動に関する質問（毎回ランダム10問）に答えるだけで、あなたにぴったりのVALORANTエージェント1人と、逆に合わない「やめとけ」1人が分かる無料診断。ManaLab製。" />
     <meta property="og:title" content="VALORANTエージェント適性診断 | あなたに合うエージェントが分かる無料診断 - ManaLab">
-    <meta property="og:description" content="日常の質問から、あなたに合うVALORANTエージェントを診断。全25エージェント対応、結果は画像でシェア可能。質問は毎回ランダムで何度でも楽しめる無料診断です。">
+    <meta property="og:description" content="日常の質問から、あなたに合うVALORANTエージェントを診断。全25エージェント対応、結果はリンクでシェア可能。質問は毎回ランダムで何度でも楽しめる無料診断です。">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://manalab-jp.github.io/manalab-site/agent-shindan.html">
     <meta property="og:image" content="https://manalab-jp.github.io/manalab-site/ogp-agent-shindan.png">
@@ -331,7 +331,7 @@
         font-size: 13px; font-weight: 600; color: var(--role-color, var(--red));
         text-transform: uppercase; margin: 2px 0 0;
       }
-      .result-role-desc { margin: 0 0 14px; font-size: 15px; color: var(--desc); position: relative; z-index: 1; }
+      .result-role-desc { margin: 16px 0 14px; font-size: 15px; color: var(--desc); position: relative; z-index: 1; }
       .diag-comment {
         margin: 0 0 16px; padding: 14px 16px;
         background: var(--glass-soft);
@@ -406,33 +406,29 @@
       .agent-name { font-size: 19px; font-weight: 900; margin: 0 0 2px; }
       .agent-reason { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
 
-      .share-block { display: grid; gap: 10px; margin-bottom: 14px; }
-      .btn-share {
-        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-        min-height: 52px; padding: 12px 22px; font-size: 15px; font-weight: 700;
-        border-radius: 999px; text-decoration: none;
+      .result-actions {
+        display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 10px;
+        margin: 16px 0 4px; position: relative; z-index: 1;
+      }
+      .result-actions--bottom { margin: 0 0 8px; }
+      .btn-share, .btn-retry {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 54px; padding: 12px 16px; font-size: 15px; font-weight: 800;
+        border-radius: 999px; text-decoration: none; text-align: center; line-height: 1.35;
         transition: transform 0.35s var(--spring), background 0.15s ease, box-shadow 0.2s ease;
       }
-      .btn-share:hover { transform: translateY(-2px); }
-      .btn-share:active { transform: scale(0.97); }
-      .btn-image { background: var(--red); color: #fff; border: 1px solid rgba(255,255,255,0.25); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 24px rgba(255, 70, 85, 0.3); }
-      .btn-image:hover { background: var(--red-dark); }
-      .btn-copy, .btn-x {
-        background: var(--glass); color: var(--text); border: 1px solid var(--glass-border);
-        -webkit-backdrop-filter: blur(18px) saturate(160%);
-        backdrop-filter: blur(18px) saturate(160%);
-        box-shadow: var(--glass-inset), 0 8px 20px rgba(60, 80, 140, 0.12);
-      }
+      .btn-share { background: #000; color: #fff; border: 1px solid #000; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22); }
+      [data-theme="dark"] .btn-share { background: #fff; color: #000; border-color: #fff; }
       .btn-retry {
-        width: 100%; background: var(--glass-soft); color: var(--muted);
+        background: var(--glass-strong); color: var(--text);
         -webkit-backdrop-filter: blur(14px) saturate(150%);
         backdrop-filter: blur(14px) saturate(150%);
-        border: 1px solid var(--glass-border); border-radius: 999px;
-        min-height: 50px; font-size: 14.5px; font-weight: 500; margin-bottom: 8px;
-        transition: transform 0.35s var(--spring), color 0.12s ease, background 0.15s ease;
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--glass-inset), 0 8px 20px rgba(60, 80, 140, 0.12);
       }
-      .btn-retry:hover { color: var(--text); background: var(--glass-strong); transform: translateY(-1px); }
-      .btn-retry:active { transform: scale(0.98); }
+      .btn-share:hover, .btn-retry:hover { transform: translateY(-2px); }
+      .btn-share:active, .btn-retry:active { transform: scale(0.97); }
+      .share-note { margin: 8px 2px 0; font-size: 12.5px; color: var(--muted); position: relative; z-index: 1; }
 
       /* ---------- ad ---------- */
       .ad-slot { margin: 28px auto 8px; text-align: center; }
@@ -481,7 +477,7 @@
         .quiz-card { padding: 20px 16px 16px; }
         .score-row { grid-template-columns: 118px 1fr 28px; gap: 9px; }
         .score-bars { padding: 16px 14px; }
-        .result-portrait { flex: 1 1 100%; min-width: 0; height: 300px; }
+        .result-portrait { flex: 1 1 100%; min-width: 0; height: 210px; }
         .result-role-head { gap: 12px; }
         .agent-motif--sm { width: 48px; height: 48px; }
       }
@@ -526,7 +522,7 @@
           あなたにぴったりの<strong>エージェント1人</strong>を決め打ちでおすすめします。逆に「このキャラはやめとけ」も1人、正直に教えます。
           質問プールは全26問——やるたびに質問が変わるので、何度でも挑戦できます。
         </p>
-        <p class="meta-note">全26問からランダム10問 ／ 所要時間 約1分 ／ 結果は画像で保存・シェアできます</p>
+        <p class="meta-note">全26問からランダム10問 ／ 所要時間 約1分 ／ 結果はリンクでシェアできます</p>
 
         <div class="role-preview" id="role-preview"></div>
 
@@ -557,7 +553,7 @@
 
       <!-- ======= RESULT ======= -->
       <section class="screen" id="screen-result">
-        <p class="result-label">Your Agent — あなたにおすすめの1人</p>
+        <p class="result-label" id="result-label">Your Agent — あなたにおすすめの1人</p>
         <div class="result-role-card glass track-light" id="result-role-card">
           <div class="result-role-head">
             <div class="result-portrait" id="result-role-icon"></div>
@@ -567,6 +563,11 @@
               <p class="result-role-en" id="result-role-en"></p>
             </div>
           </div>
+          <div class="result-actions">
+            <a class="btn-share js-share-x" href="#" target="_blank" rel="noopener">𝕏 結果をXでシェア</a>
+            <button class="btn-retry js-retry" type="button">もう一度診断する</button>
+          </div>
+          <p class="share-note">リンクを開くと、この診断結果が見られます。</p>
           <p class="result-role-desc" id="result-role-desc"></p>
           <p class="diag-comment" id="result-comment"></p>
           <ul class="trait-list" id="result-traits"></ul>
@@ -585,13 +586,10 @@
         <h3 class="section-title">ロール適性スコア</h3>
         <div class="score-bars glass track-light" id="score-bars"></div>
 
-        <h3 class="section-title">結果をシェア</h3>
-        <div class="share-block">
-          <button class="btn-share btn-image" id="btn-save-image" type="button">結果を画像で保存</button>
-          <button class="btn-share btn-copy" id="btn-copy" type="button">X投稿用の文面をコピー</button>
-          <a class="btn-share btn-x" id="btn-x" href="#" target="_blank" rel="noopener">Xでポストする</a>
+        <div class="result-actions result-actions--bottom">
+          <a class="btn-share js-share-x" href="#" target="_blank" rel="noopener">𝕏 結果をXでシェア</a>
+          <button class="btn-retry js-retry" type="button">もう一度診断する</button>
         </div>
-        <button class="btn-retry" id="btn-retry" type="button">もう一度診断する</button>
       </section>
 
       <div class="ad-slot" aria-label="広告">
@@ -619,7 +617,6 @@
     </footer>
 
     <div class="toast" id="toast" role="status"></div>
-    <canvas id="share-canvas" width="1200" height="630" style="display:none"></canvas>
 
     <script>
       "use strict";
@@ -1374,9 +1371,12 @@
         renderQuestion();
       });
 
-      $("btn-retry").addEventListener("click", function () {
-        current = 0; answers = []; lastResult = null; QUESTIONS = [];
-        showScreen("top");
+      document.querySelectorAll(".js-retry").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          current = 0; answers = []; lastResult = null; QUESTIONS = [];
+          try { history.replaceState(null, "", location.pathname); } catch (e) { /* file:// etc. */ }
+          showScreen("top");
+        });
       });
 
       /* ================= Scoring ================= */
@@ -1439,9 +1439,46 @@
         return head + (TAG_ROLE_LINES[r.top] || "") + agentLine;
       }
 
+      /* ================= Share URL (result-specific OGP card) =================
+         Payload (ASCII, base64url): "1|<main>|<worst>|<runner1>|<runner2>|
+         <D,I,C,S scores>|<tag indices or ->". Indices are positions in the
+         flattened AGENTS list (D,I,C,S order). Same approach as vct-gacha:
+         the posted URL is the OGP service /a/<param>, whose X card image
+         shows this result; opening it redirects to the diagnosis top. */
+      var SHARE_BASE = "https://ogp-vercel-blond.vercel.app/a/";
+      var SITE_BASE = "https://manalab-jp.github.io/manalab-site/agent-shindan.html";
+      var AGENT_FLAT = [];
+      ROLE_ORDER.forEach(function (rk) {
+        AGENTS[rk].forEach(function (ag) { AGENT_FLAT.push({ agent: ag, roleKey: rk }); });
+      });
+      var TAG_ORDER = Object.keys(TAG_PHRASES);
+      function agentIndex(name) {
+        for (var i = 0; i < AGENT_FLAT.length; i++) {
+          if (AGENT_FLAT[i].agent.name === name) return i;
+        }
+        return -1;
+      }
+      function encodeResultParam(r) {
+        var idx = [agentIndex(r.mainAgent.name), agentIndex(r.worst.agent.name),
+          agentIndex(r.runners[0].name), agentIndex(r.runners[1].name)];
+        if (idx.indexOf(-1) !== -1) return "";
+        var scores = ROLE_ORDER.map(function (k) { return r.roleScore[k]; }).join(",");
+        var tags = r.topTags.map(function (t) { return TAG_ORDER.indexOf(t); })
+          .filter(function (n) { return n >= 0; }).join(",");
+        var raw = "1|" + idx.join("|") + "|" + scores + "|" + (tags || "-");
+        return btoa(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+      function resultShareUrl(r) {
+        var param = encodeResultParam(r);
+        return param ? SHARE_BASE + param : SITE_BASE;
+      }
+
       function finish() {
         lastResult = computeResult();
-        var r = lastResult;
+        renderResult(lastResult);
+      }
+
+      function renderResult(r) {
         var role = ROLES[r.top];
 
         var card = $("result-role-card");
@@ -1476,7 +1513,7 @@
             '<p class="agent-reason">' + a.reason + "</p></div></div>";
         }).join("");
 
-        var maxScore = QUESTIONS.length * 2;
+        var maxScore = 20;
         $("score-bars").innerHTML = ROLE_ORDER.slice()
           .sort(function (a, b) { return r.roleScore[b] - r.roleScore[a]; })
           .map(function (k) {
@@ -1487,250 +1524,17 @@
               '<span class="score-num">' + r.roleScore[k] + "</span></div>";
           }).join("");
 
-        /* X share text */
+        /* X share: one button, post text carries the result URL */
         var shareText = "VALORANTエージェント適性診断の結果、私への決め打ちおすすめは「" + r.mainAgent.name +
-          "」（" + role.name + "）でした！逆にやめとけは「" + r.worst.agent.name + "」 #VALORANT #ManaLabエージェント診断";
-        $("btn-x").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText);
-        $("btn-copy").setAttribute("data-text", shareText);
+          "」（" + role.name + "）でした！逆にやめとけは「" + r.worst.agent.name + "」\n" +
+          resultShareUrl(r) + "\n#VALORANT #ManaLabエージェント診断";
+        var intent = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText);
+        document.querySelectorAll(".js-share-x").forEach(function (a) { a.href = intent; });
+
 
         showScreen("result");
       }
 
-      /* ================= Share: copy ================= */
-      $("btn-copy").addEventListener("click", function () {
-        var text = this.getAttribute("data-text") || "";
-        function done() { showToast("投稿文をコピーしました"); }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
-        } else {
-          fallbackCopy(text); done();
-        }
-      });
-      function fallbackCopy(text) {
-        var ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed"; ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); } catch (e) { /* noop */ }
-        document.body.removeChild(ta);
-      }
-
-      /* ================= Share: canvas image ================= */
-      $("btn-save-image").addEventListener("click", function () {
-        if (!lastResult) return;
-        drawShareImage(lastResult);
-        /* 画面表示は公式URL参照のまま。シェア画像のためだけに、このHTML内に
-           データURLとして埋め込んだ立ち絵（WebP）を使う。同一文書内データなのでCanvasは汚染されない。
-           読み込みに失敗した場合は従来のモチーフアイコン＋文字の画像にフォールバックする。 */
-        drawPortraitOnShare(lastResult, function () {
-          exportShareCanvas();
-        });
-      });
-      function sharePortraitURL(name) {
-        var c = AGENT_ICONS[name];
-        if (!c || !c.art) return "";
-        return SHARE_PORTRAITS[c.art] || "";
-      }
-      /* 立ち絵を右側のパネルに cover で描く。失敗・タイムアウト時はモチーフアイコンにフォールバック。 */
-      function drawPortraitOnShare(r, done) {
-        var url = sharePortraitURL(r.mainAgent.name);
-        if (!url) { drawAgentIconOnShare(r, done); return; }
-        var finished = false;
-        function fallback() {
-          if (finished) return;
-          finished = true;
-          drawAgentIconOnShare(r, done);
-        }
-        var timer = setTimeout(fallback, 4000);
-        var img = new Image();
-        img.onload = function () {
-          if (finished) return;
-          finished = true;
-          clearTimeout(timer);
-          try {
-            var canvas = $("share-canvas");
-            var ctx = canvas.getContext("2d");
-            var role = ROLES[r.top];
-            var px = 852, py = 82, pw = 276, ph = 466;
-            ctx.save();
-            /* 透過素材（ヴァイス）用にパネル地色を先に塗る */
-            ctx.fillStyle = "#182635";
-            ctx.fillRect(px, py, pw, ph);
-            ctx.beginPath();
-            ctx.rect(px, py, pw, ph);
-            ctx.clip();
-            var scale = Math.max(pw / img.naturalWidth, ph / img.naturalHeight);
-            var dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
-            ctx.drawImage(img, px + (pw - dw) / 2, py, dw, dh);
-            ctx.restore();
-            ctx.strokeStyle = role.color;
-            ctx.lineWidth = 4;
-            ctx.strokeRect(px, py, pw, ph);
-            ctx.strokeStyle = "rgba(236,232,225,0.35)";
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(px - 5, py - 5, pw + 10, ph + 10);
-          } catch (e) { /* 立ち絵なしでも保存自体は続行する */ }
-          done();
-        };
-        img.onerror = function () { clearTimeout(timer); fallback(); };
-        img.src = url;
-      }
-      function exportShareCanvas() {
-        var canvas = $("share-canvas");
-        try {
-          if (canvas.toBlob) {
-            canvas.toBlob(function (blob) {
-              if (!blob) { showToast("画像の保存に失敗しました"); return; }
-              saveShareBlob(blob, "valorant-agent-shindan.png");
-            }, "image/png");
-          } else {
-            triggerDownload(canvas.toDataURL("image/png"), "valorant-agent-shindan.png");
-            showToast("画像をダウンロードしました");
-          }
-        } catch (e) {
-          /* Canvasが汚染されていた場合はテキストのみで描き直して保存を成立させる */
-          if (lastResult) {
-            try {
-              drawShareImage(lastResult);
-              triggerDownload(canvas.toDataURL("image/png"), "valorant-agent-shindan.png");
-              showToast("画像をダウンロードしました");
-            } catch (e2) { showToast("画像の保存に失敗しました"); }
-          }
-        }
-      }
-      /* iPhone等のタッチ端末では共有シート経由で写真アプリへ保存できるようにし、
-         PCでは従来どおりダウンロードする */
-      function saveShareBlob(blob, filename) {
-        var file = null;
-        try { file = new File([blob], filename, { type: "image/png" }); } catch (e) { file = null; }
-        var isTouchDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
-          (navigator.maxTouchPoints > 1 && window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
-        var canShareFile = !!(file && navigator.share && navigator.canShare &&
-          navigator.canShare({ files: [file] }));
-        if (isTouchDevice && canShareFile) {
-          navigator.share({ files: [file], title: "VALORANTエージェント適性診断" })
-            .then(function () { /* 保存先は共有シート側で選ぶため、完了は断言しない */ })
-            .catch(function (err) {
-              if (err && err.name === "AbortError") return; /* ユーザーのキャンセル */
-              downloadShareBlob(blob, filename);
-            });
-          return;
-        }
-        downloadShareBlob(blob, filename);
-      }
-      function downloadShareBlob(blob, filename) {
-        var url = URL.createObjectURL(blob);
-        triggerDownload(url, filename);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-        showToast("画像をダウンロードしました");
-      }
-      /* おすすめエージェントのモチーフアイコンをSVG→Image経由でシェア画像に描く */
-      function drawAgentIconOnShare(r, done) {
-        var svg = agentIconSVG(r.mainAgent.name, true);
-        if (!svg) { done(); return; }
-        var img = new Image();
-        var blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
-        var url = URL.createObjectURL(blob);
-        img.onload = function () {
-          try {
-            var canvas = $("share-canvas");
-            var ctx = canvas.getContext("2d");
-            var size = 216, x = 912, y = 138;
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
-            ctx.clip();
-            ctx.drawImage(img, x, y, size, size);
-            ctx.restore();
-            ctx.beginPath();
-            ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
-            ctx.strokeStyle = "rgba(236,232,225,0.55)";
-            ctx.lineWidth = 3;
-            ctx.stroke();
-          } catch (e) { /* アイコンなしで保存を続行 */ }
-          URL.revokeObjectURL(url);
-          done();
-        };
-        img.onerror = function () { URL.revokeObjectURL(url); done(); };
-        img.src = url;
-      }
-      function triggerDownload(url, filename) {
-        var a = document.createElement("a");
-        a.href = url; a.download = filename;
-        document.body.appendChild(a); a.click();
-        document.body.removeChild(a);
-      }
-
-      function drawShareImage(r) {
-        var canvas = $("share-canvas");
-        var ctx = canvas.getContext("2d");
-        var W = 1200, H = 630;
-        var role = ROLES[r.top];
-
-        /* background */
-        ctx.fillStyle = "#101c29";
-        ctx.fillRect(0, 0, W, H);
-        var grad = ctx.createLinearGradient(0, 0, W, H);
-        grad.addColorStop(0, "rgba(255,70,85,0.16)");
-        grad.addColorStop(0.55, "rgba(255,70,85,0)");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
-        /* diagonal accent */
-        ctx.fillStyle = role.color;
-        ctx.beginPath();
-        ctx.moveTo(W - 340, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 250); ctx.lineTo(W - 130, 0);
-        ctx.closePath(); ctx.globalAlpha = 0.9; ctx.fill(); ctx.globalAlpha = 1;
-        /* frame lines */
-        ctx.strokeStyle = "rgba(236,232,225,0.25)"; ctx.lineWidth = 2;
-        ctx.strokeRect(28, 28, W - 56, H - 56);
-        ctx.fillStyle = "#ff4655";
-        ctx.fillRect(28, 28, 120, 6);
-
-        var JP = '"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif';
-        var EN = '"Barlow Condensed","Noto Sans JP",sans-serif';
-
-        ctx.fillStyle = "#9db2c1";
-        ctx.font = "600 25px " + EN;
-        ctx.fillText("V A L O R A N T   A G E N T   A P T I T U D E   T E S T", 72, 108);
-
-        ctx.fillStyle = "#ece8e1";
-        ctx.font = "700 40px " + JP;
-        ctx.fillText("私への決め打ちおすすめは", 72, 178);
-
-        ctx.fillStyle = role.color;
-        /* 右の立ち絵パネル（x=852〜）に被らないよう、長い名前は自動で縮小する */
-        var nameSize = 118;
-        ctx.font = "900 " + nameSize + "px " + JP;
-        while (ctx.measureText(r.mainAgent.name).width > 740 && nameSize > 56) {
-          nameSize -= 6;
-          ctx.font = "900 " + nameSize + "px " + JP;
-        }
-        ctx.fillText(r.mainAgent.name, 66, 306);
-
-        ctx.fillStyle = "#9db2c1";
-        ctx.font = "600 30px " + EN;
-        ctx.fillText(role.name + " / " + role.en.toUpperCase(), 72, 356);
-
-        /* divider（右の立ち絵パネルの手前で止める） */
-        ctx.fillStyle = "rgba(236,232,225,0.2)";
-        ctx.fillRect(72, 396, 756, 2);
-
-        ctx.fillStyle = "#9db2c1";
-        ctx.font = "500 24px " + JP;
-        ctx.fillText("逆に、このキャラはやめとけ", 72, 448);
-
-        ctx.fillStyle = "#ece8e1";
-        ctx.font = "900 52px " + JP;
-        ctx.fillText(r.worst.agent.name, 72, 512);
-
-        ctx.fillStyle = "#ece8e1";
-        ctx.font = "700 30px " + EN;
-        ctx.fillText("MANALAB", 72, H - 62);
-        ctx.fillStyle = "#9db2c1";
-        ctx.font = "500 21px " + JP;
-        ctx.fillText("VALORANT エージェント適性診断", 218, H - 63);
-      }
     </script>
     <script>
       /* Pointer-follow highlight for glass panels (--mx / --my) */
