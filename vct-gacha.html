@@ -1049,7 +1049,7 @@ header.top{flex-wrap:wrap}
         <section class="info">
           <h2>仕組み</h2>
           <h3>排出率</h3>
-          <p>まずレアリティを確率で決め、その段階の対象選手から等確率で1人を選びます。そのロールの枠に対象選手がいない段階は除外し、残りの段階で確率を割り直します。</p>
+          <p>まずレアリティを確率で決め、その段階の対象選手から等確率で1人を選びます。そのロールの枠に対象選手がいない段階は除外し、残りの段階で確率を割り直します。対象選手が少ない段階では、特定の選手ばかり出ないよう1人あたりの確率に上限を設け、余った分は他の選手に割り振ります。</p>
           <table class="rate-table">
             <thead><tr><th>レアリティ</th><th>排出率</th></tr></thead>
             <tbody>
@@ -1535,7 +1535,11 @@ tierCount[p.q] = (tierCount[p.q] || 0) + 1;
 if (!cands.length) return null;
 var total = 0;
 var weights = cands.map(function (p) {
-var w = (RATES[p.q] / tierCount[p.q]) * rosterBoostFor(p, drawnNames, ver);
+/* Cap one player's weight so a thin tier cannot concentrate its whole
+   rarity rate on a single player (intl SR had 6 players, and ScreaM was
+   the only SR initiator, so he took the full 45% SR rate in that slot).
+   The excess is redistributed across the other candidates in the slot. */
+var w = Math.min(RATES[p.q] / tierCount[p.q], 2.5) * rosterBoostFor(p, drawnNames, ver);
 total += w;
 return w;
 });
