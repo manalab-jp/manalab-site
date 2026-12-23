@@ -1549,7 +1549,7 @@ function newGame(name, role) {
     name: name, role: role, startRole: role, setting: setting, growthType: growthType,
     age: 13, stats: start, caps: caps, peak: Object.assign({}, start),
     stage: "rank", stageYear: 0, stageYears: 6,
-    rankIdx: 0, peakRankIdx: 0, rr: 0, peakRR: 0, form: 0, lbBest: 0, lbTier: 0, proFriends: 0,
+    rankIdx: 0, peakRankIdx: 0, rr: 0, peakRR: 0, peakDiv: 1, form: 0, lbBest: 0, lbTier: 0, proFriends: 0,
     rankDiv: 1, crashAmt: 0, minRankAfterPeak: null, minRankDivAfterPeak: null, lastCrash: null, gfOrigin: "",
     posKind: "reg", team: null, overseas: false, agent: pick(AGENTS[role]), agentHist: [],
     flags: {}, titles: { masters: 0, champions: 0 },
@@ -1655,7 +1655,6 @@ function updateRank() {
   }
   var prev = G.rankIdx;
   G.rankIdx = idx;
-  if (idx > G.peakRankIdx) G.peakRankIdx = idx;
   /* 現在ランクのディビジョン(プラチナ2等): そのティアの帯の中でのrawの位置から決める */
   var LB = [0, 23, 31, 39, 47, 55, 64, 74, 85];
   if (idx >= 7) G.rankDiv = 0;
@@ -1666,8 +1665,16 @@ function updateRank() {
   }
   if (idx >= 7) {
     G.rr = idx === 8 ? 450 + Math.round((raw - 85) * 20) + ri(0, 60) : clamp(Math.round((raw - 74) * 18) + ri(0, 30), 1, 440);
-    if (G.rr > G.peakRR) G.peakRR = G.rr;
-  } else G.rr = 0;
+  } else {
+    /* イモータル未満もディビジョン内のRR (0-99) を持つ。最終ランクのRR表示用 */
+    var df2 = (raw - LB[idx]) / (LB[idx + 1] - LB[idx]);
+    G.rr = clamp(Math.round((df2 * 3 % 1) * 100), 0, 99);
+  }
+  if (idx > G.peakRankIdx) { G.peakRankIdx = idx; G.peakDiv = G.rankDiv; G.peakRR = G.rr; }
+  else if (idx === G.peakRankIdx) {
+    if (idx >= 7) { if (G.rr > G.peakRR) G.peakRR = G.rr; }
+    else if (G.rankDiv > (G.peakDiv || 1) || (G.rankDiv === (G.peakDiv || 1) && G.rr > G.peakRR)) { G.peakDiv = G.rankDiv; G.peakRR = G.rr; }
+  }
   return { idx: idx, prev: prev, raw: raw };
 }
 
@@ -4470,10 +4477,65 @@ $("shareNote").textContent = "この環境では共有シートが使えない�
 $("shareNote").textContent = "画像の生成に失敗しました。もう一度お試しください。";
 }
 });
+/* 結果別OGPカード用パラメータ (ogp-vercel lib/life.mjs と同一形式)。
+   Xにポストすると結果カード画像が表示され、URLを開くとトップへ戻る。
+   画像保存・画像共有ボタンは従来どおり残す。 */
+function lifeOgpParam(r) {
+var roleIdx = ["duelist", "initiator", "controller", "sentinel"].indexOf(G.role);
+var abil = STAT_DEFS.map(function (d) { return clamp(Math.round(G.peak[d.key]), 0, 120); }).join(",");
+var clean = function (s, max) { return String(s || "").replace(/[|~^<>\u0000-\u001f\u007f]/g, " ").trim().slice(0, max); };
+var hist = (r.hist || []).slice(0, 4).map(function (row) {
+return clean(row[0], 12) + "~" + clean(row[1], 42);
+}).filter(function (row) { return row.length > 1; }).join("^") || "-";
+/* 所属チーム (OGPカードのロゴ表示用): アカデミー/WECC/Challengers・プロ変遷/最終所属を
+   時系列順に重複除去し、ogp-vercel lib/life.mjs の LIFE_TEAMS と同一順序のidxで渡す */
+var LIFE_TEAM_ORDER = ["FENNEL","SCARZ","RIDDLE ORDER","MURASH GAMING","IGZIST","BC SWELL",
+"ZETA DIVISION","CRAZY RACCOON","DETONATION FOCUSME","PAPER REX","T1","GEN.G","DRX","FNATIC",
+"SENTINELS","LOUD","NRG","TEAM HERETICS","TEAM LIQUID","WECC"];
+var teamNames = [];
+if (G.yearsInAcademy > 0 && G.hist && G.hist.academyTeam) teamNames.push(G.hist.academyTeam);
+if (G.flags && G.flags.wecc && G.yearsInUniv > 0) teamNames.push("WECC");
+(G.teamTrail || []).forEach(function (e) { if (e && e.team) teamNames.push(e.team); });
+var _ftOgp = finalTeamName(); if (_ftOgp) teamNames.push(_ftOgp);
+var teamIdx = [];
+teamNames.forEach(function (name) {
+var key = String(name).replace(/アカデミー$/, "").trim().toUpperCase();
+var idx = LIFE_TEAM_ORDER.indexOf(key);
+if (idx >= 0 && teamIdx.indexOf(idx) < 0 && teamIdx.length < 6) teamIdx.push(idx);
+});
+/* 到達点 (OGPカードの主役): 大会の最終結果を実データから決める */
+var tiOgp = titlesInfo();
+var reach = "", reachSub = "";
+if (tiOgp && tiOgp.cWin > 0) { reach = "Champions優勝"; reachSub = "出場" + tiOgp.cPlay + "回・優勝" + tiOgp.cWin + "回" + (tiOgp.cStreak >= 2 ? "・" + tiOgp.cStreak + "連覇" : ""); }
+else if (tiOgp && tiOgp.cBest) { reach = "Champions" + tiOgp.cBest; reachSub = "出場" + tiOgp.cPlay + "回" + (tiOgp.mWin > 0 ? "・Masters優勝" + tiOgp.mWin + "回" : ""); }
+else if (tiOgp && tiOgp.mWin > 0) { reach = "Masters優勝"; reachSub = "出場" + tiOgp.mPlay + "回・優勝" + tiOgp.mWin + "回" + (tiOgp.mStreak >= 2 ? "・" + tiOgp.mStreak + "連覇" : ""); }
+else if (tiOgp && tiOgp.mBest) { reach = "Masters" + tiOgp.mBest; reachSub = "出場" + tiOgp.mPlay + "回"; }
+else if (r.stageScore >= 5) { reach = "VCT Cups出場"; reachSub = G.proYears > 0 ? "プロ" + G.proYears + "年" : ""; }
+else if ((G.seasonPlaces || []).length) {
+var bestPlace = G.seasonPlaces.reduce(function (a, e) { return !a || e.place < a.place ? e : a; }, null);
+reach = bestPlace.league + (bestPlace.place === 1 ? "優勝" : "最高" + bestPlace.place + "位");
+reachSub = G.proYears > 0 ? "プロ" + G.proYears + "年" : G.yearsInChallengers > 0 ? "Challengers " + G.yearsInChallengers + "年" : "";
+}
+else if (G.yearsInAcademy > 0) { reach = "アカデミー契約"; reachSub = G.hist && G.hist.academyTeam ? G.hist.academyTeam + "アカデミー" : ""; }
+else if (G.streamerStar) { reach = "人気配信者"; reachSub = ""; }
+else if (G.peakRankIdx >= 1) { reach = RANK_TIERS[G.peakRankIdx] + "到達"; reachSub = ""; }
+else { reach = "ランクマッチ"; reachSub = ""; }
+var raw = ["1", clean(r.nickname, 24), r.overall, r.rank, clamp(r.stageScore, 0, 9),
+clamp(G.setting, 1, 6), roleIdx < 0 ? 0 : roleIdx, clamp(G.peakRankIdx, 0, 8),
+clean(r.stamp, 16), abil, hist, teamIdx.length ? teamIdx.join(",") : "-",
+clamp(G.peakRankIdx >= 7 ? 0 : (G.peakDiv || 1), 0, 3), clamp(Math.round(G.peakRR || 0), 0, 2000),
+clamp(G.rankIdx, 0, 8), clamp(G.rankIdx >= 7 ? 0 : (G.rankDiv || 1), 0, 3),
+clamp(Math.round(G.rr || 0), 0, 2000), clean(reach, 24), reachSub ? clean(reachSub, 32) : "-"].join("|");
+var bytes = new TextEncoder().encode(raw);
+var bin = "";
+bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
 $("shareBtn").addEventListener("click", function () {
 var r = G.result;
+var shareUrl = "https://ogp-vercel-blond.vercel.app/l/" + lifeOgpParam(r);
 var url = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(r.share) +
-"&url=" + encodeURIComponent("https://manalab-jp.github.io/manalab-site/life-slot.html");
+"&url=" + encodeURIComponent(shareUrl);
 window.open(url, "_blank", "noopener");
 });
 
