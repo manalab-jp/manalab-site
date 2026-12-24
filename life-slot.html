@@ -689,9 +689,26 @@
       .ad-slot .ad-frame { display: flex; justify-content: center; max-width: 100%; overflow: hidden; }
       .ad-slot .ad-frame > * { max-width: 100%; }
 
-      /* Title ad: sits under the subtitle so it is visible without scrolling
-         (the title screen itself does not scroll). When an ad actually fills,
-         compact the title block so title/name/roles/start stay on one screen. */
+      /* Title screen is the only screen that scrolls internally (案A): the ad
+         slot under the subtitle can push content past one screen, so allow
+         vertical scrolling here instead of clipping. Other screens keep the
+         one-screen game layout. Children must not shrink, otherwise flex
+         squashes them instead of overflowing into the scroll area.
+         .tt-form keeps margin-top:auto: on tall screens the form stays pinned
+         to the bottom as before; once content overflows, the auto margin
+         collapses to 0 and the form follows the ad with the gap below. */
+      .scr-title {
+        overflow-y: auto; overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+      }
+      .scr-title > * { flex: none; }
+      .scr-title .tt-form { margin-top: auto; }
+      .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .tt-form { margin-top: 24px; }
+
+      /* Title ad: sits under the subtitle. When an ad actually fills, compact
+         the title block so title/name/roles/start stay reachable without much
+         scrolling; anything past the fold is reachable by scrolling now, so
+         notes/footers are no longer hidden. */
       .ad-slot--title { flex: none; }
       .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .ad-slot--title { margin: 10px auto 0; }
       @media (max-height: 980px) {
@@ -715,19 +732,14 @@
         .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .tt-start { margin-top: 12px; padding: 10px 14px 8px; }
         .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .tt-foot { margin-top: 8px; }
         .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .tt-best { min-height: 0; }
-        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .title-note,
-        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .fineprint { display: none; }
       }
 
 
       @media (max-height: 800px) {
-        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .tt-top { display: none; }
         .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .logo-en { font-size: 14px; }
         .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .logo-jp { font-size: 34px; }
-        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .r-desc { display: none; }
         .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .role-btn { min-height: 42px; }
         .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .r-portrait { height: 30px; }
-        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .tt-foot { display: none; }
       }
 
       /* ---------- overlays ---------- */
