@@ -689,6 +689,47 @@
       .ad-slot .ad-frame { display: flex; justify-content: center; max-width: 100%; overflow: hidden; }
       .ad-slot .ad-frame > * { max-width: 100%; }
 
+      /* Title ad: sits under the subtitle so it is visible without scrolling
+         (the title screen itself does not scroll). When an ad actually fills,
+         compact the title block so title/name/roles/start stay on one screen. */
+      .ad-slot--title { flex: none; }
+      .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .ad-slot--title { margin: 10px auto 0; }
+      @media (max-height: 980px) {
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) { padding-top: 10px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .manalab-back--slot { min-height: 36px; margin-bottom: 4px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .tt-top { margin-top: 0; font-size: 11.5px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .tt-logo { margin-top: 4px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .logo-en { font-size: clamp(15px, 4.4cqw, 20px); }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .logo-jp { font-size: clamp(38px, 11cqw, 54px); line-height: 1.1; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .title-rule { margin-top: 8px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .tt-sub { margin-top: 8px; font-size: 13px; line-height: 1.5; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .ad-slot--title { margin-top: 8px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .ad-slot--title .ad-label { margin-bottom: 3px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .tt-form { margin-top: 10px; padding: 12px 14px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .field-label { margin-bottom: 5px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .name-input { padding: 9px 12px; font-size: 16px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .field-label.role-q { margin-top: 10px; font-size: 14px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .role-grid { gap: 8px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .role-btn { min-height: 48px; padding: 6px 9px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .r-portrait { width: 28px; height: 38px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .tt-start { margin-top: 12px; padding: 10px 14px 8px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .tt-foot { margin-top: 8px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .tt-best { min-height: 0; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .title-note,
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .fineprint { display: none; }
+      }
+
+
+      @media (max-height: 800px) {
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .tt-top { display: none; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .logo-en { font-size: 14px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .logo-jp { font-size: 34px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .r-desc { display: none; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .role-btn { min-height: 42px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .r-portrait { height: 30px; }
+        .scr-title:has(> .ad-slot--title .ad-frame > :not(script)) .tt-foot { display: none; }
+      }
+
       /* ---------- overlays ---------- */
       .ov { position: absolute; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
       .ov-flash { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at 50% 42%, rgba(255, 225, 74, 0.5), transparent 65%); }
@@ -881,6 +922,14 @@
           <h1 class="tt-logo"><span class="logo-en">VALORANT</span><span class="logo-jp">人生スロット</span></h1>
           <div class="title-rule"></div>
           <p class="tt-sub">ゴールは<span class="odds">Champions優勝</span>。国内リーグからPlayoffs、VCT Cupsを勝ち上がった先にある。</p>
+          <div class="ad-slot ad-slot--title" aria-label="広告">
+            <div class="ad-label">広告</div>
+            <div class="ad-frame">
+              <!-- admax -->
+              <script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
+              <!-- admax -->
+            </div>
+          </div>
           <form class="tt-form" id="ttForm" autocomplete="off">
             <label class="field-label" for="ttName">名前</label>
             <input class="name-input" id="ttName" type="text" maxlength="8" placeholder="空欄ならランダムで名前が付きます" enterkeyhint="done" autocomplete="off" />
@@ -906,14 +955,6 @@
             <p class="tt-stats" id="ttStats"></p>
             <p class="title-note">素質（設定1〜6）はスタート時に裏で抽選されます。何が出たかは、人生の終わりに。</p>
             <p class="fineprint">本ツールは非公式ファンメイドツールです。VALORANTおよびRiot Gamesとは関係ありません。登場するチーム名は実在のeスポーツチームの名称です。チームロゴの出典：Liquipedia。エージェント画像は各公式アセット（VALORANT公式サイト配信）を使用しています。／ ManaLab</p>
-          </div>
-          <div class="ad-slot" aria-label="広告">
-            <div class="ad-label">広告</div>
-            <div class="ad-frame">
-              <!-- admax -->
-              <script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
-              <!-- admax -->
-            </div>
           </div>
         </section>
 
