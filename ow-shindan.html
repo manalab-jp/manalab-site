@@ -178,6 +178,17 @@ h1.title .accent{color:var(--accent-heading)}
 .btn-share{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:13px 18px;font-size:15px;font-weight:900;border-radius:var(--radius-pill);text-decoration:none;border:2px solid var(--border);background:var(--surface);color:var(--text);text-align:center;box-shadow:var(--shadow-sm)}
 .btn-x{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
 .btn-retry{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:13px 18px;background:var(--accent-bg);color:var(--accent-text);border:none;border-radius:var(--radius-pill);font-size:15px;font-weight:900;box-shadow:0 14px 30px rgb(249 158 26/.38)}
+/* AdMax: label/margin appear only when an ad element is actually inserted,
+   so a no-fill leaves no empty box or lone label. No min-height on purpose. */
+.ad-slot { margin: 0 auto; text-align: center; max-width: 100%; }
+.ad-slot:has(.ad-frame > :not(script)) { margin: 28px auto 8px; }
+.ad-slot .ad-label {
+  display: none; font-size: 11px; letter-spacing: 0.12em;
+  color: var(--muted); margin-bottom: 6px;
+}
+.ad-slot:has(.ad-frame > :not(script)) .ad-label { display: block; }
+.ad-slot .ad-frame { display: flex; justify-content: center; max-width: 100%; overflow: hidden; }
+.ad-slot .ad-frame > * { max-width: 100%; }
 footer{margin-top:36px;border-top:1px solid var(--border);padding:24px 16px 32px}
 .footer-inner{max-width:680px;margin:0 auto;color:var(--muted);font-size:13px}
 .footer-brand{font-weight:900;letter-spacing:.18em;color:var(--text);margin:0 0 8px}
@@ -249,11 +260,13 @@ footer{margin-top:36px;border-top:1px solid var(--border);padding:24px 16px 32px
 </div>
 </section>
 
-<div class="ad-slot" style="margin:28px auto 8px;text-align:center;">
-<p style="font-size:10px;color:var(--muted);margin:0 0 6px;letter-spacing:.12em;">広告</p>
+<div class="ad-slot" aria-label="広告">
+<div class="ad-label">広告</div>
+<div class="ad-frame">
 <!-- admax -->
 <script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
 <!-- admax -->
+</div>
 </div>
 </main>
 
