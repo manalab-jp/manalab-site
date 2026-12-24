@@ -941,6 +941,97 @@
           linear-gradient(180deg, rgba(13,10,20,.80), rgba(13,10,20,.62) 55%, rgba(13,10,20,.82)),
           var(--vct-arena) center / cover no-repeat #100c16;
       }
+
+      /* ============ MOBILE COMPACT RESULT (<=640px) ============
+         Phone screenshot fit: rank banner + all 5 cards in one
+         ~844px-tall screen. Cards become wide horizontal rows
+         (photo left, text right) instead of tall 2-column tiles.
+         Desktop / tablet layout above is untouched. */
+      @media (max-width: 640px) {
+        #result { margin-top: 18px; scroll-margin-top: 8px; }
+        .rank-banner {
+          flex-wrap: nowrap; gap: 14px; padding: 10px 14px; border-radius: 16px;
+          scroll-margin-top: 8px;
+        }
+        .rank-big { font-size: 46px; flex: 0 0 auto; }
+        .rank-meta { min-width: 0; }
+        .rank-stage { font-size: 15px; line-height: 1.3; }
+        .rank-comment { font-size: 12px; line-height: 1.4; }
+        .rank-note { font-size: 10px; margin-top: 2px; }
+        .roster-match { margin-top: 10px; padding: 7px 14px; border-radius: 16px; line-height: 1.4; }
+        .roster-match.current { font-size: 13.5px; }
+        .roster-match.legend { font-size: 13.5px; padding: 8px 12px; }
+        .open-all-row { margin-top: 10px; }
+        #openAllBtn { padding: 8px 16px; min-height: 42px; }
+
+        .cards { grid-template-columns: 1fr; gap: 6px; margin-top: 9px; }
+        .card { height: 122px; }
+        .card.has-trivia { height: 156px; }
+        .face-back { padding: 4px; border-radius: 14px; }
+        .card-inner-frame {
+          display: grid;
+          grid-template-columns: 76px minmax(0, 1fr);
+          grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+          grid-template-areas:
+            "photo top"
+            "photo name"
+            "photo team"
+            "photo agents"
+            "trivia trivia";
+          column-gap: 10px; row-gap: 1px;
+          padding: 6px 10px; border-radius: 10px;
+          align-content: start;
+        }
+        .tc-top { grid-area: top; flex-wrap: nowrap; align-items: center; line-height: 1; }
+        .tc-rar { font-size: 13px; padding: .32em .55em .28em; border-radius: 8px; }
+        .rar-LR .tc-rar { font-size: 14px; }
+        .tc-role-chip { font-size: 10.5px; padding: .4em .65em; }
+        .tc-photo {
+          grid-area: photo; margin-top: 0; width: 76px; height: auto; min-height: 0;
+          aspect-ratio: auto; border-radius: 8px; align-self: stretch;
+        }
+        .tc-photo img { position: absolute; inset: 0; object-position: center 15%; }
+        /* Decorative rows give their height to the readable text. */
+        .tc-orn, .tc-stars { display: none; }
+        .card .pname, .rar-LR .pname, .rar-UR .pname {
+          grid-area: name; font-size: 19px; line-height: 1.15; margin: 1px 0 0;
+        }
+        .tc-team { grid-area: team; margin-top: 1px; min-width: 0; font-size: 11.5px; line-height: 1.3; }
+        .tc-team span {
+          font-size: 11.5px; padding: 2px 7px; line-height: 1.3;
+          white-space: normal; overflow-wrap: anywhere;
+        }
+        .tc-agents {
+          grid-area: agents; margin-top: 3px; padding-top: 4px;
+          min-width: 0; min-height: 0; align-self: stretch; overflow: hidden; font-size: 11.5px; line-height: 1.32;
+        }
+        .tc-agents .lbl {
+          display: inline-block; font-size: 8.5px; letter-spacing: .06em;
+          margin: 0 6px 0 0; vertical-align: 1px;
+        }
+        .tc-agents .val { font-size: 11.5px; line-height: 1.32; }
+        .tc-trivia {
+          grid-area: trivia; margin-top: 4px; padding: 3px 7px 4px; border-radius: 7px; font-size: 9.5px; line-height: 1.32;
+        }
+        .tc-trivia .lbl { display: inline-block; font-size: 9px; margin: 0 5px 0 0; }
+        .tc-trivia .val {
+          display: inline; font-size: 9.5px; line-height: 1.32;
+        }
+
+        /* Unopened face follows the same horizontal shape. */
+        .face-front {
+          flex-direction: row; gap: 12px; padding: 10px 16px; border-radius: 14px;
+        }
+        .front-mark { width: 48px; height: 48px; font-size: 24px; flex: 0 0 auto; }
+        .front-role { font-size: 17px; }
+        .front-hint { font-size: 11.5px; }
+        .front-sub { display: none; }
+
+        .actions { gap: 8px; margin-top: 12px; }
+        .actions .share-main { min-height: 50px; padding: 12px 16px; font-size: 16px; }
+        .share-note { font-size: 11px; }
+        .actions button, .actions a.btn { min-height: 42px; padding: 9px 14px; }
+      }
     </style>
   <style>
 /* ManaLabトップへ戻るボタン */
@@ -950,6 +1041,60 @@
 .manalab-back:focus-visible{outline:3px solid var(--accent,#0f766e);outline-offset:2px}
 .manalab-back--row{margin:0 0 16px}
 header.top{flex-wrap:wrap}
+</style>
+
+<style>
+/* ===== Player list + auto-draw (2026-12-24) ===== */
+.sub-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.sub-action{min-height:48px;border-radius:12px;font-size:15px;font-weight:800;padding:10px 8px}
+.sub-action:disabled{opacity:.55;cursor:wait}
+#autoPanel{margin:0 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+#autoPanel[hidden]{display:none}
+.auto-row{display:flex;align-items:center;gap:14px}
+.auto-thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;object-position:top center;flex:none;background:var(--surface-2)}
+.auto-thumb-sil{width:64px;height:64px;border-radius:10px;flex:none;background:var(--surface-2);display:flex;align-items:center;justify-content:center}
+.auto-thumb-sil svg{width:44px;height:44px}
+.auto-main{flex:1;min-width:0}
+.auto-title{font-size:16px;font-weight:800;margin:0;line-height:1.4}
+.auto-count{font-size:14px;color:var(--ink-2);margin:2px 0 0}
+.auto-count b{font-size:26px;color:var(--accent);font-variant-numeric:tabular-nums}
+.auto-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.auto-actions button{min-height:44px;border-radius:10px;padding:8px 16px;font-weight:800;font-size:14px}
+#listModal{position:fixed;inset:0;z-index:60}
+#listModal[hidden]{display:none}
+.modal-backdrop{position:absolute;inset:0;background:rgba(10,12,16,.55)}
+.modal-sheet{position:absolute;left:50%;top:4dvh;transform:translateX(-50%);width:min(640px,calc(100vw - 24px));max-height:92dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);overflow:hidden}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 8px}
+.modal-head h2{font-size:19px;margin:0;font-weight:800}
+#listCloseBtn{min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:17px;font-weight:700}
+.modal-controls{padding:0 16px 10px;border-bottom:1px solid var(--line)}
+.list-ver-switch{margin-bottom:10px}
+.list-search{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;padding:8px 12px}
+.rarity-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.rarity-chips button{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;min-height:36px}
+.rarity-chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list-count{font-size:12.5px;color:var(--ink-3);margin:8px 2px 0}
+#playerList{list-style:none;margin:0;padding:6px 10px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.player-row{display:flex;align-items:center;gap:12px;padding:9px 6px;border-bottom:1px solid var(--line)}
+.player-thumb{width:52px;height:52px;border-radius:9px;object-fit:cover;object-position:top center;flex:none;background:var(--surface-2)}
+.player-thumb-sil{width:52px;height:52px;border-radius:9px;flex:none;background:var(--surface-2);display:flex;align-items:center;justify-content:center}
+.player-thumb-sil svg{width:36px;height:36px}
+.player-info{flex:1;min-width:0}
+.player-name-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.player-name{font-size:16px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.player-rar{font-size:11px;font-weight:900;letter-spacing:.06em;color:#fff;background:var(--rc,var(--r-r));border-radius:5px;padding:1px 7px}
+.rar-LR .player-rar{background:linear-gradient(90deg,var(--r-lr-1),var(--r-lr-2),var(--r-lr-4),var(--r-lr-5),var(--r-lr-6))}
+.player-meta{font-size:12.5px;color:var(--ink-2);line-height:1.5;overflow-wrap:anywhere}
+.player-agents{font-size:12px;color:var(--ink-3);line-height:1.5;overflow-wrap:anywhere}
+.player-auto-btn{flex:none;min-height:44px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-size:12.5px;font-weight:800;padding:6px 10px;line-height:1.3}
+.player-auto-btn:disabled{border-color:var(--line);color:var(--ink-3);cursor:not-allowed}
+.list-empty{padding:22px 8px;text-align:center;color:var(--ink-2);font-size:14px}
+@media (max-width:640px){
+  .sub-action{font-size:14px}
+  .player-auto-btn{padding:6px 8px}
+  .auto-thumb,.auto-thumb-sil{width:54px;height:54px}
+}
+@media (prefers-reduced-motion:reduce){.rar-LR .player-rar{animation:none}}
 </style>
 </head>
   <body>
@@ -1006,7 +1151,27 @@ header.top{flex-wrap:wrap}
 
         <button class="draw-btn" id="drawBtn" type="button">✦ ガチャを引く ✦</button>
 
+        <div class="sub-actions">
+          <button class="btn-ghost sub-action" id="openListBtn" type="button">登録選手一覧</button>
+          <button class="btn-ghost sub-action" id="openAutoBtn" type="button">推しが出るまで引く</button>
+        </div>
+
+
         <section id="result" hidden aria-live="polite">
+        <section id="autoPanel" hidden aria-live="polite" aria-label="自動引きの結果">
+          <div class="auto-row">
+            <span id="autoThumbWrap"></span>
+            <div class="auto-main">
+              <p class="auto-title" id="autoTitle"></p>
+              <p class="auto-count" id="autoCount"></p>
+            </div>
+          </div>
+          <div class="auto-actions">
+            <button class="btn-primary" id="autoStopBtn" type="button" hidden>ここで止める</button>
+            <button class="btn-x" id="autoShareBtn" type="button" hidden>𝕏 回数をXでシェア</button>
+            <button class="btn-ghost" id="autoCloseBtn" type="button" hidden>閉じる</button>
+          </div>
+        </section>
           <div class="rank-banner" id="rankBanner">
             <div class="rank-big" id="rankBig">SS</div>
             <div class="rank-meta">
@@ -1059,6 +1224,8 @@ header.top{flex-wrap:wrap}
               <tr><td><span class="rate-dot" style="background:var(--r-sr)"></span>SR</td><td>45%</td></tr>
             </tbody>
           </table>
+          <h3>登録選手一覧と「推しが出るまで引く」</h3>
+          <p>「登録選手一覧」から国内ver・国際verの登録選手をレアリティ順に確認できます。各選手の「出るまで引く」を押すと、その選手が出るまで自動で引き続け、何回で出たかを表示します（上限1,000回。途中で止めることもできます）。排出確率は通常のガチャとまったく同じです。</p>
           <h3>演出モード</h3>
           <p>カードはレアリティごとに異なる金属・宝石風フレームのトレーディングカードとして表示され、裏向きで並んだものを1枚ずつタップ（クリック）でめくる方式です。めくるたびにレアリティに応じた光の粒子が舞います。SSR以上はめくる前に溜め演出が入ります。「演出：全部見る」は全カードにレアリティに応じた演出、「SSR以上のみ」はSSR以上のカードだけ溜め演出、「スキップ」は演出なしでめくれます。「まとめて開く」で残りのカードを一括で開くこともできます。効果音は「音ON／音OFF」ボタンで切り替えられます。</p>
           <h3>レアリティの決め方</h3>
@@ -1082,6 +1249,32 @@ header.top{flex-wrap:wrap}
         <p>選手写真：Liquipedia／Fandom（撮影：Riot Games等）、各チーム公式発表。一部の選手は写真がありません。トップとカード表面の会場写真はRiot公式（valorantesports.com）の公式アセットを使用しています。</p>
         <p>選手の所属やレアリティなど、問題点や気になる点があれば <a href="https://x.com/ManaLab_jp" target="_blank" rel="noopener">X（@ManaLab_jp）</a> まで教えてください。</p>
       </footer>
+    </div>
+
+    <div id="listModal" hidden role="dialog" aria-modal="true" aria-labelledby="listTitle">
+      <div class="modal-backdrop" id="listBackdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2 id="listTitle">登録選手一覧</h2>
+          <button id="listCloseBtn" type="button" aria-label="一覧を閉じる">✕</button>
+        </div>
+        <div class="modal-controls">
+          <div class="ver-switch list-ver-switch" role="group" aria-label="一覧のバージョン選択">
+            <button type="button" id="listVerJp" aria-pressed="true">国内ver<span class="sub">VCJ中心</span></button>
+            <button type="button" id="listVerIntl" aria-pressed="false">国際ver<span class="sub">VCT中心</span></button>
+          </div>
+          <input class="list-search" id="listSearch" type="search" placeholder="選手名・チーム名で検索" aria-label="選手名・チーム名で検索" />
+          <div class="rarity-chips" role="group" aria-label="レアリティ絞り込み" id="rarityChips">
+            <button type="button" data-rarity="ALL" aria-pressed="true">全部</button>
+            <button type="button" data-rarity="LR" aria-pressed="false">LR</button>
+            <button type="button" data-rarity="UR" aria-pressed="false">UR</button>
+            <button type="button" data-rarity="SSR" aria-pressed="false">SSR</button>
+            <button type="button" data-rarity="SR" aria-pressed="false">SR</button>
+          </div>
+          <p class="list-count" id="listCount"></p>
+        </div>
+        <ul id="playerList"></ul>
+      </div>
     </div>
 
     <div id="flash" aria-hidden="true"></div>
@@ -1355,7 +1548,7 @@ header.top{flex-wrap:wrap}
       var POOL_INTL = [{"n":"zekken","t":"フリーエージェント","r":["D","I"],"a":"ジェット / レイズ / ネオン / ソーヴァ","q":"UR"},
 {"n":"yay","t":"無所属スタック","r":["D","S","C","F"],"a":"チェンバー / ジェット / サイファー / クローヴ","q":"UR"},
 {"n":"Demon1","t":"フリーエージェント","r":["D","S","C","F"],"a":"ジェット / チェンバー / アストラ","q":"UR"},
-{"n":"Ethan","t":"NRG","r":["I","C"],"a":"スカイ / KAY/O / オーメン","q":"UR"},
+{"n":"Ethan","t":"NRG","r":["I","C"],"a":"スカイ / KAY/O / オーメン","q":"LR"},
 {"n":"s0m","t":"NRG退団（活動休止中）","r":["C"],"a":"オーメン / ハーバー / ヴァイパー","q":"UR"},
 {"n":"trent","t":"G2 Esports","r":["I"],"a":"ソーヴァ / フェイド / テホ / ヴァイパー","q":"SSR"},
 {"n":"leaf","t":"G2 Esports","r":["D","S","F"],"a":"ヴァイパー / ヴァイス / キルジョイ / フェニックス","q":"SSR"},
@@ -1478,7 +1671,7 @@ header.top{flex-wrap:wrap}
 {"n":"killua","t":"FULL SENSE","r":["I","D","F"],"a":"フェイド / ソーヴァ / スカイ / テホ / ブリーチ / ゲッコー","q":"SSR"},
 {"n":"JitBoyS","t":"FULL SENSE","r":["D","I","C","S","F"],"a":"サイファー / オーメン / ネオン / キルジョイ / アストラ / ヴァイパー","q":"UR"},
 {"n":"Shr1mp","t":"All Gamers","r":["I"],"a":"フェイド / スカイ / ソーヴァ","q":"SSR"},
-{"n":"K1ra","t":"All Gamers","r":["D","C","S","I","F"],"a":"レイズ / オーメン / ヴァイパー / アストラ / サイファー / フェニックス","q":"UR"},
+{"n":"K1ra","t":"All Gamers","r":["D","C","S","I","F"],"a":"レイズ / オーメン / ヴァイパー / アストラ / サイファー / フェニックス","q":"SSR"},
 {"n":"f4ngeer","t":"All Gamers","r":["D","S"],"a":"ウェイレイ / ネオン / ヨル / ジェット / チェンバー / レイズ","q":"SSR"},
 {"n":"Spring","t":"All Gamers","r":["D","C"],"a":"ヴァイパー / オーメン / ネオン / ブリムストーン / アストラ / ヨル","q":"SSR"},
 {"n":"nephh","t":"Bilibili Gaming","r":["C","I","D","F"],"a":"オーメン / KAY/O / ブリーチ / ヴァイパー / スカイ / フェイド","q":"SSR"},
@@ -1494,7 +1687,7 @@ header.top{flex-wrap:wrap}
 {"n":"kiNgg","t":"G2 Esports","r":["D","I","C","F"],"a":"ヴァイパー / オーメン / アストラ / レイズ / KAY/O","q":"UR"},
 {"n":"ara","t":"FULL SENSE","r":["D"],"a":"ネオン / ジェット / レイズ / ウェイレイ","q":"UR"},
 {"n":"Kr1stal","t":"FULL SENSE","r":["D","I","C","S","F"],"a":"ソーヴァ / フェイド / キルジョイ / セージ / テホ","q":"SSR"},
-{"n":"Rossy","t":"EDward Gaming","r":["I","C","F"],"a":"ヴァイパー / オーメン / アストラ / ブリーチ","q":"UR"},
+{"n":"Rossy","t":"EDward Gaming","r":["I","C","F"],"a":"ヴァイパー / オーメン / アストラ / ブリーチ","q":"SSR"},
 {"n":"iamgrq","t":"EDward Gaming","r":["D","I","C"],"a":"オーメン / ブリムストーン / フェニックス / KAY/O","q":"SSR"},
 {"n":"hiro","t":"Team Heretics","r":["D","I","C","S","F"],"a":"サイファー / キルジョイ / ヴァイパー / ヴァイス","q":"SSR"},
 {"n":"chloric","t":"Team Heretics","r":["D","I","C","S","F"],"a":"ソーヴァ / フェイド / スカイ / キルジョイ","q":"SSR"},
@@ -1705,9 +1898,10 @@ tone(587.33, 0.1, 0.2, "triangle", 0.1);
 var reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 var drawSeq = 0;
 var openingAll = false;
+var fastReveal = false; /* auto-draw finish: reveal all cards without charge */
 
 function chargeMs(q) {
-if (reducedMotion || state.mode === "skip") return 0;
+if (fastReveal || reducedMotion || state.mode === "skip") return 0;
 if (state.mode === "rare" && q === "SR") return 0;
 return { SR: 300, SSR: 550, UR: 900, LR: 1350 }[q] || 0;
 }
@@ -1807,7 +2001,7 @@ s.done = true; s.busy = false;
 state.revealed++;
 updateRemain();
 if (state.revealed >= state.slots.length) scheduleRankReveal(seq);
-if (cb) setTimeout(cb, state.mode === "skip" ? 60 : 160);
+if (cb) setTimeout(cb, (fastReveal || state.mode === "skip") ? 60 : 160);
 };
 if (ms > 0) {
 s.el.classList.add("charging");
@@ -1822,7 +2016,7 @@ finish();
 }
 }
 function scheduleRankReveal(seq) {
-var delay = (reducedMotion || state.mode === "skip") ? 200 : 800;
+var delay = (fastReveal || reducedMotion || state.mode === "skip") ? 200 : 800;
 setTimeout(function () {
 if (seq !== drawSeq || !state.lastTeam) return;
 var banner = document.getElementById("rankBanner");
@@ -1837,9 +2031,14 @@ if (state.lastTeam.match.kind === "legend") spawnRankSparks(rosterMatchEl);
 }
 document.getElementById("openAllRow").hidden = true;
 document.getElementById("resultActions").hidden = false;
+fastReveal = false;
 addHistory(state.lastTeam.team, state.lastTeam.info);
 sfxRank(state.lastTeam.info.rank);
-banner.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
+/* On phones, align the banner to the top so banner + all 5 cards
+   fit in one screenshot; desktop keeps the gentler nearest scroll. */
+var autoPanelEl = document.getElementById("autoPanel");
+var scrollTarget = (autoPanelEl && !autoPanelEl.hidden) ? autoPanelEl : banner;
+scrollTarget.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: window.matchMedia("(max-width: 640px)").matches ? "start" : "nearest" });
 }, delay);
 }
 function openAll() {
@@ -2365,6 +2564,7 @@ downloadShareImage();
 /* ===== Wiring ===== */
 var drawBtn = document.getElementById("drawBtn");
 function doDraw() {
+if (typeof cancelAuto === "function") cancelAuto(true);
 initAudio();
 drawBtn.disabled = true;
 drawBtn.textContent = "シャッフル中…";
@@ -2416,6 +2616,239 @@ updatePoolNote();
 verJp.addEventListener("click", function () { setVer("jp");});
 verIntl.addEventListener("click", function () { setVer("intl");});
 updatePoolNote();
+
+
+/* ===== Player list + auto-draw until target appears =====
+   The list shows every registered player per version, rarity order,
+   with search + rarity filter. Each row can start an auto-draw that
+   repeats the normal drawTeam() (identical odds) until the chosen
+   player is in the team, capped at AUTO_CAP draws, stoppable midway. */
+var AUTO_CAP = 1000;
+var listVer = "jp";
+var listRarity = "ALL";
+var listQuery = "";
+var autoTimer = null;
+var autoState = null; /* { player, ver, count, running, team } */
+
+function roleNamesOf(p) {
+  if (!p.r.length) return "ロール未確認（排出対象外）";
+  return p.r.map(function (code) {
+    var role = ROLES.filter(function (r) { return r.code === code; })[0];
+    return role ? role.name : code;
+  }).join(" / ");
+}
+function thumbEl(player, cls, silCls) {
+  var file = photoFileFor(player);
+  if (file) {
+    var img = document.createElement("img");
+    img.className = cls;
+    img.src = "photos/" + file;
+    img.alt = "";
+    img.loading = "lazy";
+    img.addEventListener("error", function () {
+      var sil = document.createElement("span");
+      sil.className = silCls;
+      sil.innerHTML = SILHOUETTE_SVG;
+      if (img.parentNode) img.parentNode.replaceChild(sil, img);
+    });
+    return img;
+  }
+  var sil2 = document.createElement("span");
+  sil2.className = silCls;
+  sil2.innerHTML = SILHOUETTE_SVG;
+  return sil2;
+}
+function renderPlayerList() {
+  var pool = POOLS[listVer].slice().sort(function (a, b) {
+    var d = RARITY_ORDER.indexOf(a.q) - RARITY_ORDER.indexOf(b.q);
+    return d !== 0 ? d : a.n.localeCompare(b.n);
+  });
+  var q = listQuery.trim().toLowerCase();
+  var rows = pool.filter(function (p) {
+    if (listRarity !== "ALL" && p.q !== listRarity) return false;
+    if (!q) return true;
+    return (p.n + " " + p.t + " " + (p.a || "")).toLowerCase().indexOf(q) !== -1;
+  });
+  document.getElementById("listCount").textContent =
+    VER_LABEL[listVer] + "：" + rows.length + "名表示（全" + pool.length + "名）・レアリティ順";
+  var ul = document.getElementById("playerList");
+  ul.innerHTML = "";
+  if (!rows.length) {
+    var empty = document.createElement("li");
+    empty.className = "list-empty";
+    empty.textContent = "条件に合う選手がいません";
+    ul.appendChild(empty);
+    return;
+  }
+  rows.forEach(function (p) {
+    var li = document.createElement("li");
+    li.className = "player-row rar-" + p.q;
+    li.appendChild(thumbEl(p, "player-thumb", "player-thumb-sil"));
+    var info = document.createElement("div");
+    info.className = "player-info";
+    var nameLine = document.createElement("div");
+    nameLine.className = "player-name-line";
+    var rar = document.createElement("span");
+    rar.className = "player-rar"; rar.textContent = p.q;
+    var name = document.createElement("span");
+    name.className = "player-name"; name.textContent = p.n;
+    nameLine.appendChild(rar); nameLine.appendChild(name);
+    var meta = document.createElement("div");
+    meta.className = "player-meta";
+    meta.textContent = p.t + "｜" + roleNamesOf(p);
+    var agents = document.createElement("div");
+    agents.className = "player-agents";
+    agents.textContent = p.a ? "使用エージェント：" + p.a : "";
+    info.appendChild(nameLine); info.appendChild(meta);
+    if (p.a) info.appendChild(agents);
+    li.appendChild(info);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "player-auto-btn";
+    if (p.r.length) {
+      btn.textContent = "出るまで引く";
+      btn.setAttribute("aria-label", p.n + "が出るまで自動で引く");
+      btn.addEventListener("click", function () { startAuto(p, listVer); });
+    } else {
+      btn.textContent = "排出対象外";
+      btn.disabled = true;
+    }
+    li.appendChild(btn);
+    ul.appendChild(li);
+  });
+}
+function syncListVerTabs() {
+  document.getElementById("listVerJp").setAttribute("aria-pressed", listVer === "jp" ? "true" : "false");
+  document.getElementById("listVerIntl").setAttribute("aria-pressed", listVer === "intl" ? "true" : "false");
+}
+function openList(title) {
+  document.getElementById("listTitle").textContent = title || "登録選手一覧";
+  listVer = state.ver;
+  syncListVerTabs();
+  renderPlayerList();
+  document.getElementById("listModal").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function closeList() {
+  document.getElementById("listModal").hidden = true;
+  document.body.style.overflow = "";
+}
+document.getElementById("openListBtn").addEventListener("click", function () { openList("登録選手一覧"); });
+document.getElementById("openAutoBtn").addEventListener("click", function () { openList("推しを選んでね"); });
+document.getElementById("listCloseBtn").addEventListener("click", closeList);
+document.getElementById("listBackdrop").addEventListener("click", closeList);
+document.addEventListener("keydown", function (ev) {
+  if (ev.key === "Escape" && !document.getElementById("listModal").hidden) closeList();
+});
+document.getElementById("listVerJp").addEventListener("click", function () { listVer = "jp"; syncListVerTabs(); renderPlayerList(); });
+document.getElementById("listVerIntl").addEventListener("click", function () { listVer = "intl"; syncListVerTabs(); renderPlayerList(); });
+document.getElementById("listSearch").addEventListener("input", function (ev) { listQuery = ev.target.value; renderPlayerList(); });
+document.getElementById("rarityChips").addEventListener("click", function (ev) {
+  var btn = ev.target.closest ? ev.target.closest("button[data-rarity]") : null;
+  if (!btn) return;
+  listRarity = btn.getAttribute("data-rarity");
+  var chips = document.querySelectorAll("#rarityChips button");
+  for (var i = 0; i < chips.length; i++) {
+    chips[i].setAttribute("aria-pressed", chips[i] === btn ? "true" : "false");
+  }
+  renderPlayerList();
+});
+
+function setAutoControlsEnabled(enabled) {
+  drawBtn.disabled = !enabled;
+  document.getElementById("openListBtn").disabled = !enabled;
+  document.getElementById("openAutoBtn").disabled = !enabled;
+  verJp.disabled = !enabled;
+  verIntl.disabled = !enabled;
+}
+function showAutoPanel(title, countHtml, phase) {
+  var panel = document.getElementById("autoPanel");
+  panel.hidden = false;
+  document.getElementById("autoTitle").textContent = title;
+  document.getElementById("autoCount").innerHTML = countHtml;
+  document.getElementById("autoStopBtn").hidden = phase !== "running";
+  document.getElementById("autoShareBtn").hidden = phase !== "found";
+  document.getElementById("autoCloseBtn").hidden = phase === "running";
+}
+function cancelAuto(hidePanel) {
+  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  if (autoState && autoState.running) {
+    autoState.running = false;
+    setAutoControlsEnabled(true);
+  }
+  if (hidePanel) document.getElementById("autoPanel").hidden = true;
+}
+function startAuto(player, ver) {
+  closeList();
+  cancelAuto(true);
+  setVer(ver);
+  initAudio();
+  autoState = { player: player, ver: ver, count: 0, running: true, team: null };
+  var wrap = document.getElementById("autoThumbWrap");
+  wrap.innerHTML = "";
+  wrap.appendChild(thumbEl(player, "auto-thumb", "auto-thumb-sil"));
+  setAutoControlsEnabled(false);
+  document.getElementById("result").hidden = false;
+  showAutoPanel(player.n + "が出るまで引き続けています…", "<b>0</b> 回目", "running");
+  document.getElementById("autoPanel").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
+  autoTick();
+}
+function autoTick() {
+  if (!autoState || !autoState.running) return;
+  /* Accelerate gradually so a 1,000-draw cap run stays watchable. */
+  var batch = 1 + Math.floor(autoState.count / 150);
+  for (var k = 0; k < batch; k++) {
+    var team = drawTeam();
+    autoState.count++;
+    var hit = team.some(function (m) { return m.player.n === autoState.player.n; });
+    if (hit) { finishAuto(team); return; }
+    if (autoState.count >= AUTO_CAP) { finishAutoCap(); return; }
+  }
+  document.getElementById("autoCount").innerHTML = "<b>" + autoState.count + "</b> 回目";
+  autoTimer = setTimeout(autoTick, 40);
+}
+function finishAuto(team) {
+  autoState.running = false;
+  autoState.team = team;
+  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  setAutoControlsEnabled(true);
+  showAutoPanel(
+    autoState.player.n + "が出た！",
+    "<b>" + autoState.count + "</b> 回目で引き当てました（" + VER_LABEL[autoState.ver] + "）",
+    "found"
+  );
+  fastReveal = true;
+  renderTeam(team);
+  setTimeout(openAll, 300);
+}
+function finishAutoCap() {
+  autoState.running = false;
+  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  setAutoControlsEnabled(true);
+  showAutoPanel(
+    autoState.player.n + "は出ませんでした…",
+    "<b>" + AUTO_CAP + "</b> 回引いても出なかった（上限到達）",
+    "capped"
+  );
+}
+document.getElementById("autoStopBtn").addEventListener("click", function () {
+  if (!autoState || !autoState.running) return;
+  var name = autoState.player.n;
+  var count = autoState.count;
+  cancelAuto(false);
+  showAutoPanel(name + "が出る前に止めました", "<b>" + count + "</b> 回引いたところでストップ", "stopped");
+});
+document.getElementById("autoCloseBtn").addEventListener("click", function () {
+  document.getElementById("autoPanel").hidden = true;
+});
+document.getElementById("autoShareBtn").addEventListener("click", function () {
+  if (!autoState || !autoState.team) return;
+  var text = "推しの" + autoState.player.n + "が出るまでVCTドリームチームガチャを引いたら、" +
+    autoState.count + "回目で出た！\n" +
+    shareUrl(autoState.team, teamRank(autoState.team), autoState.ver) +
+    "\n#VALORANT #VCTドリームチームガチャ";
+  window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text), "_blank", "noopener");
+});
 
 /* ===== Shared team view (when opened with ?team=...) =====
    Shows the shared 5 players + rank at the top of the page. Any invalid

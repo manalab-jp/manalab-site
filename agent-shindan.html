@@ -430,9 +430,7 @@
       .btn-share:active, .btn-retry:active { transform: scale(0.97); }
       .share-note { margin: 8px 2px 0; font-size: 12.5px; color: var(--muted); position: relative; z-index: 1; }
 
-      /* ---------- ad ---------- */
-      .ad-slot { margin: 28px auto 8px; text-align: center; }
-      .ad-slot p { font-size: 10px; color: var(--muted); margin: 0 0 6px; letter-spacing: .12em; }
+      /* ---------- ad (rules below, after result styles) ---------- */
 
       /* ---------- footer ---------- */
       footer {
@@ -482,16 +480,17 @@
         .agent-motif--sm { width: 48px; height: 48px; }
       }
 
-      /* ---------- ad slot (production markup: label + body) ---------- */
+      /* AdMax: label/margin appear only when an ad element is actually inserted,
+         so a no-fill leaves no empty box or lone label. No min-height on purpose. */
+      .ad-slot { margin: 0 auto; text-align: center; max-width: 100%; }
+      .ad-slot:has(.ad-frame > :not(script)) { margin: 28px auto 8px; }
       .ad-slot .ad-label {
-        display: block; font-size: 10.5px; font-weight: 700;
-        letter-spacing: 0.12em; color: var(--muted); margin-bottom: 6px;
+        display: none; font-size: 11px; letter-spacing: 0.12em;
+        color: var(--muted); margin-bottom: 6px;
       }
-      .ad-slot .ad-body {
-        display: flex; justify-content: center; align-items: flex-start;
-        max-width: 100%; overflow: hidden;
-      }
-      .ad-slot .ad-body > * { max-width: 100%; }
+      .ad-slot:has(.ad-frame > :not(script)) .ad-label { display: block; }
+      .ad-slot .ad-frame { display: flex; justify-content: center; max-width: 100%; overflow: hidden; }
+      .ad-slot .ad-frame > * { max-width: 100%; }
     </style>
   <style>
 /* ManaLabトップへ戻るボタン */
@@ -593,8 +592,8 @@
       </section>
 
       <div class="ad-slot" aria-label="広告">
-        <span class="ad-label">広告</span>
-        <div class="ad-body">
+        <div class="ad-label">広告</div>
+        <div class="ad-frame">
           <!-- admax -->
           <script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
           <!-- admax -->
