@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あなたのメインエージェント、当てます | ManaLab</title>
+<meta name="description" content="質問に答えるだけで、あなたのメインエージェントを当てます。全30エージェントから何問で当てられる？">
+<style>
+:root{
+  --bg:#0f1923; --surface:#1a2733; --surface2:#22303d; --text:#ece8e1; --muted:#9fb0bd;
+  --accent:#ff4655; --accent-dark:#d63a47; --border:#2c3d4d; --gold:#f5c518;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.brand{font-weight:800;font-size:18px;letter-spacing:.02em}
+.brand span{color:var(--accent)}
+.back{color:var(--muted);text-decoration:none;font-size:13px;border:1px solid var(--border);padding:6px 12px;border-radius:999px}
+h1{font-size:28px;line-height:1.35;margin-bottom:8px}
+.lead{color:var(--muted);font-size:15px;line-height:1.7;margin-bottom:24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}
+.qcount{font-size:13px;color:var(--muted);margin-bottom:8px}
+.qtext{font-size:21px;font-weight:700;line-height:1.5;margin-bottom:20px;min-height:63px}
+.choices{display:grid;gap:10px}
+.choice{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:16px;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.choice:hover{border-color:var(--accent)}
+.choice:active{background:#2a3d4e}
+.progress{height:6px;background:var(--surface2);border-radius:999px;margin:18px 0 6px;overflow:hidden}
+.progress-bar{height:100%;background:var(--accent);border-radius:999px;transition:width .3s;width:0%}
+.candidates{font-size:13px;color:var(--muted);text-align:right}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:20px}
+.cell{aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--surface2);position:relative;transition:opacity .4s,filter .4s}
+.cell img{width:100%;height:100%;object-fit:cover;display:block}
+.cell.out{opacity:.15;filter:grayscale(1)}
+.cell .nm{position:absolute;left:0;right:0;bottom:0;font-size:9px;text-align:center;background:rgba(15,25,35,.75);padding:2px 0}
+.start-btn{display:block;width:100%;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:16px;font-size:17px;font-weight:700;cursor:pointer}
+.start-btn:hover{background:var(--accent-dark)}
+.result-img{width:180px;height:180px;object-fit:cover;border-radius:16px;display:block;margin:0 auto 16px;border:2px solid var(--accent)}
+.result-name{font-size:32px;font-weight:800;text-align:center}
+.result-sub{text-align:center;color:var(--muted);margin:6px 0 20px;font-size:15px}
+.result-q{text-align:center;font-size:17px;margin-bottom:20px}
+.result-btns{display:grid;gap:10px}
+.btn-x{background:#000;color:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:15px;cursor:pointer}
+.ad-slot{margin:28px auto 8px;text-align:center}
+.ad-label{font-size:10px;color:#8a93a6;margin:0 0 6px;letter-spacing:.12em}
+.hidden{display:none}
+footer{margin-top:32px;color:var(--muted);font-size:12px;line-height:1.7;text-align:center}
+@media (prefers-reduced-motion:reduce){.cell,.progress-bar{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">Mana<span>Lab</span></div>
+    <a class="back" href="index.html">トップへ戻る</a>
+  </div>
+
+  <section id="startScreen">
+    <h1>あなたのメインエージェント、当てます</h1>
+    <p class="lead">全30エージェントの中から、質問に答えるだけであなたのメインを当てます。何問で当てられるか試してみて。</p>
+    <button class="start-btn" id="startBtn" type="button">はじめる</button>
+    <div class="grid" id="startGrid"></div>
+  </section>
+
+  <section id="quizScreen" class="hidden">
+    <div class="card">
+      <p class="qcount" id="qCount">質問 1</p>
+      <p class="qtext" id="qText"></p>
+      <div class="choices" id="choices"></div>
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      <p class="candidates" id="candText"></p>
+    </div>
+    <div class="grid" id="quizGrid"></div>
+  </section>
+
+  <section id="guessScreen" class="hidden">
+    <div class="card">
+      <img class="result-img" id="guessImg" alt="">
+      <p class="result-name" id="guessName"></p>
+      <p class="result-sub" id="guessSub"></p>
+      <p class="result-q">あなたのメインはこのエージェントですか？</p>
+      <div class="result-btns">
+        <button class="start-btn" id="guessYes" type="button">当たってる！</button>
+        <button class="btn-ghost" id="guessNo" type="button">違う、続ける</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="hidden">
+    <div class="card">
+      <img class="result-img" id="resultImg" alt="">
+      <p class="result-name" id="resultName"></p>
+      <p class="result-sub" id="resultSub"></p>
+      <div class="result-btns">
+        <button class="btn-x" id="shareX" type="button">𝕏 結果をXでシェア</button>
+        <button class="btn-ghost" id="againBtn" type="button">もう一度やる</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="ad-slot" aria-label="広告">
+    <p class="ad-label">広告</p>
+    <!-- admax -->
+    <script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
+    <!-- admax -->
+  </div>
+
+  <footer>VALORANTはRiot Games, Inc.の商標です。画像は公式アセットを使用しています。本ツールは非公式のファンメイドツールです。</footer>
+</div>
+
+<script>
+var AGENTS = [
+  {id:"brimstone",name:"ブリムストーン",role:"コントローラー"},
+  {id:"viper",name:"ヴァイパー",role:"コントローラー"},
+  {id:"omen",name:"オーメン",role:"コントローラー"},
+  {id:"astra",name:"アストラ",role:"コントローラー"},
+  {id:"harbor",name:"ハーバー",role:"コントローラー"},
+  {id:"clove",name:"クローヴ",role:"コントローラー"},
+  {id:"jett",name:"ジェット",role:"デュエリスト"},
+  {id:"phoenix",name:"フェニックス",role:"デュエリスト"},
+  {id:"reyna",name:"レイナ",role:"デュエリスト"},
+  {id:"raze",name:"レイズ",role:"デュエリスト"},
+  {id:"yoru",name:"ヨル",role:"デュエリスト"},
+  {id:"neon",name:"ネオン",role:"デュエリスト"},
+  {id:"iso",name:"アイソ",role:"デュエリスト"},
+  {id:"waylay",name:"ウェイレイ",role:"デュエリスト"},
+  {id:"sova",name:"ソーヴァ",role:"イニシエーター"},
+  {id:"breach",name:"ブリーチ",role:"イニシエーター"},
+  {id:"skye",name:"スカイ",role:"イニシエーター"},
+  {id:"kayo",name:"KAY/O",role:"イニシエーター"},
+  {id:"fade",name:"フェイド",role:"イニシエーター"},
+  {id:"gekko",name:"ゲッコー",role:"イニシエーター"},
+  {id:"tejo",name:"テホ",role:"イニシエーター"},
+  {id:"sage",name:"セージ",role:"センチネル"},
+  {id:"cypher",name:"サイファー",role:"センチネル"},
+  {id:"killjoy",name:"キルジョイ",role:"センチネル"},
+  {id:"chamber",name:"チェンバー",role:"センチネル"},
+  {id:"deadlock",name:"デッドロック",role:"センチネル"},
+  {id:"vyse",name:"ヴァイス",role:"センチネル"},
+  {id:"veto",name:"ヴェトー",role:"センチネル"},
+  {id:"miks",name:"ミクス",role:"イニシエーター"},
+  {id:"hush",name:"ハッシュ",role:"コントローラー"}
+];
+
+/* 属性: 0=違う 0.5=部分的に 1=はい */
+var ATTRS = {
+  // 前に出る / エントリー
+  entry:{brimstone:0,viper:0,omen:.5,astra:0,harbor:.5,clove:.5,jett:1,phoenix:1,reyna:1,raze:1,yoru:1,neon:1,iso:1,waylay:1,sova:0,breach:.5,skye:.5,kayo:.5,fade:.5,gekko:.5,tejo:0,sage:0,cypher:0,killjoy:0,chamber:.5,deadlock:0,vyse:0,veto:0,miks:.5,hush:0},
+  // スモーク
+  smoke:{brimstone:1,viper:1,omen:1,astra:1,harbor:1,clove:1,jett:.5,phoenix:.5,reyna:0,raze:0,yoru:.5,neon:.5,iso:0,waylay:0,sova:0,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:0,cypher:.5,killjoy:0,chamber:0,deadlock:0,vyse:0,veto:0,miks:0,hush:1},
+  // 回復・蘇生
+  heal:{brimstone:0,viper:0,omen:0,astra:0,harbor:0,clove:.5,jett:0,phoenix:.5,reyna:.5,raze:0,yoru:0,neon:0,iso:0,waylay:0,sova:0,breach:0,skye:1,kayo:0,fade:0,gekko:0,tejo:0,sage:1,cypher:0,killjoy:0,chamber:0,deadlock:0,vyse:0,veto:0,miks:0,hush:0},
+  // 情報収集
+  info:{brimstone:0,viper:0,omen:0,astra:.5,harbor:0,clove:0,jett:0,phoenix:.5,reyna:0,raze:0,yoru:0,neon:0,iso:0,waylay:0,sova:1,breach:0,skye:1,kayo:1,fade:1,gekko:1,tejo:.5,sage:0,cypher:1,killjoy:.5,chamber:.5,deadlock:.5,vyse:.5,veto:.5,miks:1,hush:0},
+  // 設置物・トラップ
+  trap:{brimstone:0,viper:0,omen:0,astra:0,harbor:0,clove:0,jett:0,phoenix:0,reyna:0,raze:.5,yoru:0,neon:0,iso:0,waylay:0,sova:0,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:.5,cypher:1,killjoy:1,chamber:1,deadlock:1,vyse:1,veto:1,miks:0,hush:0},
+  // フラッシュ
+  flash:{brimstone:0,viper:0,omen:.5,astra:0,harbor:0,clove:0,jett:0,phoenix:1,reyna:.5,raze:0,yoru:1,neon:0,iso:0,waylay:0,sova:0,breach:1,skye:1,kayo:1,fade:0,gekko:1,tejo:0,sage:0,cypher:0,killjoy:0,chamber:0,deadlock:0,vyse:.5,veto:0,miks:0,hush:0},
+  // 移動スキル
+  mobility:{brimstone:0,viper:0,omen:.5,astra:0,harbor:0,clove:0,jett:1,phoenix:0,reyna:.5,raze:1,yoru:1,neon:1,iso:0,waylay:1,sova:0,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:0,cypher:0,killjoy:0,chamber:1,deadlock:0,vyse:0,veto:0,miks:0,hush:0},
+  // 女性
+  female:{brimstone:0,viper:1,omen:0,astra:1,harbor:0,clove:.5,jett:1,phoenix:0,reyna:1,raze:1,yoru:0,neon:1,iso:0,waylay:1,sova:0,breach:0,skye:1,kayo:0,fade:1,gekko:0,tejo:0,sage:1,cypher:0,killjoy:1,chamber:0,deadlock:1,vyse:1,veto:0,miks:0,hush:1},
+  // 動物・相棒
+  buddy:{brimstone:0,viper:0,omen:0,astra:0,harbor:0,clove:0,jett:0,phoenix:0,reyna:0,raze:0,yoru:0,neon:0,iso:0,waylay:0,sova:.5,breach:0,skye:1,kayo:0,fade:.5,gekko:1,tejo:0,sage:0,cypher:0,killjoy:.5,chamber:0,deadlock:0,vyse:0,veto:0,miks:0,hush:0},
+  // 壁
+  wall:{brimstone:0,viper:1,omen:0,astra:0,harbor:1,clove:0,jett:0,phoenix:.5,reyna:0,raze:0,yoru:0,neon:.5,iso:.5,waylay:0,sova:0,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:1,cypher:0,killjoy:0,chamber:0,deadlock:1,vyse:1,veto:0,miks:0,hush:0},
+  // スタン・拘束
+  stun:{brimstone:0,viper:0,omen:0,astra:1,harbor:0,clove:0,jett:0,phoenix:0,reyna:0,raze:0,yoru:0,neon:1,iso:0,waylay:0,sova:0,breach:1,skye:0,kayo:0,fade:1,gekko:0,tejo:1,sage:.5,cypher:.5,killjoy:0,chamber:0,deadlock:.5,vyse:1,veto:1,miks:0,hush:0},
+  // 日本出身
+  japan:{brimstone:0,viper:0,omen:0,astra:0,harbor:0,clove:0,jett:0,phoenix:0,reyna:0,raze:0,yoru:1,neon:0,iso:0,waylay:0,sova:0,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:0,cypher:0,killjoy:0,chamber:0,deadlock:0,vyse:0,veto:0,miks:0,hush:0},
+  // ロボット・機械
+  robot:{brimstone:0,viper:0,omen:0,astra:0,harbor:0,clove:0,jett:0,phoenix:0,reyna:0,raze:.5,yoru:0,neon:0,iso:0,waylay:0,sova:0,breach:0,skye:0,kayo:1,fade:0,gekko:0,tejo:0,sage:0,cypher:0,killjoy:.5,chamber:0,deadlock:0,vyse:0,veto:0,miks:0,hush:0},
+  // 毒・ダメージ床
+  poison:{brimstone:.5,viper:1,omen:0,astra:0,harbor:0,clove:0,jett:0,phoenix:.5,reyna:0,raze:1,yoru:0,neon:0,iso:0,waylay:0,sova:.5,breach:0,skye:0,kayo:.5,fade:0,gekko:0,tejo:1,sage:0,cypher:0,killjoy:.5,chamber:0,deadlock:0,vyse:0,veto:0,miks:0,hush:0},
+  // テレポート
+  teleport:{brimstone:0,viper:0,omen:1,astra:0,harbor:0,clove:0,jett:0,phoenix:0,reyna:0,raze:0,yoru:1,neon:0,iso:0,waylay:0,sova:0,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:0,cypher:0,killjoy:0,chamber:1,deadlock:0,vyse:0,veto:0,miks:0,hush:0},
+  // 武器を作る・変える
+  weapon:{brimstone:0,viper:0,omen:0,astra:0,harbor:0,clove:0,jett:1,phoenix:0,reyna:0,raze:1,yoru:0,neon:0,iso:0,waylay:0,sova:0,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:0,cypher:0,killjoy:0,chamber:1,deadlock:0,vyse:0,veto:0,miks:0,hush:0},
+  // 初期解放
+  starter:{brimstone:1,viper:0,omen:0,astra:0,harbor:0,clove:0,jett:1,phoenix:1,reyna:0,raze:0,yoru:0,neon:0,iso:0,waylay:0,sova:1,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:1,cypher:0,killjoy:0,chamber:0,deadlock:0,vyse:0,veto:0,miks:0,hush:0},
+  // 守り向き
+  defense:{brimstone:.5,viper:1,omen:.5,astra:.5,harbor:.5,clove:0,jett:0,phoenix:0,reyna:0,raze:0,yoru:0,neon:0,iso:0,waylay:0,sova:.5,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:1,cypher:1,killjoy:1,chamber:1,deadlock:1,vyse:1,veto:1,miks:0,hush:.5}
+};
+
+var QUESTIONS = [
+  {attr:"entry",text:"前に出てエントリーするのが得意ですか？"},
+  {attr:"smoke",text:"スモークを焚けますか？"},
+  {attr:"heal",text:"味方を回復・蘇生できますか？"},
+  {attr:"info",text:"敵の位置情報を取るのが得意ですか？"},
+  {attr:"trap",text:"設置物やトラップを置きますか？"},
+  {attr:"flash",text:"フラッシュ（目潰し）を使えますか？"},
+  {attr:"mobility",text:"ダッシュやジャンプなど移動スキルがありますか？"},
+  {attr:"female",text:"女性エージェントですか？"},
+  {attr:"buddy",text:"動物や相棒と一緒に戦いますか？"},
+  {attr:"wall",text:"壁を作れますか？"},
+  {attr:"stun",text:"敵をスタン・拘束できますか？"},
+  {attr:"japan",text:"日本出身ですか？"},
+  {attr:"robot",text:"ロボットや機械ですか？"},
+  {attr:"poison",text:"毒やダメージ床を使いますか？"},
+  {attr:"teleport",text:"テレポートできますか？"},
+  {attr:"weapon",text:"自分の武器を作ったり変えたりできますか？"},
+  {attr:"starter",text:"最初から解放されているエージェントですか？"},
+  {attr:"defense",text:"守り（ディフェンス）向きですか？"}
+];
+
+var CHOICES = [
+  {label:"はい",value:1},
+  {label:"たぶんそう・部分的にそう",value:.75},
+  {label:"わからない",value:null},
+  {label:"たぶん違う・部分的に違う",value:.25},
+  {label:"いいえ",value:0}
+];
+
+var scores, asked, qNum, guessed, finalAgent, finalQ;
+
+function $(id){return document.getElementById(id)}
+function imgSrc(id){return "assets/agent-portrait-"+id+".webp"}
+
+function buildGrid(el){
+  el.innerHTML="";
+  AGENTS.forEach(function(a){
+    var d=document.createElement("div");
+    d.className="cell"; d.id=el.id+"-"+a.id;
+    d.innerHTML='<img src="'+imgSrc(a.id)+'" alt="'+a.name+'" loading="lazy"><span class="nm">'+a.name+'</span>';
+    el.appendChild(d);
+  });
+}
+
+function reset(){
+  scores={}; AGENTS.forEach(function(a){scores[a.id]=0});
+  asked={}; qNum=0; guessed={}; finalAgent=null; finalQ=0;
+  buildGrid($("quizGrid"));
+  $("startScreen").classList.add("hidden");
+  $("resultScreen").classList.add("hidden");
+  $("guessScreen").classList.add("hidden");
+  $("quizScreen").classList.remove("hidden");
+  nextQuestion();
+}
+
+function aliveCount(){
+  var sorted=AGENTS.slice().sort(function(a,b){return scores[b.id]-scores[a.id]});
+  var top=scores[sorted[0].id];
+  return sorted.filter(function(a){return scores[a.id]>=top-1.5}).length;
+}
+
+function pickQuestion(){
+  var best=null,bestScore=-1;
+  QUESTIONS.forEach(function(q){
+    if(asked[q.attr])return;
+    var vals=AGENTS.map(function(a){return ATTRS[q.attr][a.id]});
+    var mean=vals.reduce(function(s,v){return s+v},0)/vals.length;
+    var variance=vals.reduce(function(s,v){return s+(v-mean)*(v-mean)},0)/vals.length;
+    /* 上位候補の中で割れる質問を優先 */
+    var sorted=AGENTS.slice().sort(function(a,b){return scores[b.id]-scores[a.id]}).slice(0,8);
+    var topVals=sorted.map(function(a){return ATTRS[q.attr][a.id]});
+    var topMean=topVals.reduce(function(s,v){return s+v},0)/topVals.length;
+    var topVar=topVals.reduce(function(s,v){return s+(v-topMean)*(v-topMean)},0)/topVals.length;
+    var score=topVar*2+variance;
+    if(score>bestScore){bestScore=score;best=q}
+  });
+  return best;
+}
+
+function topAgent(){
+  return AGENTS.slice().sort(function(a,b){return scores[b.id]-scores[a.id]})[0];
+}
+function margin(){
+  var s=AGENTS.slice().sort(function(a,b){return scores[b.id]-scores[a.id]});
+  return scores[s[0].id]-scores[s[1].id];
+}
+
+function nextQuestion(){
+  var q=pickQuestion();
+  if(!q||qNum>=18||(qNum>=6&&margin()>=2.5)){
+    showGuess(); return;
+  }
+  qNum++;
+  asked[q.attr]=true;
+  $("qCount").textContent="質問 "+qNum;
+  $("qText").textContent=q.text;
+  $("progressBar").style.width=Math.min(100,qNum/15*100)+"%";
+  $("candText").textContent="候補 約"+aliveCount()+"人";
+  var box=$("choices"); box.innerHTML="";
+  CHOICES.forEach(function(c){
+    var b=document.createElement("button");
+    b.className="choice"; b.type="button"; b.textContent=c.label;
+    b.addEventListener("click",function(){answer(q,c.value)});
+    box.appendChild(b);
+  });
+  updateGrid();
+}
+
+function answer(q,value){
+  if(value!==null){
+    AGENTS.forEach(function(a){
+      var diff=Math.abs(ATTRS[q.attr][a.id]-value);
+      scores[a.id]+= (1-diff*2);
+    });
+  }
+  nextQuestion();
+}
+
+function updateGrid(){
+  var sorted=AGENTS.slice().sort(function(a,b){return scores[b.id]-scores[a.id]});
+  var top=scores[sorted[0].id];
+  AGENTS.forEach(function(a){
+    var cell=$("quizGrid-"+a.id);
+    if(cell) cell.classList.toggle("out", scores[a.id]<top-2);
+  });
+}
+
+function showGuess(){
+  var a=topAgent();
+  if(guessed[a.id]){
+    var sorted=AGENTS.slice().sort(function(x,y){return scores[y.id]-scores[x.id]});
+    a=sorted.find(function(x){return !guessed[x.id]})||a;
+  }
+  guessed[a.id]=true;
+  finalAgent=a; finalQ=qNum;
+  $("quizScreen").classList.add("hidden");
+  $("guessScreen").classList.remove("hidden");
+  $("guessImg").src=imgSrc(a.id);
+  $("guessImg").alt=a.name;
+  $("guessName").textContent=a.name;
+  $("guessSub").textContent=a.role+" ／ "+qNum+"問目で推測";
+}
+
+function showResult(){
+  $("guessScreen").classList.add("hidden");
+  $("resultScreen").classList.remove("hidden");
+  $("resultImg").src=imgSrc(finalAgent.id);
+  $("resultImg").alt=finalAgent.name;
+  $("resultName").textContent=finalAgent.name;
+  $("resultSub").textContent=finalQ+"問で当てました！";
+}
+
+$("startBtn").addEventListener("click",reset);
+$("againBtn").addEventListener("click",reset);
+$("guessYes").addEventListener("click",showResult);
+$("guessNo").addEventListener("click",function(){
+  scores[finalAgent.id]-=3;
+  $("guessScreen").classList.add("hidden");
+  $("quizScreen").classList.remove("hidden");
+  if(qNum>=18||!pickQuestion()){ showGuess(); }
+  else nextQuestion();
+});
+$("shareX").addEventListener("click",function(){
+  var text="メインエージェント当てで「"+finalAgent.name+"」を"+finalQ+"問で当てられた！\nhttps://manalab-jp.github.io/manalab-site/agent-akinator.html\n#VALORANT #ManaLabエージェント当て";
+  window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(text),"_blank");
+});
+
+buildGrid($("startGrid"));
+</script>
+</body>
+</html>
