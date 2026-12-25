@@ -1199,28 +1199,12 @@ header.top{flex-wrap:wrap}
 
         <div class="ad-slot" aria-label="広告">
           <div class="ad-label">広告</div>
-          <div class="ad-frame" id="adFrameResult"></div>
+          <div class="ad-frame">
+            <!-- admax -->
+            <script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script>
+            <!-- admax -->
+          </div>
         </div>
-        <script>
-        (function(){
-          var AD_SRC = "https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd";
-          var lastLoad = 0;
-          function loadAd(){
-            var frame = document.getElementById("adFrameResult");
-            if(!frame) return;
-            frame.innerHTML = "";
-            var sc = document.createElement("script");
-            sc.src = AD_SRC;
-            frame.appendChild(sc);
-            lastLoad = Date.now();
-          }
-          loadAd();
-          window.refreshResultAd = function(){
-            if(Date.now() - lastLoad < 30000) return;
-            loadAd();
-          };
-        })();
-        </script>
 
         <section class="history" id="history" hidden>
           <h2>これまでのチーム</h2>
@@ -2580,7 +2564,6 @@ downloadShareImage();
 /* ===== Wiring ===== */
 var drawBtn = document.getElementById("drawBtn");
 function doDraw() {
-if (typeof window.refreshResultAd === "function") window.refreshResultAd();
 if (typeof cancelAuto === "function") cancelAuto(true);
 initAudio();
 drawBtn.disabled = true;
