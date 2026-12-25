@@ -74,7 +74,8 @@ footer{margin-top:32px;color:var(--muted);font-size:12px;line-height:1.7;text-al
       <span class="badge">30分の1を、質問だけで</span>
       <h1>あなたのメイン<br>エージェント、<span class="hl">当てます</span>。</h1>
       <p class="lead">全30エージェントの中から、質問に答えるだけであなたのメインを当てます。思い浮かべたら、はじめてください。</p>
-      <button class="start-btn" id="startBtn" type="button">はじめる</button>
+      <button class="start-btn" id="startBtn" type="button">当ててもらう</button>
+      <button class="btn-ghost" id="startReverseBtn" type="button" style="width:100%;margin-top:10px">自分で当てる（逆モード）</button>
     </div>
     <div class="grid" id="startGrid"></div>
   </section>
@@ -89,6 +90,25 @@ footer{margin-top:32px;color:var(--muted);font-size:12px;line-height:1.7;text-al
       <button class="back-btn" id="undoBtn" type="button">ひとつ戻る</button>
     </div>
     <div class="grid" id="quizGrid"></div>
+  </section>
+
+  <section id="reverseScreen" class="hidden">
+    <div class="card">
+      <p class="qcount" id="revCount">質問 0 / 15</p>
+      <div class="mascot-row"><img class="mascot-img" id="revMascot" alt="当て役"><div class="bubble" id="revBubble">誰を思い浮かべてるか、当ててみて！</div></div>
+      <div id="revQuestions" class="choices"></div>
+      <p class="candidates" id="revCand" style="margin-top:14px"></p>
+      <button class="start-btn" id="revGuessBtn" type="button" style="margin-top:14px">推測する</button>
+    </div>
+    <div class="grid" id="revGrid"></div>
+  </section>
+
+  <section id="revGuessScreen" class="hidden">
+    <div class="card">
+      <p class="result-q">どのエージェントだと思う？</p>
+      <div class="grid" id="revGuessGrid" style="margin-top:0"></div>
+      <button class="btn-ghost" id="revBackBtn" type="button" style="width:100%;margin-top:16px">戻る</button>
+    </div>
   </section>
 
   <section id="guessScreen" class="hidden">
@@ -203,24 +223,24 @@ var ATTRS = {
 };
 
 var QUESTIONS = [
-  {attr:"entry",text:"前に出てエントリーするのが得意ですか？"},
-  {attr:"smoke",text:"スモークを焚けますか？"},
-  {attr:"heal",text:"味方を回復・蘇生できますか？"},
-  {attr:"info",text:"敵の位置情報を取るのが得意ですか？"},
-  {attr:"trap",text:"設置物やトラップを置きますか？"},
-  {attr:"flash",text:"フラッシュ（目潰し）を使えますか？"},
-  {attr:"mobility",text:"ダッシュやジャンプなど移動スキルがありますか？"},
+  {attr:"entry",text:"味方より前に出ることが多いですか？"},
+  {attr:"smoke",text:"敵の視界を遮るのが得意ですか？"},
+  {attr:"heal",text:"味方を助けるスキルがありますか？"},
+  {attr:"info",text:"敵がどこにいるか探るのが得意ですか？"},
+  {attr:"trap",text:"ラウンド開始直後に何か置きますか？"},
+  {attr:"flash",text:"敵の目を潰すスキルがありますか？"},
+  {attr:"mobility",text:"素早く移動するスキルがありますか？"},
   {attr:"female",text:"女性エージェントですか？"},
-  {attr:"buddy",text:"動物や相棒と一緒に戦いますか？"},
-  {attr:"wall",text:"壁を作れますか？"},
-  {attr:"stun",text:"敵をスタン・拘束できますか？"},
+  {attr:"buddy",text:"相棒と一緒に戦いますか？"},
+  {attr:"wall",text:"壁や障害物を作れますか？"},
+  {attr:"stun",text:"敵の動きを止めるスキルがありますか？"},
   {attr:"japan",text:"日本出身ですか？"},
   {attr:"robot",text:"ロボットや機械ですか？"},
-  {attr:"poison",text:"毒やダメージ床を使いますか？"},
-  {attr:"teleport",text:"テレポートできますか？"},
-  {attr:"weapon",text:"自分の武器を作ったり変えたりできますか？"},
-  {attr:"starter",text:"最初から解放されているエージェントですか？"},
-  {attr:"defense",text:"守り（ディフェンス）向きですか？"}
+  {attr:"poison",text:"地面にダメージを与えるスキルがありますか？"},
+  {attr:"teleport",text:"瞬間移動できますか？"},
+  {attr:"weapon",text:"武器を生み出すスキルがありますか？"},
+  {attr:"starter",text:"最初から使えるエージェントですか？"},
+  {attr:"defense",text:"守りのラウンドで輝きますか？"}
 ];
 
 var CHOICES = [
@@ -400,6 +420,89 @@ function setMascot(id,mood){
   el.src=SPRAYS[map[mascot][mood]||map[mascot].main];
 }
 mascot="bear"; setMascot("startMascot","main");
+/* 逆モード */
+var revTarget, revAsked, revQ, revScores;
+function startReverse(){
+  revTarget=AGENTS[Math.floor(Math.random()*AGENTS.length)];
+  revAsked={}; revQ=0; revScores={};
+  AGENTS.forEach(function(a){revScores[a.id]=0});
+  mascot=["bear","dan","bunny","bruno","wingman"][Math.floor(Math.random()*5)];
+  setMascot("revMascot","main");
+  $("startScreen").classList.add("hidden");
+  $("resultScreen").classList.add("hidden");
+  $("reverseScreen").classList.remove("hidden");
+  buildGrid($("revGrid"));
+  renderRevQuestions();
+}
+function revAlive(){
+  var sorted=AGENTS.slice().sort(function(a,b){return revScores[b.id]-revScores[a.id]});
+  var top=revScores[sorted[0].id];
+  return sorted.filter(function(a){return revScores[a.id]>=top-1.5}).length;
+}
+function renderRevQuestions(){
+  $("revCount").textContent="質問 "+revQ+" / 15";
+  $("revCand").textContent="のこり候補 約"+revAlive()+"人";
+  var box=$("revQuestions"); box.innerHTML="";
+  QUESTIONS.forEach(function(q){
+    if(revAsked[q.attr])return;
+    var b=document.createElement("button");
+    b.className="choice"; b.type="button"; b.textContent=q.text;
+    b.addEventListener("click",function(){revAnswer(q)});
+    box.appendChild(b);
+  });
+  var sorted=AGENTS.slice().sort(function(a,b){return revScores[b.id]-revScores[a.id]});
+  var top=revScores[sorted[0].id];
+  AGENTS.forEach(function(a){
+    var cell=$("revGrid-"+a.id);
+    if(cell)cell.classList.toggle("out",revScores[a.id]<top-2);
+  });
+}
+function revAnswer(q){
+  revAsked[q.attr]=true; revQ++;
+  var v=ATTRS[q.attr][revTarget.id];
+  var ans = v>=0.75 ? "はい！" : v>=0.4 ? "部分的にそう" : v>=0.15 ? "たぶん違う" : "いいえ";
+  $("revBubble").textContent=ans;
+  setMascot("revMascot", v>=0.75?"win":v<=0.15?"lose":"think");
+  AGENTS.forEach(function(a){
+    var diff=Math.abs(ATTRS[q.attr][a.id]-v);
+    revScores[a.id]+=(1-diff*2);
+  });
+  if(revQ>=15){ showRevGuess(); return; }
+  renderRevQuestions();
+}
+function showRevGuess(){
+  $("reverseScreen").classList.add("hidden");
+  $("revGuessScreen").classList.remove("hidden");
+  var box=$("revGuessGrid"); box.innerHTML="";
+  AGENTS.forEach(function(a){
+    var d=document.createElement("div");
+    d.className="cell"; d.style.cursor="pointer";
+    d.innerHTML='<img src="'+imgSrc(a.id)+'" alt="'+a.name+'"><span class="nm">'+a.name+'</span>';
+    d.addEventListener("click",function(){revGuess(a)});
+    box.appendChild(d);
+  });
+}
+function revGuess(a){
+  finalAgent=revTarget; finalQ=revQ;
+  $("revGuessScreen").classList.add("hidden");
+  $("resultScreen").classList.remove("hidden");
+  $("resultImg").src=imgSrc(revTarget.id);
+  $("resultImg").alt=revTarget.name;
+  $("resultName").textContent=revTarget.name;
+  if(a.id===revTarget.id){
+    $("resultSub").textContent=revQ+"問で当てた！";
+    $("resultTitle").textContent=revQ<=5?"天才推理":revQ<=8?"鋭い読み":revQ<=12?"粘り勝ち":"ギリギリセーフ";
+  }else{
+    $("resultSub").textContent="残念…正解は"+revTarget.name+"でした（"+revQ+"問）";
+    $("resultTitle").textContent="惜しい！";
+  }
+}
+$("startReverseBtn").addEventListener("click",startReverse);
+$("revGuessBtn").addEventListener("click",showRevGuess);
+$("revBackBtn").addEventListener("click",function(){
+  $("revGuessScreen").classList.add("hidden");
+  $("reverseScreen").classList.remove("hidden");
+});
 buildGrid($("startGrid"));
 </script>
 </body>
