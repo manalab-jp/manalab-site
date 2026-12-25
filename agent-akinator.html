@@ -7,44 +7,49 @@
 <meta name="description" content="質問に答えるだけで、あなたのメインエージェントを当てます。全30エージェントから何問で当てられる？">
 <style>
 :root{
-  --bg:#0f1923; --surface:#1a2733; --surface2:#22303d; --text:#ece8e1; --muted:#9fb0bd;
-  --accent:#ff4655; --accent-dark:#d63a47; --border:#2c3d4d; --gold:#f5c518;
+  --bg:#f7f1e5; --card:#ffffff; --text:#2b2118; --muted:#8a7a68;
+  --accent:#b5502a; --accent-dark:#96421f; --border:#e8dcc8; --navy:#1e3a5f;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;min-height:100vh}
-.wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
-.brand{font-weight:800;font-size:18px;letter-spacing:.02em}
+body{background:var(--bg);color:var(--text);font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:24px 16px 40px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.brand{font-weight:800;font-size:16px;color:var(--muted)}
 .brand span{color:var(--accent)}
-.back{color:var(--muted);text-decoration:none;font-size:13px;border:1px solid var(--border);padding:6px 12px;border-radius:999px}
-h1{font-size:28px;line-height:1.35;margin-bottom:8px}
-.lead{color:var(--muted);font-size:15px;line-height:1.7;margin-bottom:24px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}
-.qcount{font-size:13px;color:var(--muted);margin-bottom:8px}
-.qtext{font-size:21px;font-weight:700;line-height:1.5;margin-bottom:20px;min-height:63px}
+.back{color:var(--muted);text-decoration:none;font-size:13px;border:1px solid var(--border);padding:6px 12px;border-radius:999px;background:var(--card)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px 24px;box-shadow:0 4px 24px rgba(90,60,30,.08)}
+.badge{display:inline-block;background:#f3e3d3;color:var(--accent);font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;margin-bottom:14px}
+h1{font-size:30px;line-height:1.4;margin-bottom:10px;font-weight:800}
+h1 .hl{color:var(--accent)}
+.lead{color:var(--muted);font-size:15px;line-height:1.8;margin-bottom:24px}
+.qcount{font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:700}
+.qtext{font-size:22px;font-weight:800;line-height:1.5;margin-bottom:20px;min-height:66px}
 .choices{display:grid;gap:10px}
-.choice{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:16px;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.choice{background:#fff;color:var(--text);border:2px solid var(--border);border-radius:14px;padding:15px 16px;font-size:16px;font-weight:700;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;font-family:inherit}
 .choice:hover{border-color:var(--accent)}
-.choice:active{background:#2a3d4e}
-.progress{height:6px;background:var(--surface2);border-radius:999px;margin:18px 0 6px;overflow:hidden}
+.choice:active{background:#faf3e8}
+.choice.main{background:var(--navy);color:#fff;border-color:var(--navy)}
+.choice.main:hover{background:#162c47}
+.progress{height:8px;background:#f0e6d6;border-radius:999px;margin:20px 0 8px;overflow:hidden}
 .progress-bar{height:100%;background:var(--accent);border-radius:999px;transition:width .3s;width:0%}
-.candidates{font-size:13px;color:var(--muted);text-align:right}
-.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:20px}
-.cell{aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--surface2);position:relative;transition:opacity .4s,filter .4s}
+.candidates{font-size:14px;color:var(--accent);text-align:center;font-weight:800}
+.back-btn{display:block;margin:14px auto 0;background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;text-decoration:underline;font-family:inherit}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:18px}
+.cell{aspect-ratio:1;border-radius:10px;overflow:hidden;background:#efe6d8;position:relative;transition:opacity .4s,filter .4s,transform .4s}
 .cell img{width:100%;height:100%;object-fit:cover;display:block}
-.cell.out{opacity:.15;filter:grayscale(1)}
-.cell .nm{position:absolute;left:0;right:0;bottom:0;font-size:9px;text-align:center;background:rgba(15,25,35,.75);padding:2px 0}
-.start-btn{display:block;width:100%;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:16px;font-size:17px;font-weight:700;cursor:pointer}
-.start-btn:hover{background:var(--accent-dark)}
-.result-img{width:180px;height:180px;object-fit:cover;border-radius:16px;display:block;margin:0 auto 16px;border:2px solid var(--accent)}
-.result-name{font-size:32px;font-weight:800;text-align:center}
+.cell.out{opacity:.12;filter:grayscale(1);transform:scale(.92)}
+.cell .nm{position:absolute;left:0;right:0;bottom:0;font-size:9px;text-align:center;background:rgba(43,33,24,.72);color:#fff;padding:2px 0}
+.start-btn{display:block;width:100%;background:#2b2118;color:#fff;border:none;border-radius:14px;padding:17px;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}
+.start-btn:hover{background:#453626}
+.result-img{width:190px;height:190px;object-fit:cover;border-radius:18px;display:block;margin:0 auto 16px;border:3px solid var(--accent)}
+.result-name{font-size:34px;font-weight:800;text-align:center}
 .result-sub{text-align:center;color:var(--muted);margin:6px 0 20px;font-size:15px}
-.result-q{text-align:center;font-size:17px;margin-bottom:20px}
+.result-q{text-align:center;font-size:17px;margin-bottom:20px;font-weight:700}
 .result-btns{display:grid;gap:10px}
-.btn-x{background:#000;color:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer}
-.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);border-radius:12px;padding:14px;font-size:15px;cursor:pointer}
+.btn-x{background:#000;color:#fff;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+.btn-ghost{background:#fff;color:var(--text);border:2px solid var(--border);border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
 .ad-slot{margin:28px auto 8px;text-align:center}
-.ad-label{font-size:10px;color:#8a93a6;margin:0 0 6px;letter-spacing:.12em}
+.ad-label{font-size:10px;color:#b3a48f;margin:0 0 6px;letter-spacing:.12em}
 .hidden{display:none}
 footer{margin-top:32px;color:var(--muted);font-size:12px;line-height:1.7;text-align:center}
 @media (prefers-reduced-motion:reduce){.cell,.progress-bar{transition:none}}
@@ -58,9 +63,12 @@ footer{margin-top:32px;color:var(--muted);font-size:12px;line-height:1.7;text-al
   </div>
 
   <section id="startScreen">
-    <h1>あなたのメインエージェント、当てます</h1>
-    <p class="lead">全30エージェントの中から、質問に答えるだけであなたのメインを当てます。何問で当てられるか試してみて。</p>
-    <button class="start-btn" id="startBtn" type="button">はじめる</button>
+    <div class="card">
+      <span class="badge">30分の1を、質問だけで</span>
+      <h1>あなたのメイン<br>エージェント、<span class="hl">当てます</span>。</h1>
+      <p class="lead">全30エージェントの中から、質問に答えるだけであなたのメインを当てます。思い浮かべたら、はじめてください。</p>
+      <button class="start-btn" id="startBtn" type="button">はじめる</button>
+    </div>
     <div class="grid" id="startGrid"></div>
   </section>
 
@@ -71,6 +79,7 @@ footer{margin-top:32px;color:var(--muted);font-size:12px;line-height:1.7;text-al
       <div class="choices" id="choices"></div>
       <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
       <p class="candidates" id="candText"></p>
+      <button class="back-btn" id="undoBtn" type="button">ひとつ戻る</button>
     </div>
     <div class="grid" id="quizGrid"></div>
   </section>
@@ -213,7 +222,7 @@ var CHOICES = [
   {label:"いいえ",value:0}
 ];
 
-var scores, asked, qNum, guessed, finalAgent, finalQ;
+var scores, asked, qNum, guessed, finalAgent, finalQ, history;
 
 function $(id){return document.getElementById(id)}
 function imgSrc(id){return "assets/agent-portrait-"+id+".webp"}
@@ -230,7 +239,7 @@ function buildGrid(el){
 
 function reset(){
   scores={}; AGENTS.forEach(function(a){scores[a.id]=0});
-  asked={}; qNum=0; guessed={}; finalAgent=null; finalQ=0;
+  asked={}; qNum=0; guessed={}; finalAgent=null; finalQ=0; history=[];
   buildGrid($("quizGrid"));
   $("startScreen").classList.add("hidden");
   $("resultScreen").classList.add("hidden");
@@ -273,7 +282,7 @@ function margin(){
 
 function nextQuestion(){
   var q=pickQuestion();
-  if(!q||qNum>=18||(qNum>=6&&margin()>=2.5)){
+  if(!q||qNum>=18||(qNum>=5&&margin()>=1.8)){
     showGuess(); return;
   }
   qNum++;
@@ -281,7 +290,7 @@ function nextQuestion(){
   $("qCount").textContent="質問 "+qNum;
   $("qText").textContent=q.text;
   $("progressBar").style.width=Math.min(100,qNum/15*100)+"%";
-  $("candText").textContent="候補 約"+aliveCount()+"人";
+  $("candText").textContent="のこり 約"+aliveCount()+"人";
   var box=$("choices"); box.innerHTML="";
   CHOICES.forEach(function(c){
     var b=document.createElement("button");
@@ -293,6 +302,7 @@ function nextQuestion(){
 }
 
 function answer(q,value){
+  history.push({attr:q.attr,value:value,scores:Object.assign({},scores),qNum:qNum});
   if(value!==null){
     AGENTS.forEach(function(a){
       var diff=Math.abs(ATTRS[q.attr][a.id]-value);
@@ -336,6 +346,14 @@ function showResult(){
   $("resultSub").textContent=finalQ+"問で当てました！";
 }
 
+$("undoBtn").addEventListener("click",function(){
+  var h=history.pop();
+  if(!h)return;
+  delete asked[h.attr];
+  scores=h.scores;
+  qNum=h.qNum-1;
+  nextQuestion();
+});
 $("startBtn").addEventListener("click",reset);
 $("againBtn").addEventListener("click",reset);
 $("guessYes").addEventListener("click",showResult);
