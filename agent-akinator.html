@@ -222,7 +222,7 @@ var CHOICES = [
   {label:"いいえ",value:0}
 ];
 
-var scores, asked, qNum, guessed, finalAgent, finalQ, history;
+var scores, asked, qNum, guessed, finalAgent, finalQ, historyArr;
 
 function $(id){return document.getElementById(id)}
 function imgSrc(id){return "assets/agent-portrait-"+id+".webp"}
@@ -239,7 +239,7 @@ function buildGrid(el){
 
 function reset(){
   scores={}; AGENTS.forEach(function(a){scores[a.id]=0});
-  asked={}; qNum=0; guessed={}; finalAgent=null; finalQ=0; history=[];
+  asked={}; qNum=0; guessed={}; finalAgent=null; finalQ=0; historyArr=[];
   buildGrid($("quizGrid"));
   $("startScreen").classList.add("hidden");
   $("resultScreen").classList.add("hidden");
@@ -302,7 +302,7 @@ function nextQuestion(){
 }
 
 function answer(q,value){
-  history.push({attr:q.attr,value:value,scores:Object.assign({},scores),qNum:qNum});
+  historyArr.push({attr:q.attr,value:value,scores:Object.assign({},scores),qNum:qNum});
   if(value!==null){
     AGENTS.forEach(function(a){
       var diff=Math.abs(ATTRS[q.attr][a.id]-value);
@@ -347,7 +347,7 @@ function showResult(){
 }
 
 $("undoBtn").addEventListener("click",function(){
-  var h=history.pop();
+  var h=historyArr.pop();
   if(!h)return;
   delete asked[h.attr];
   scores=h.scores;
