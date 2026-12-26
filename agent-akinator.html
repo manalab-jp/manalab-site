@@ -320,24 +320,27 @@ var ATTRS = {
   defense:{brimstone:.5,viper:1,omen:.5,astra:.5,harbor:.5,clove:0,jett:0,phoenix:0,reyna:0,raze:0,yoru:0,neon:0,iso:0,waylay:0,sova:.5,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:1,cypher:1,killjoy:1,chamber:1,deadlock:1,vyse:1,veto:1,miks:0,hush:.5}
 };
 
+/* cat: 質問カテゴリ（同じカテゴリの連続を避ける）
+   direct: 直接的・決定的な質問。序盤には出さず、中盤以降か候補が絞れてから出す
+   alt: 言い回しのバリエーション（毎回同じ聞き方にならないように） */
 var QUESTIONS = [
-  {attr:"entry",text:"味方より前に出ることが多いですか？"},
-  {attr:"smoke",text:"敵の視界を遮るのが得意ですか？"},
-  {attr:"heal",text:"味方を助けるスキルがありますか？"},
-  {attr:"info",text:"敵がどこにいるか探るのが得意ですか？"},
-  {attr:"trap",text:"ラウンド開始直後に何か置きますか？"},
-  {attr:"flash",text:"敵の目を潰すスキルがありますか？"},
-  {attr:"mobility",text:"素早く移動するスキルがありますか？"},
-  {attr:"female",text:"女性エージェントですか？"},
-  {attr:"buddy",text:"相棒と一緒に戦いますか？"},
-  {attr:"wall",text:"壁や障害物を作れますか？"},
-  {attr:"stun",text:"敵の動きを止めるスキルがありますか？"},
-  {attr:"robot",text:"ロボットや機械ですか？"},
-  {attr:"poison",text:"地面にダメージを与えるスキルがありますか？"},
-  {attr:"teleport",text:"瞬間移動できますか？"},
-  {attr:"weapon",text:"武器を生み出すスキルがありますか？"},
-  {attr:"starter",text:"最初から使えるエージェントですか？"},
-  {attr:"defense",text:"守りのラウンドで輝きますか？"}
+  {attr:"entry",cat:"style",text:"味方より前に出ることが多いですか？",alt:["自分から先にサイトへ入りたいタイプですか？","一番に撃ち合いに行きがちですか？"]},
+  {attr:"smoke",cat:"ability",text:"敵の視界を遮るのが得意ですか？",alt:["スモークや壁で敵の目を塞ぐのが得意ですか？"]},
+  {attr:"heal",cat:"ability",text:"味方を助けるスキルがありますか？",alt:["味方を回復したり、助けたりできますか？"]},
+  {attr:"info",cat:"ability",text:"敵がどこにいるか探るのが得意ですか？",alt:["敵の位置が分かると安心するタイプですか？"]},
+  {attr:"trap",cat:"style",text:"ラウンド開始直後に何か置きますか？",alt:["仕掛けを置いて、敵が来るのを待つのが得意ですか？"]},
+  {attr:"flash",cat:"ability",text:"敵の目を潰すスキルがありますか？",alt:["フラッシュで敵をまぶしくできますか？"]},
+  {attr:"mobility",cat:"ability",text:"素早く移動するスキルがありますか？",alt:["素早く動いて敵を翻弄するのが得意ですか？"]},
+  {attr:"female",cat:"look",direct:4,text:"女性エージェントですか？"},
+  {attr:"buddy",cat:"ability",direct:3,text:"相棒と一緒に戦いますか？"},
+  {attr:"wall",cat:"ability",text:"壁や障害物を作れますか？",alt:["壁を作って敵の進路を塞げますか？"]},
+  {attr:"stun",cat:"ability",text:"敵の動きを止めるスキルがありますか？",alt:["敵を止めたり、拘束したりできますか？"]},
+  {attr:"robot",cat:"look",direct:3,text:"ロボットや機械ですか？"},
+  {attr:"poison",cat:"ability",text:"地面にダメージを与えるスキルがありますか？",alt:["地面にダメージエリアを置けますか？"]},
+  {attr:"teleport",cat:"ability",direct:3,text:"瞬間移動できますか？"},
+  {attr:"weapon",cat:"ability",direct:3,text:"武器を生み出すスキルがありますか？"},
+  {attr:"starter",cat:"meta",direct:4,text:"最初から使えるエージェントですか？"},
+  {attr:"defense",cat:"style",text:"守りのラウンドで輝きますか？",alt:["設置後の守りや、時間を稼ぐのが得意ですか？"]}
 ];
 
 /* 出身地（公式バイオで公表されているもののみ。不明は不明のまま）
@@ -427,6 +430,7 @@ var AGENT_LINES={
 };
 var scores, asked, qNum, guessed, finalAgent, finalQ, historyArr, mascot, justMissed, finalMode="n";
 var answersArr, dampenedAttrs, guessPenalties;
+var aliveHistory=[], pendingReaction="";
 var missCount=0, finalTitle="", confidenceAtGuess=0, pendingDelta=0, surrendered=false, guessReacting=false, lastMode="n";
 var revAnswersArr=[];
 
@@ -522,7 +526,8 @@ function renderQuizStatus(delta){
   $("deltaText").textContent=delta>0?"−"+delta+"人！":"";
   $("confText").textContent=conf+"%";
   $("progressBar").style.width=conf+"%";
-  $("tauntText").textContent=alive<=2?"あと少しでバレるよ…":alive<=5?"そろそろ分かるかも…":conf>=72?"かなり絞れてきた！":qNum>=10?"なかなか手強い…":"候補を絞っているよ";
+  $("tauntText").textContent=pendingReaction||(alive<=2?"あと少しでバレるよ…":alive<=5?"そろそろ分かるかも…":conf>=72?"かなり絞れてきた！":qNum>=10?"なかなか手強い…":"候補を絞っているよ");
+  pendingReaction="";
   var sorted=AGENTS.slice().sort(function(a,b){return scores[b.id]-scores[a.id]});
   var top=scores[sorted[0].id];
   AGENTS.forEach(function(a){
@@ -539,8 +544,16 @@ function decisiveAnswers(agent,answers,scoreMap){
     var w=attrWeight(ans.attr,ans.value);
     if(scoreMap===scores&&dampenedAttrs[ans.attr]!=null)w*=dampenedAttrs[ans.attr];
     var diff=Math.abs(ATTRS[ans.attr][agent.id]-ans.value);
-    return {text:q?q.text:ans.attr,value:ans.value,contrib:(1-diff*2)*w};
+    return {text:ans.text||(q?q.text:ans.attr),value:ans.value,contrib:(1-diff*2)*w};
   }).filter(function(x){return x.contrib>0}).sort(function(a,b){return b.contrib-a.contrib}).slice(0,3);
+}
+function patternTitle(answers,misses){
+  var unknown=answers.filter(function(a){return a.value===null}).length;
+  var maybe=answers.filter(function(a){return a.value===.75||a.value===.25}).length;
+  if(misses>=1)return "フェイント成功！ 一度は当て役を外させた";
+  if(unknown>=3)return "秘密主義 「わからない」で煙に巻いた";
+  if(maybe>=4)return "曖昧マスター たぶん回答で翻弄した";
+  return "";
 }
 function renderResultDetails(agent,answers,scoreMap,conf,misses){
   var decisive=decisiveAnswers(agent,answers,scoreMap);
@@ -550,9 +563,14 @@ function renderResultDetails(agent,answers,scoreMap,conf,misses){
   if(decisive.length){
     decisive.forEach(function(d){html+="<li>"+d.text+" → "+answerLabel(d.value)+"</li>"});
   }else html+="<li>決め手になる回答は記録されていません</li>";
-  html+="</ul><h3>次点候補</h3><div class='next-candidates'>";
+  if(aliveHistory.length>1&&scoreMap===scores){
+    var emoji=answers.map(function(ans){return ans.value===1?"🟢":ans.value===.75?"🟡":ans.value===null?"⚪":ans.value===.25?"🟠":"🔴"}).join("");
+    html+="</ul><h3>候補の推移</h3><ul><li>"+aliveHistory.join(" → ")+"</li><li>回答パターン "+emoji+"</li></ul><h3>次点候補</h3><div class='next-candidates'>";
+  }else html+="</ul><h3>次点候補</h3><div class='next-candidates'>";
   sorted.forEach(function(a){html+="<figure><img src='"+imgSrc(a.id)+"' alt=''><figcaption>"+a.name+"</figcaption></figure>"});
   html+="</div><div class='detail-meta'><div>確信度<b>"+conf+"%</b></div><div>外れた推測<b>"+misses+"回</b></div></div>";
+  var pt=patternTitle(answers,misses);
+  if(pt)html+="<p style='text-align:center;margin-top:10px;font-weight:800'>"+pt+"</p>";
   $("resultDetails").innerHTML=html;
 }
 function launchConfetti(){
@@ -620,6 +638,7 @@ function reset(){
   answersArr=[]; dampenedAttrs={};
   asked={}; qNum=0; guessed={}; justMissed=false; finalAgent=null; finalQ=0; historyArr=[];
   missCount=0; finalTitle=""; confidenceAtGuess=0; pendingDelta=0; surrendered=false; guessReacting=false; lastMode="n";
+  aliveHistory=[30]; pendingReaction="";
   mascot = ["bear","dan","bunny","bruno","wingman"][Math.floor(Math.random()*5)];
   recordMascotEncounter();
   setMascot("quizMascot","main");
@@ -641,9 +660,13 @@ function aliveCount(){
 }
 
 function pickQuestion(){
-  var best=null,bestScore=-1;
+  var best=null,bestScore=-1,cands=[];
+  var lastQ=answersArr.length?QUESTIONS.filter(function(x){return x.attr===answersArr[answersArr.length-1].attr})[0]:null;
   QUESTIONS.forEach(function(q){
     if(asked[q.attr]||q.origin)return;
+    /* 性別・ロボット等の直接的な質問は序盤に出さない。
+       候補が絞れていても、最低限の質問数を経てから仕留めとして出す。 */
+    if(q.direct&&qNum<q.direct)return;
     var vals=AGENTS.map(function(a){return ATTRS[q.attr][a.id]});
     var mean=vals.reduce(function(s,v){return s+v},0)/vals.length;
     var variance=vals.reduce(function(s,v){return s+(v-mean)*(v-mean)},0)/vals.length;
@@ -653,8 +676,17 @@ function pickQuestion(){
     var topMean=topVals.reduce(function(s,v){return s+v},0)/topVals.length;
     var topVar=topVals.reduce(function(s,v){return s+(v-topMean)*(v-topMean)},0)/topVals.length;
     var score=topVar*2+variance;
+    /* 同じカテゴリの質問が連続すると単調になるので少し割り引く */
+    if(lastQ&&q.cat&&lastQ.cat===q.cat)score*=0.82;
+    cands.push({q:q,score:score});
     if(score>bestScore){bestScore=score;best=q}
   });
+  /* 毎回まったく同じ順番にならないよう、ほぼ互角の質問からランダムに選ぶ。
+     ただし情報量が大きく落ちる質問は選ばない。 */
+  if(cands.length>1&&bestScore>0){
+    var near=cands.filter(function(c){return c.score>=bestScore*(qNum<2?0.72:0.85)});
+    if(near.length>1)best=near[Math.floor(Math.random()*near.length)].q;
+  }
   /* 出身地質問は序盤には聞かない。日本出身のように1人しかいない国は
      聞いた時点で確定してしまうため、候補が絞れてから「決定づける」ために使う。
      ここでは、通常質問が尽きた場合と、終盤に上位候補が出身地で割れる場合だけ出す。
@@ -704,9 +736,11 @@ function nextQuestion(){
   var q=d.q;
   qNum++;
   asked[q.attr]=true;
-  $("qCount").textContent="質問 "+qNum;
-  setMascot("quizMascot", qNum>=8?"think":"main");
-  $("qText").textContent=q.text;
+  q.displayText=(q.alt&&Math.random()<0.5)?q.alt[Math.floor(Math.random()*q.alt.length)]:q.text;
+  $("qCount").textContent=q.origin?"最終確認（質問 "+qNum+"）":"質問 "+qNum;
+  if(q.origin&&!pendingReaction)pendingReaction="ここが決め手になるかも…";
+  setMascot("quizMascot", (qNum>=8||aliveCount()<=5)?"think":"main");
+  $("qText").textContent=q.displayText;
   renderQuizStatus(pendingDelta); pendingDelta=0;
   var box=$("choices"); box.innerHTML="";
   CHOICES.forEach(function(c){
@@ -718,14 +752,33 @@ function nextQuestion(){
   updateGrid();
 }
 
+function reactionLine(q,value,delta){
+  var tail=answersArr.slice(-3);
+  var unknownStreak=0,maybeStreak=0;
+  for(var i=answersArr.length-1;i>=0;i--){
+    if(answersArr[i].value===null)unknownStreak++;else break;
+  }
+  for(var j=answersArr.length-1;j>=0;j--){
+    if(answersArr[j].value===.75||answersArr[j].value===.25)maybeStreak++;else break;
+  }
+  if(unknownStreak>=2)return "ねえ、少しはヒントちょうだい？";
+  if(maybeStreak>=3)return "曖昧だなあ…でも、それもヒント";
+  if(value===1&&attrWeight(q.attr,value)>=4)return "その答え、決め手かも…！";
+  if(delta>=8)return "おっと、一気に絞れた！";
+  if(aliveCount()<=3)return "あと少し…逃げ切れるかな？";
+  if(aliveCount()<=8&&qNum>=4)return "見えてきたかも…";
+  return "";
+}
 function answer(q,value){
   var aliveBefore=aliveCount();
   historyArr.push({attr:q.attr,qNum:qNum,answers:answersArr.slice(),
     dampened:Object.assign({},dampenedAttrs),penalties:Object.assign({},guessPenalties),
     guessed:Object.assign({},guessed),justMissed:justMissed,missCount:missCount});
-  answersArr.push({attr:q.attr,value:value});
+  answersArr.push({attr:q.attr,value:value,text:q.displayText||q.text});
   recalcScores();
   pendingDelta=Math.max(0,aliveBefore-aliveCount());
+  aliveHistory.push(aliveCount());
+  pendingReaction=reactionLine(q,value,pendingDelta);
   playPop();
   justMissed=false;
   nextQuestion();
@@ -762,7 +815,7 @@ function showGuess(){
   $("guessQuote").textContent="「"+(AGENT_LINES[a.id]||"見つけたよ。")+"」";
   $("guessSub").textContent=a.role+" ／ "+qNum+"問目で推測 ／ 確信度"+confidenceAtGuess+"%";
   setMascot("guessMascot","think");
-  $("guessBubble").textContent="わかった……あなたのメインは……";
+  $("guessBubble").textContent=missCount>=1?"今度こそ……あなたのメインは……":confidenceAtGuess>=90?"見えた……！あなたのメインは……":"わかった……あなたのメインは……";
   setTimeout(function(){
     peek.classList.add("hidden");
     var reveal=$("guessReveal");
@@ -786,7 +839,8 @@ function showResult(){
   $("resultImg").classList.remove("reveal-pop"); void $("resultImg").offsetWidth; $("resultImg").classList.add("reveal-pop");
   $("resultName").textContent=finalAgent.name;
   $("resultQuote").textContent="「"+(AGENT_LINES[finalAgent.id]||"見つけたよ。")+"」";
-  $("resultSub").textContent=surrendered?finalQ+"問逃げ切って、降参させました！":finalQ+"問で当てました！";
+  var isNewCatch=!surrendered&&!loadRecords().caught[finalAgent.id];
+  $("resultSub").textContent=(surrendered?finalQ+"問逃げ切って、降参させました！":finalQ+"問で当てました！")+(isNewCatch?" 図鑑にNEW追加！":"");
   finalTitle=surrendered?"逃げ切り成功":finalQ<=5?"一瞬でバレた":finalQ<=8?"あっさり特定":finalQ<=12?"なかなか手強い":"謎多きメイン";
   var titleEl=$("resultTitle"); titleEl.textContent=finalTitle;
   titleEl.classList.remove("title-stamp"); void titleEl.offsetWidth; titleEl.classList.add("title-stamp");
@@ -822,7 +876,8 @@ $("undoBtn").addEventListener("click",function(){
   guessed=h.guessed;
   justMissed=h.justMissed;
   missCount=h.missCount||0;
-  pendingDelta=0;
+  pendingDelta=0; pendingReaction="";
+  aliveHistory=aliveHistory.slice(0,Math.max(1,aliveHistory.length-1));
   recalcScores();
   qNum=h.qNum-1;
   nextQuestion();
@@ -875,7 +930,10 @@ $("shareX").addEventListener("click",function(){
   if(finalMode==="r") text=mascotName+"の逆モードで「"+finalAgent.name+"」を"+finalQ+"問で当てた！称号「"+finalTitle+"」\nみんなは何問で当てられる？\n"+url+"\n#VALORANT #ManaLabエージェント当て";
   else if(surrendered) text=mascotName+"を"+finalQ+"問逃げ切って降参させた！称号「"+finalTitle+"」。正解は「"+finalAgent.name+"」\nみんなは何問で当てられる？\n"+url+"\n#VALORANT #ManaLabエージェント当て";
   else if(finalMode==="x") text=mascotName+"の逆モード、"+finalQ+"問使っても当てられなかった…称号「"+finalTitle+"」。正解は「"+finalAgent.name+"」\nみんなは何問で当てられる？\n"+url+"\n#VALORANT #ManaLabエージェント当て";
-  else text=mascotName+"に「"+finalAgent.name+"」を"+finalQ+"問で当てられた！称号「"+finalTitle+"」\nみんなは何問で当てられる？\n"+url+"\n#VALORANT #ManaLabエージェント当て";
+  else{
+    var emoji=answersArr.map(function(ans){return ans.value===1?"🟢":ans.value===.75?"🟡":ans.value===null?"⚪":ans.value===.25?"🟠":"🔴"}).join("");
+    text=mascotName+"に「"+finalAgent.name+"」を"+finalQ+"問で当てられた！称号「"+finalTitle+"」\n"+emoji+"\nみんなは何問で当てられる？\n"+url+"\n#VALORANT #ManaLabエージェント当て";
+  }
   window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(text),"_blank");
 });
 
