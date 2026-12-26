@@ -34,6 +34,9 @@ h1 .hl{color:var(--accent)}
 .qcount{font-size:13px;color:var(--accent);margin-bottom:6px;font-weight:800}
 .qtext{font-size:22px;font-weight:800;line-height:1.5;margin-bottom:20px;min-height:66px}
 .choices{display:grid;gap:10px}
+.origin-label{font-size:13px;color:var(--muted);font-weight:800;margin:16px 0 8px;text-align:center}
+.choices.compact{grid-template-columns:1fr 1fr;gap:8px}
+.choices.compact .choice{padding:10px 6px;font-size:13px;border-radius:12px}
 .choice{background:#fff;color:var(--text);border:3px solid var(--text);border-radius:16px;padding:15px 16px;font-size:16px;font-weight:800;text-align:center;cursor:pointer;transition:transform .1s,box-shadow .1s,background .15s;font-family:inherit;box-shadow:3px 3px 0 var(--border)}
 .choice:hover{background:#fff0f5}
 .choice:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--border)}
@@ -192,8 +195,8 @@ var AGENTS = [
   {id:"deadlock",name:"デッドロック",role:"センチネル"},
   {id:"vyse",name:"ヴァイス",role:"センチネル"},
   {id:"veto",name:"ヴィトー",role:"センチネル"},
-  {id:"miks",name:"ミクス",role:"イニシエーター"},
-  {id:"hush",name:"ハッシュ",role:"コントローラー"}
+  {id:"miks",name:"ミクス",role:"コントローラー"},
+  {id:"hush",name:"ハッシュ",role:"デュエリスト"}
 ];
 
 /* 属性: 0=違う 0.5=部分的に 1=はい */
@@ -220,8 +223,6 @@ var ATTRS = {
   wall:{brimstone:0,viper:1,omen:0,astra:0,harbor:1,clove:0,jett:0,phoenix:.5,reyna:0,raze:0,yoru:0,neon:.5,iso:.5,waylay:0,sova:0,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:1,cypher:0,killjoy:0,chamber:0,deadlock:1,vyse:1,veto:0,miks:0,hush:0},
   // スタン・拘束
   stun:{brimstone:0,viper:0,omen:0,astra:1,harbor:0,clove:0,jett:0,phoenix:0,reyna:0,raze:0,yoru:0,neon:1,iso:0,waylay:0,sova:0,breach:1,skye:0,kayo:0,fade:1,gekko:0,tejo:1,sage:.5,cypher:.5,killjoy:0,chamber:0,deadlock:.5,vyse:1,veto:1,miks:0,hush:0},
-  // 日本出身
-  japan:{brimstone:0,viper:0,omen:0,astra:0,harbor:0,clove:0,jett:0,phoenix:0,reyna:0,raze:0,yoru:1,neon:0,iso:0,waylay:0,sova:0,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:0,cypher:0,killjoy:0,chamber:0,deadlock:0,vyse:0,veto:0,miks:0,hush:0},
   // ロボット・機械
   robot:{brimstone:0,viper:0,omen:0,astra:0,harbor:0,clove:0,jett:0,phoenix:0,reyna:0,raze:.5,yoru:0,neon:0,iso:0,waylay:0,sova:0,breach:0,skye:0,kayo:1,fade:0,gekko:0,tejo:0,sage:0,cypher:0,killjoy:.5,chamber:0,deadlock:0,vyse:0,veto:0,miks:0,hush:0},
   // 毒・ダメージ床
@@ -248,7 +249,6 @@ var QUESTIONS = [
   {attr:"buddy",text:"相棒と一緒に戦いますか？"},
   {attr:"wall",text:"壁や障害物を作れますか？"},
   {attr:"stun",text:"敵の動きを止めるスキルがありますか？"},
-  {attr:"japan",text:"日本出身ですか？"},
   {attr:"robot",text:"ロボットや機械ですか？"},
   {attr:"poison",text:"地面にダメージを与えるスキルがありますか？"},
   {attr:"teleport",text:"瞬間移動できますか？"},
@@ -256,6 +256,62 @@ var QUESTIONS = [
   {attr:"starter",text:"最初から使えるエージェントですか？"},
   {attr:"defense",text:"守りのラウンドで輝きますか？"}
 ];
+
+/* 出身地（公式バイオで公表されているもののみ。不明は不明のまま）
+   オーメン・KAY/O・ヴァイスは出身地未公表。
+   クローヴ（スコットランド）とフェニックス（ロンドン）はどちらもイギリスとして扱う。 */
+var ORIGINS = {
+  us:{label:"アメリカ",agents:["brimstone","viper","gekko"]},
+  china:{label:"中国",agents:["iso","sage","hush"]},
+  uk:{label:"イギリス",agents:["phoenix","clove"]},
+  unknown:{label:null,agents:["omen","kayo","vyse"]},
+  japan:{label:"日本",agents:["yoru"]},
+  korea:{label:"韓国",agents:["jett"]},
+  ghana:{label:"ガーナ",agents:["astra"]},
+  india:{label:"インド",agents:["harbor"]},
+  mexico:{label:"メキシコ",agents:["reyna"]},
+  brazil:{label:"ブラジル",agents:["raze"]},
+  philippines:{label:"フィリピン",agents:["neon"]},
+  thailand:{label:"タイ",agents:["waylay"]},
+  russia:{label:"ロシア",agents:["sova"]},
+  sweden:{label:"スウェーデン",agents:["breach"]},
+  australia:{label:"オーストラリア",agents:["skye"]},
+  turkey:{label:"トルコ",agents:["fade"]},
+  colombia:{label:"コロンビア",agents:["tejo"]},
+  morocco:{label:"モロッコ",agents:["cypher"]},
+  germany:{label:"ドイツ",agents:["killjoy"]},
+  france:{label:"フランス",agents:["chamber"]},
+  norway:{label:"ノルウェー",agents:["deadlock"]},
+  senegal:{label:"セネガル",agents:["veto"]},
+  croatia:{label:"クロアチア",agents:["miks"]}
+};
+Object.keys(ORIGINS).forEach(function(key){
+  var attr="origin_"+key;
+  ATTRS[attr]={};
+  AGENTS.forEach(function(a){
+    ATTRS[attr][a.id]=ORIGINS[key].agents.indexOf(a.id)>=0?1:0;
+  });
+  QUESTIONS.push({
+    attr:attr,
+    origin:true,
+    text:ORIGINS[key].label?ORIGINS[key].label+"出身ですか？":"出身地が公表されていないエージェントですか？"
+  });
+});
+function originOf(agent){
+  var keys=Object.keys(ORIGINS);
+  for(var i=0;i<keys.length;i++){
+    if(ORIGINS[keys[i]].agents.indexOf(agent.id)>=0)return keys[i];
+  }
+  return null;
+}
+function originAskedCount(){
+  return QUESTIONS.filter(function(q){return q.origin&&asked[q.attr]}).length;
+}
+function originQuestionFor(agent){
+  var key=originOf(agent);
+  if(!key||asked["origin_"+key])return null;
+  return QUESTIONS.filter(function(q){return q.attr==="origin_"+key})[0]||null;
+}
 
 var CHOICES = [
   {label:"はい",value:1},
@@ -292,6 +348,11 @@ function attrWeight(attr,value){
   var match=AGENTS.filter(function(a){
     return value===1 ? ATTRS[attr][a.id]>=0.75 : ATTRS[attr][a.id]<=0.25;
   }).length;
+  /* 出身地は事実なので、首位候補の出身地を「いいえ」と否定された場合も強めに効かせる。
+     1人しかいない国なら重み3、複数人いる国なら重み2。 */
+  if(value===0&&attr.indexOf("origin_")===0){
+    return (AGENTS.length-match)<=1?3:2;
+  }
   if(match<=2)return 8;
   if(match<=4)return 4;
   if(match<=7)return 2.2;
@@ -333,7 +394,7 @@ function aliveCount(){
 function pickQuestion(){
   var best=null,bestScore=-1;
   QUESTIONS.forEach(function(q){
-    if(asked[q.attr])return;
+    if(asked[q.attr]||q.origin)return;
     var vals=AGENTS.map(function(a){return ATTRS[q.attr][a.id]});
     var mean=vals.reduce(function(s,v){return s+v},0)/vals.length;
     var variance=vals.reduce(function(s,v){return s+(v-mean)*(v-mean)},0)/vals.length;
@@ -345,7 +406,37 @@ function pickQuestion(){
     var score=topVar*2+variance;
     if(score>bestScore){bestScore=score;best=q}
   });
+  /* 出身地質問は序盤には聞かない。日本出身のように1人しかいない国は
+     聞いた時点で確定してしまうため、候補が絞れてから「決定づける」ために使う。
+     ここでは、通常質問が尽きた場合と、終盤に上位候補が出身地で割れる場合だけ出す。
+     推測直前の確認としての出身地質問は decideNext() 側で出す。 */
+  var oq=originQuestionFor(topAgent());
+  if(oq){
+    if(!best)return oq;
+    var sortedAll=AGENTS.slice().sort(function(a,b){return scores[b.id]-scores[a.id]});
+    if(qNum>=7&&aliveCount()<=4&&margin()<1.8&&originAskedCount()<2&&originOf(sortedAll[0])!==originOf(sortedAll[1])){
+      return oq;
+    }
+  }
   return best;
+}
+
+/* 次に「質問するか／推測するか」を決める。
+   推測できる段階（ほぼ確信）になったら、推測の前に首位候補の出身地を
+   1問だけ確認して決定づける。ただし既に圧倒的（差6以上）な場合と、
+   質問が長引いている場合（12問以上）は聞かずにそのまま推測する。 */
+function decideNext(){
+  var m=margin();
+  var guessReady=!justMissed&&((qNum>=5&&m>=1.8)||(qNum>=3&&m>=6));
+  if(guessReady){
+    /* 出身地質問は1プレイ最大2回まで（否定が続いて出身地クイズ化するのを防ぐ） */
+    var oq=(qNum<12&&m<6&&originAskedCount()<2)?originQuestionFor(topAgent()):null;
+    if(oq)return {type:"question",q:oq};
+    return {type:"guess"};
+  }
+  var q=pickQuestion();
+  if(!q)return {type:"guess"};
+  return {type:"question",q:q};
 }
 
 function topAgent(){
@@ -357,10 +448,11 @@ function margin(){
 }
 
 function nextQuestion(){
-  var q=pickQuestion();
-  if(!q||(!justMissed&&((qNum>=5&&margin()>=1.8)||(qNum>=3&&margin()>=6)))){
+  var d=decideNext();
+  if(d.type==="guess"){
     showGuess(); return;
   }
+  var q=d.q;
   qNum++;
   asked[q.attr]=true;
   $("qCount").textContent="質問 "+qNum;
@@ -462,12 +554,9 @@ $("guessNo").addEventListener("click",function(){
   justMissed=true;
   $("guessScreen").classList.add("hidden");
   $("quizScreen").classList.remove("hidden");
-  if(!pickQuestion()){
-    /* 質問が尽きたら最後の推測を1回だけ */
-    showGuess();
-  }else{
-    nextQuestion();
-  }
+  /* 外れた直後は必ず質問を1つ挟む（decideNextが保証する）。
+     質問が尽きていれば最後の推測を1回だけ行う。 */
+  nextQuestion();
 });
 var SHARE_ORDER=["jett","raze","neon","iso","yoru","reyna","phoenix","sova","fade","gekko","skye","kayo","breach","astra","viper","clove","brimstone","omen","harbor","cypher","killjoy","sage","chamber","vyse","deadlock","tejo","waylay","veto","miks","hush"];
 $("shareX").addEventListener("click",function(){
@@ -515,13 +604,26 @@ function renderRevQuestions(){
   $("revCount").textContent="質問 "+revQ+" / 15";
   $("revCand").textContent="のこり候補 約"+revAlive()+"人";
   var box=$("revQuestions"); box.innerHTML="";
-  QUESTIONS.forEach(function(q){
-    if(revAsked[q.attr])return;
+  function revButton(q,parent){
     var b=document.createElement("button");
     b.className="choice"; b.type="button"; b.textContent=q.text;
     b.addEventListener("click",function(){revAnswer(q)});
-    box.appendChild(b);
+    parent.appendChild(b);
+  }
+  QUESTIONS.forEach(function(q){
+    if(revAsked[q.attr]||q.origin)return;
+    revButton(q,box);
   });
+  var originQs=QUESTIONS.filter(function(q){return q.origin&&!revAsked[q.attr]});
+  if(originQs.length){
+    var label=document.createElement("div");
+    label.className="origin-label"; label.textContent="出身地を聞く";
+    box.appendChild(label);
+    var compact=document.createElement("div");
+    compact.className="choices compact";
+    originQs.forEach(function(q){revButton(q,compact)});
+    box.appendChild(compact);
+  }
   var sorted=AGENTS.slice().sort(function(a,b){return revScores[b.id]-revScores[a.id]});
   var top=revScores[sorted[0].id];
   AGENTS.forEach(function(a){
