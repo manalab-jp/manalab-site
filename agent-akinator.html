@@ -317,7 +317,9 @@ var ATTRS = {
   // 初期解放
   starter:{brimstone:1,viper:0,omen:0,astra:0,harbor:0,clove:0,jett:1,phoenix:1,reyna:0,raze:0,yoru:0,neon:0,iso:0,waylay:0,sova:1,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:1,cypher:0,killjoy:0,chamber:0,deadlock:0,vyse:0,veto:0,miks:0,hush:0},
   // 守り向き
-  defense:{brimstone:.5,viper:1,omen:.5,astra:.5,harbor:.5,clove:0,jett:0,phoenix:0,reyna:0,raze:0,yoru:0,neon:0,iso:0,waylay:0,sova:.5,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:1,cypher:1,killjoy:1,chamber:1,deadlock:1,vyse:1,veto:1,miks:0,hush:.5}
+  defense:{brimstone:.5,viper:1,omen:.5,astra:.5,harbor:.5,clove:0,jett:0,phoenix:0,reyna:0,raze:0,yoru:0,neon:0,iso:0,waylay:0,sova:.5,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:1,cypher:1,killjoy:1,chamber:1,deadlock:1,vyse:1,veto:1,miks:0,hush:.5},
+  // 公式に恋人がいる（レイズ×キルジョイ、ヴァイパー×チェンバー）
+  partner:{brimstone:0,viper:1,omen:0,astra:0,harbor:0,clove:0,jett:0,phoenix:0,reyna:0,raze:1,yoru:0,neon:0,iso:0,waylay:0,sova:0,breach:0,skye:0,kayo:0,fade:0,gekko:0,tejo:0,sage:0,cypher:0,killjoy:1,chamber:1,deadlock:0,vyse:0,veto:0,miks:0,hush:0}
 };
 
 /* cat: 質問カテゴリ（同じカテゴリの連続を避ける）
@@ -340,7 +342,8 @@ var QUESTIONS = [
   {attr:"teleport",cat:"ability",direct:3,text:"瞬間移動できますか？"},
   {attr:"weapon",cat:"ability",direct:3,text:"武器を生み出すスキルがありますか？"},
   {attr:"starter",cat:"meta",direct:4,text:"最初から使えるエージェントですか？"},
-  {attr:"defense",cat:"style",text:"守りのラウンドで輝きますか？",alt:["設置後の守りや、時間を稼ぐのが得意ですか？"]}
+  {attr:"defense",cat:"style",text:"守りのラウンドで輝きますか？",alt:["設置後の守りや、時間を稼ぐのが得意ですか？"]},
+  {attr:"partner",cat:"lore",direct:5,text:"付き合っている人がいますか？",alt:["公式に恋人がいるエージェントですか？"]}
 ];
 
 /* 出身地（公式バイオで公表されているもののみ。不明は不明のまま）
