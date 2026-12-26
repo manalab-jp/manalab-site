@@ -7,9 +7,9 @@
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#200f04" />
     <script>(function(){try{var t=localStorage.getItem("manalab.theme");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
-    <meta name="description" content="日常の質問26問からランダム10問に答えるだけで、あなたに合うAPEXレジェンド1人と「やめとけ」キャラまで分かる無料診断。全28レジェンド対応。">
+    <meta name="description" content="日常の質問38問からランダム10問に答えるだけで、あなたに合うAPEXレジェンド1人と「やめとけ」キャラまで分かる無料診断。全28レジェンド対応。">
 <meta property="og:title" content="APEXレジェンド適性診断 | あなたに合うレジェンドが分かる無料診断 - ManaLab">
-<meta property="og:description" content="日常の質問26問からランダム10問に答えるだけで、あなたに合うAPEXレジェンド1人と「やめとけ」キャラまで分かる無料診断。全28レジェンド対応。">
+<meta property="og:description" content="日常の質問38問からランダム10問に答えるだけで、あなたに合うAPEXレジェンド1人と「やめとけ」キャラまで分かる無料診断。全28レジェンド対応。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://manalab-jp.github.io/manalab-site/apex-shindan.html">
 <meta property="og:image" content="https://manalab-jp.github.io/manalab-site/ogp-apex-shindan.png">
@@ -1269,9 +1269,9 @@
             質問は全部、コンビニでの行動・雨の日の過ごし方・初対面の人との距離感といった<strong>普段の性格や日常の行動</strong>について。
             APEXのプレイスタイルは一切聞きません。それでも<strong>毎回ランダムで出題される10の質問</strong>に答えると、
             あなたにぴったりの<strong>レジェンド1人</strong>を決め打ちでおすすめします。逆に「このレジェンドはやめとけ」も1人、正直に教えます。
-            質問プールは全26問——やるたびに質問が変わるので、何度でも挑戦できます。
+            質問プールは全38問——やるたびに質問が変わるので、何度でも挑戦できます。
           </p>
-          <p class="meta-note">全26問からランダム10問 ／ 所要時間 約1分 ／ 結果はXカードでシェアできます</p>
+          <p class="meta-note">全38問からランダム10問 ／ 所要時間 約1分 ／ 結果はXカードでシェアできます</p>
           <button class="btn-primary" id="btn-start" type="button">診断スタート</button>
           <p class="top-note">対象は現行ロスター28人。日常の質問に直感で答えるだけで、ゲームの知識は要りません。</p>
         </div>
@@ -1441,7 +1441,7 @@
       /* ================= Questions =================
          All-new pool: no overlap with the VALORANT version's 26 questions.
          Each question has exactly one option per class (AS/SK/RE/SU/CO),
-         so any random 10 keep class balance. Option order is shuffled per question.
+         so any random 10 keep class balance. Option order is shuffled once per play in pickQuestions (on a copy).
          Mapping logic (why a daily habit points at a class):
            AS = 正面から自分で決める・勢いで押し切る → 戦端を開く火力役
            SK = 素早く動く・回り込む・その場を離れる → 機動と入退場
@@ -1709,6 +1709,126 @@
             { t: "明日の予定と持ち物を頭の中でシミュレーションする", role: "RE", tags: { plan: 1, info: 1 } },
             { t: "家族や友達への返信を済ませてから寝る", role: "SU", tags: { support: 2 } },
             { t: "決まったルーティンを崩さない。部屋も定位置に整える", role: "CO", tags: { area: 1, careful: 1 } }
+          ]
+        },
+        {
+          q: "旅行の計画を立てるとき、近いのは？",
+          opts: [
+            { t: "行きたい場所をまず決めて、細部は現地で考える", role: "AS", tags: { bold: 1, burst: 1 } },
+            { t: "移動のしやすさを優先して、回れる範囲を広げる", role: "SK", tags: { mobility: 2 } },
+            { t: "口コミや混雑情報を集めて、失敗の少ない行程にする", role: "RE", tags: { info: 2 } },
+            { t: "一緒に行く人の希望を聞いて、全員が楽しめる形にする", role: "SU", tags: { support: 2 } },
+            { t: "宿と行程を先に固めてから、細部を組み立てる", role: "CO", tags: { plan: 2 } }
+          ]
+        },
+        {
+          q: "自炊するときのスタイルは？",
+          opts: [
+            { t: "食べたいものを決めて、勢いで作り始める", role: "AS", tags: { bold: 2 } },
+            { t: "冷蔵庫にあるもので、さっと組み立てる", role: "SK", tags: { mobility: 1, burst: 1 } },
+            { t: "レシピの分量や手順を確認しながら作る", role: "RE", tags: { info: 1, careful: 1 } },
+            { t: "一緒に食べる人の好みに合わせて味を調整する", role: "SU", tags: { support: 2 } },
+            { t: "よく作る定番メニューを、自分のやり方で安定して作る", role: "CO", tags: { area: 1, careful: 1 } }
+          ]
+        },
+        {
+          q: "映画やドラマを選ぶときは？",
+          opts: [
+            { t: "話題作をとにかく観てみる。合わなければ次へ", role: "AS", tags: { bold: 1, burst: 1 } },
+            { t: "気分でジャンルを変えながら、軽く観られるものを選ぶ", role: "SK", tags: { mobility: 1, burst: 1 } },
+            { t: "評価やあらすじ、作り手まで調べてから選ぶ", role: "RE", tags: { info: 2 } },
+            { t: "一緒に観る人が楽しめるものを優先する", role: "SU", tags: { support: 2 } },
+            { t: "好きなシリーズや世界観の作品をじっくり追う", role: "CO", tags: { area: 2 } }
+          ]
+        },
+        {
+          q: "写真を撮るときに近いのは？",
+          opts: [
+            { t: "いい瞬間だと思ったら、迷わずシャッターを切る", role: "AS", tags: { burst: 2 } },
+            { t: "角度や場所を変えながら、何枚も撮って選ぶ", role: "SK", tags: { mobility: 2 } },
+            { t: "光や構図、背景の細部まで見てから撮る", role: "RE", tags: { info: 2 } },
+            { t: "一緒にいる人がよく写ることを優先する", role: "SU", tags: { support: 2 } },
+            { t: "お気に入りの場所で、いつもの構図で撮るのが好き", role: "CO", tags: { area: 1, calm: 1 } }
+          ]
+        },
+        {
+          q: "電車で座席を選ぶなら？",
+          opts: [
+            { t: "空いている席を見つけたら、すぐ座る", role: "AS", tags: { burst: 2 } },
+            { t: "乗り換えや出口に近い、動きやすい位置", role: "SK", tags: { mobility: 2 } },
+            { t: "車両ごとの混み具合を見て、一番空いている場所を探す", role: "RE", tags: { info: 2 } },
+            { t: "混んできたら、荷物を膝に抱えて隣を空ける", role: "SU", tags: { support: 2 } },
+            { t: "端の席で壁にもたれて、自分のスペースで過ごす", role: "CO", tags: { area: 2 } }
+          ]
+        },
+        {
+          q: "朝、家を出るまでの過ごし方は？",
+          opts: [
+            { t: "起きたらすぐ支度して、早めに出発する", role: "AS", tags: { bold: 1, burst: 1 } },
+            { t: "支度しながら家中を動き回って、ついでに用事を済ませる", role: "SK", tags: { mobility: 1, burst: 1 } },
+            { t: "天気や電車の遅延をチェックしてから出る", role: "RE", tags: { info: 2 } },
+            { t: "朝ごはんや飲み物を、家族の分も用意する", role: "SU", tags: { support: 1, loot: 1 } },
+            { t: "玄関まわりに必要なものをまとめて置き、そこで完結させる", role: "CO", tags: { area: 1, plan: 1 } }
+          ]
+        },
+        {
+          q: "バーベキューやキャンプに行ったら？",
+          opts: [
+            { t: "火起こしや焼き場など、中心の作業を買って出る", role: "AS", tags: { bold: 2 } },
+            { t: "薪集めや水汲みなど、動き回る作業が好き", role: "SK", tags: { mobility: 2 } },
+            { t: "天気や風向き、周りの様子を見ながら進める", role: "RE", tags: { info: 2 } },
+            { t: "食材や飲み物が足りているか、みんなに行き渡るか見る", role: "SU", tags: { support: 1, loot: 1 } },
+            { t: "テントや座る場所の配置を決めて、居心地よく整える", role: "CO", tags: { area: 2 } }
+          ]
+        },
+        {
+          q: "服を選ぶときの基準は？",
+          opts: [
+            { t: "目を引くデザインかどうか", role: "AS", tags: { bold: 2 } },
+            { t: "動きやすくて、着替えや持ち運びが楽なこと", role: "SK", tags: { mobility: 2 } },
+            { t: "手持ちの服と何通り合わせられるか考える", role: "RE", tags: { info: 1, plan: 1 } },
+            { t: "一緒に出かける相手や場の雰囲気に合うこと", role: "SU", tags: { support: 2 } },
+            { t: "自分の定番スタイルに合う、長く着られること", role: "CO", tags: { area: 1, careful: 1 } }
+          ]
+        },
+        {
+          q: "カラオケに行ったら？",
+          opts: [
+            { t: "盛り上がる曲を入れて、場の熱を上げる", role: "AS", tags: { bold: 1, burst: 1 } },
+            { t: "ジャンルを変えながら、次々と曲を入れる", role: "SK", tags: { mobility: 1, burst: 1 } },
+            { t: "採点や音程バーを見ながら、正確に歌うのが楽しい", role: "RE", tags: { info: 2 } },
+            { t: "みんなが知っている曲や、一緒に歌える曲を選ぶ", role: "SU", tags: { support: 2 } },
+            { t: "自分の十八番を、納得いくまで歌い込む", role: "CO", tags: { area: 1, calm: 1 } }
+          ]
+        },
+        {
+          q: "スマホのホーム画面はどんな感じ？",
+          opts: [
+            { t: "よく使うアプリが前面に。開いてすぐ使える配置", role: "AS", tags: { burst: 2 } },
+            { t: "画面を何枚も使って、用途ごとに行き来する", role: "SK", tags: { mobility: 2 } },
+            { t: "アプリの分類や通知の設定まで細かく管理している", role: "RE", tags: { info: 2 } },
+            { t: "連絡先や共有アプリがすぐ開ける配置", role: "SU", tags: { support: 2 } },
+            { t: "配置が何年も変わっていない。指が場所を覚えている", role: "CO", tags: { area: 2 } }
+          ]
+        },
+        {
+          q: "ゲームで初めてのマップに入ったら、まず？",
+          opts: [
+            { t: "気になる場所へ真っすぐ進んでみる", role: "AS", tags: { bold: 2 } },
+            { t: "高い場所や裏道など、移動できる範囲を試す", role: "SK", tags: { mobility: 2 } },
+            { t: "ミニマップや地形を眺めて、全体像をつかむ", role: "RE", tags: { info: 2 } },
+            { t: "一緒にプレイする人と合流しやすい場所を目指す", role: "SU", tags: { support: 2 } },
+            { t: "景色のいい場所で一度立ち止まって、ゆっくり眺める", role: "CO", tags: { calm: 2 } }
+          ]
+        },
+        {
+          q: "友達との食事会、店を決める場面では？",
+          opts: [
+            { t: "「ここにしよう」と候補を出して決めてしまう", role: "AS", tags: { bold: 1, burst: 1 } },
+            { t: "予約なしで入れる店を、その場の流れで探す", role: "SK", tags: { mobility: 1, trick: 1 } },
+            { t: "駅からの距離や営業時間など、条件を整理して選ぶ", role: "RE", tags: { info: 1, plan: 1 } },
+            { t: "全員の好みや予算に合う店を探す", role: "SU", tags: { support: 2 } },
+            { t: "行きつけの店なら外れない。いつもの店を提案する", role: "CO", tags: { area: 1, calm: 1 } }
           ]
         }
       ];
@@ -2050,14 +2170,25 @@
       };
 
       var QUESTIONS = [];
-      function pickQuestions() {
-        var idx = QUESTION_POOL.map(function (_, i) { return i; });
-        for (var i = idx.length - 1; i > 0; i--) {
+      function shuffleArray(arr) {
+        for (var i = arr.length - 1; i > 0; i--) {
           var j = Math.floor(Math.random() * (i + 1));
-          var tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp;
+          var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
         }
+        return arr;
+      }
+      function pickQuestions() {
+        var idx = shuffleArray(QUESTION_POOL.map(function (_, i) { return i; }));
         // Each pool question carries exactly one option per class, so any 10 keep class balance.
-        return idx.slice(0, 10).map(function (i) { return QUESTION_POOL[i]; });
+        // Options are shuffled once per play, on a copy: the display order
+        // stays fixed while answering / going back (renderQuestion re-reads
+        // QUESTIONS[current]), answers[i] indexes these shuffled opts, and
+        // computeResult reads the same array, so role/tags always follow
+        // the option the user tapped. QUESTION_POOL itself is never mutated.
+        return idx.slice(0, 10).map(function (i) {
+          var q = QUESTION_POOL[i];
+          return { q: q.q, opts: shuffleArray(q.opts.slice()) };
+        });
       }
 
       /* ================= State & flow ================= */
@@ -2175,7 +2306,11 @@
          values do the same for the "avoid" pick. Constants were derived
          by simulation over this pool/aff set (200k draws for means/sds,
          then bias tuning; see apex-shindan-research-20261224.md).
-         Recalibrate if QUESTION_POOL or aff values change. */
+         Recalibrate if QUESTION_POOL or aff values change. (2026-12-26:
+         pool expanded 26 -> 38 with per-class tag proportions matched to
+         the original pool; 100k random-answer simulation kept every
+         legend in play, max 5.2 pct, classes ~20 pct each, so the
+         constants above were left as-is.) */
       var TAG_BASE = (function () {
         var base = {};
         Object.keys(TAG_PHRASES).forEach(function (tag) {
