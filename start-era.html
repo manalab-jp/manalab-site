@@ -265,20 +265,29 @@ function credible(p){
 }
 function bestMonth(p){var b=0;for(var i=1;i<N;i++)if(p[i]>p[b])b=i;return b}
 function pickQuestion(){
-  var p=probs(),best=null,bestGain=-Infinity;
-  var order=QUESTIONS.map(function(q,i){return i}).filter(function(i){return !asked[i]});
-  order.sort(function(){return Math.random()-.5});
-  order.forEach(function(i){
-    var q=QUESTIONS[i],gain=0;
+  var p=probs(),candidates=[];
+  QUESTIONS.forEach(function(q,i){
+    if(asked[i])return;
+    var gain=0; /* 回答後の候補分散の期待値（小さいほどよく絞れる） */
     [1,0].forEach(function(v){
       var w=0,mean=0;
       for(var m=0;m<N;m++){var x=p[m]*likelihood(q,v,m);w+=x;mean+=x*m}
       if(w>0){mean/=w;var va=0;for(var m2=0;m2<N;m2++)va+=p[m2]*likelihood(q,v,m2)*Math.pow(m2-mean,2);gain+=w*(va/w)}
     });
-    var score=-gain+Math.random()*2; /* 近い質問同士はランダムに */
-    if(score>bestGain){bestGain=score;best=i}
+    candidates.push({i:i,gain:gain});
   });
-  return best;
+  if(!candidates.length)return null;
+  candidates.sort(function(a,b){return a.gain-b.gain});
+  /* 最良の1問に固定されないよう、情報量の上位からランダムに選ぶ。
+     1問目は上位20問から均等に、2問目以降は上位6問から順位で重み付けする。 */
+  var pool=candidates.slice(0,Math.min(qNum===0?20:6,candidates.length));
+  if(qNum===0)return pool[Math.floor(Math.random()*pool.length)].i;
+  var total=0,weights=pool.map(function(c,rank){
+    var w=1/Math.pow(rank+1,1.5);total+=w;return w;
+  });
+  var r=Math.random()*total;
+  for(var k=0;k<pool.length;k++){r-=weights[k];if(r<=0)return pool[k].i}
+  return pool[pool.length-1].i;
 }
 function renderTimeline(){
   var p=probs(),row=$("tlRow");row.innerHTML="";
