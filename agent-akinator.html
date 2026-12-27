@@ -126,19 +126,36 @@ h1 .hl{color:var(--accent)}
   .result-img{width:168px;height:168px}.detail-meta{grid-template-columns:1fr 1fr}
 }
 
-.clue-list{display:grid;gap:10px;margin:0 0 14px}
-.clue-card{background:#fff8fb;border:3px solid var(--text);border-radius:16px;padding:13px 15px;box-shadow:3px 3px 0 var(--border);animation:clueIn .35s cubic-bezier(.2,1.6,.35,1) both}
-@keyframes clueIn{from{opacity:0;transform:translateY(8px) rotate(-1deg)}to{opacity:1;transform:none}}
-.clue-card p{font-size:17px;font-weight:800;line-height:1.5}
+.clue-list{display:grid;gap:8px;margin:0 0 12px}
+.clue-card{background:#fff8fb;border:3px solid var(--text);border-radius:16px;padding:14px 16px;box-shadow:3px 3px 0 var(--border);animation:clueIn .35s cubic-bezier(.2,1.6,.35,1) both}
+@keyframes clueIn{from{opacity:0;transform:translateY(10px) scale(.97) rotate(-1deg)}to{opacity:1;transform:none}}
+.clue-card p{font-size:19px;font-weight:800;line-height:1.5}
+.clue-card.old{padding:8px 13px;box-shadow:none;border-width:2px;opacity:.75;animation:none}
+.clue-card.old p{font-size:13px}
+.clue-card.old .clue-meta{display:none}
 .clue-meta{display:flex;justify-content:space-between;gap:10px;margin-top:5px;font-size:12px;font-weight:800;color:var(--muted)}
 .clue-meta b{color:var(--accent-dark)}
-.rev-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;position:sticky;bottom:12px;z-index:2}
-.rev-actions button{padding:14px 8px;font-size:15px}
+#reverseScreen .card{padding:20px 18px}
+#reverseScreen .mascot-img{width:64px;height:64px}
+#reverseScreen .mascot-row{margin-bottom:12px}
+.rev-cand-row{display:flex;align-items:baseline;gap:10px}
+.rev-delta{color:var(--mint);font-size:16px;font-weight:900;min-height:22px}
+.rev-hint{font-size:12px;font-weight:800;color:var(--muted);margin-top:4px}
+#revGrid{grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:118px}
+#revGrid .cell .nm{font-size:11px;padding:3px 0}
+.cell.clickable{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:opacity .3s,filter .3s,transform .12s}
+.cell.clickable:active{transform:scale(.92)}
+.cell.selected{outline:4px solid var(--accent);outline-offset:-4px;transform:translateY(-3px) scale(1.05);z-index:1;box-shadow:0 6px 14px rgba(232,67,122,.35)}
+.cell.selected .nm{background:var(--accent-dark)}
+.cell.selected::after{content:"✓";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.cell.just-out{animation:cellOut .45s ease both}
+@keyframes cellOut{0%{opacity:1;filter:none;transform:scale(1.08)}100%{opacity:.12;filter:grayscale(1);transform:scale(.9) rotate(-3deg)}}
+.rev-actions{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;width:min(488px,calc(100% - 20px));z-index:50;background:rgba(255,246,236,.94);backdrop-filter:blur(8px);border:3px solid var(--text);border-radius:20px;padding:10px;box-shadow:4px 4px 0 var(--yellow)}
+.rev-btn-row{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.rev-actions button{min-height:58px;padding:10px 8px;font-size:16px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .rev-actions button:disabled{opacity:.45;cursor:default;box-shadow:none;transform:none}
-.rev-note{text-align:center;font-size:13px;font-weight:800;color:var(--muted);margin-top:10px;min-height:19px}
-.cell.clickable{cursor:pointer}
-.cell.selected{outline:4px solid var(--accent);outline-offset:-4px;transform:scale(1.06);z-index:1}
-@media (prefers-reduced-motion:reduce){.clue-card{animation:none}}
+.rev-note{text-align:center;font-size:12px;font-weight:800;color:var(--muted);margin-top:7px;min-height:16px}
+@media (prefers-reduced-motion:reduce){.clue-card,.cell.just-out{animation:none}}
 .hidden{display:none}
 footer{margin-top:32px;color:var(--muted);font-size:12px;line-height:1.7;text-align:center}
 @media (prefers-reduced-motion:reduce){.cell,.progress-bar,.strip-cell{transition:none}.mascot-img,.peek-row img,.reveal-pop,.title-stamp,.confetti i{animation:none}}
@@ -195,12 +212,15 @@ footer{margin-top:32px;color:var(--muted);font-size:12px;line-height:1.7;text-al
       <p class="qcount" id="revCount">手がかり 1 / 5</p>
       <div class="mascot-row"><img class="mascot-img" id="revMascot" alt="当て役"><div class="bubble" id="revBubble">誰を思い浮かべてるか、当ててみて！</div></div>
       <div class="clue-list" id="revClues" aria-live="polite"></div>
-      <p class="candidates" id="revCand"></p>
+      <div class="rev-cand-row"><p class="candidates" id="revCand"></p><p class="rev-delta" id="revDelta"></p></div>
+      <p class="rev-hint">候補をタップで選択、もう一度タップで推測</p>
       <div class="rev-actions">
-        <button class="btn-ghost" id="revNextBtn" type="button">次の手がかりを見る</button>
-        <button class="start-btn" id="revGuessBtn" type="button" disabled>候補を選んでね</button>
+        <div class="rev-btn-row">
+          <button class="btn-ghost" id="revNextBtn" type="button">次の手がかり</button>
+          <button class="start-btn" id="revGuessBtn" type="button" disabled>候補を選んでね</button>
+        </div>
+        <p class="rev-note" id="revNote"></p>
       </div>
-      <p class="rev-note" id="revNote"></p>
     </div>
     <div class="grid" id="revGrid"></div>
   </section>
@@ -418,18 +438,18 @@ function originQuestionFor(agent){
    候補グリッドは手がかりに合わない候補をグレーアウトする。 */
 var CLUE_DEFS={
   entry:{pos:"味方より前に出ることが多い",partial:"味方より前に出ることもある",neg:"味方より前に出ることは少ない",label:"前に出る"},
-  smoke:{pos:"敵の視界を遮るのが得意",partial:"敵の視界を遮るスキルも少しある",neg:"敵の視界を遮るスキルはない",label:"スモーク"},
-  heal:{pos:"回復スキルがある",partial:"回復スキルが少しある",neg:"回復スキルはない",label:"回復"},
-  info:{pos:"敵の位置を探るのが得意",partial:"敵の位置を探るスキルも少しある",neg:"敵の位置を探るのは得意ではない",label:"情報収集"},
-  trap:{pos:"設置物やトラップを置ける",partial:"設置物のようなスキルがある",neg:"設置物やトラップは置かない",label:"設置物・トラップ"},
-  flash:{pos:"敵の目を潰すスキルがある",partial:"敵の目を潰すようなスキルがある",neg:"敵の目を潰すスキルはない",label:"フラッシュ"},
-  mobility:{pos:"素早く移動するスキルがある",partial:"素早く移動するようなスキルがある",neg:"素早く移動するスキルはない",label:"移動スキル"},
+  smoke:{pos:"敵の視界を遮るのが得意",partial:"敵の視界を遮るスキルもある",neg:"敵の視界を遮るスキルはない",label:"スモーク"},
+  heal:{pos:"回復スキルがある",partial:"回復スキルもある",neg:"回復スキルはない",label:"回復"},
+  info:{pos:"敵の位置を探るのが得意",partial:"敵の位置を探るスキルもある",neg:"敵の位置を探るのは得意ではない",label:"情報収集"},
+  trap:{pos:"設置物やトラップを置ける",partial:"設置物のようなスキルもある",neg:"設置物やトラップは置かない",label:"設置物・トラップ"},
+  flash:{pos:"敵の目を潰すスキルがある",partial:"敵の目を潰すスキルもある",neg:"敵の目を潰すスキルはない",label:"フラッシュ"},
+  mobility:{pos:"素早く移動するスキルがある",partial:"素早く移動するスキルもある",neg:"素早く移動するスキルはない",label:"移動スキル"},
   female:{pos:"女性エージェント",partial:"性別は女性でも男性でもない",neg:"女性エージェントではない",label:"女性",direct:3},
   buddy:{pos:"相棒と一緒に戦う",partial:"相棒のような存在がいる",label:"相棒",direct:3},
-  wall:{pos:"壁や障害物を作れる",partial:"壁のようなものを作れる",neg:"壁や障害物は作れない",label:"壁"},
-  stun:{pos:"敵の動きを止めるスキルがある",partial:"敵の動きを止めるようなスキルがある",neg:"敵の動きを止めるスキルはない",label:"敵を止めるスキル"},
+  wall:{pos:"壁や障害物を作れる",partial:"壁のようなものも作れる",neg:"壁や障害物は作れない",label:"壁"},
+  stun:{pos:"敵の動きを止めるスキルがある",partial:"敵の動きを止めるスキルもある",neg:"敵の動きを止めるスキルはない",label:"敵を止めるスキル"},
   robot:{pos:"ロボットである",partial:"機械を扱うのが得意",label:"ロボット・機械",direct:3},
-  poison:{pos:"地面にダメージを与えるスキルがある",partial:"地面にダメージを与えるようなスキルがある",neg:"地面にダメージを与えるスキルはない",label:"ダメージ床"},
+  poison:{pos:"地面にダメージを与えるスキルがある",partial:"地面にダメージを与えるスキルもある",neg:"地面にダメージを与えるスキルはない",label:"ダメージ床"},
   teleport:{pos:"瞬間移動できる",neg:"瞬間移動はできない",label:"瞬間移動",direct:3},
   weapon:{pos:"武器を生み出すスキルがある",neg:"武器を生み出すスキルはない",label:"武器を生み出すスキル",direct:3},
   starter:{pos:"最初から使えるエージェント",neg:"最初から使えるエージェントではない",label:"初期解放",direct:3},
@@ -442,8 +462,8 @@ function clueMatches(agent,clue){
   var v=ATTRS[clue.attr][agent.id];
   if(clue.kind==="neg")return v===0;
   if(clue.attr==="female")return clue.kind==="pos"?v===1:v===0.5;
-  if(clue.attr==="robot"&&clue.kind==="pos")return v===1;
-  if(clue.attr==="starter"||clue.attr==="partner"||clue.attr==="teleport"||clue.attr==="weapon")return v===1;
+  if(clue.attr==="robot")return clue.kind==="pos"?v===1:v===0.5;
+  if(clue.kind==="pos")return v===1;
   return v>=0.5;
 }
 function cluePoolFor(target){
@@ -467,10 +487,11 @@ function cluePoolFor(target){
   return pool;
 }
 /* 次の手がかりを選ぶ。stage=何枚目か(1-5)。
-   候補数の目安は 12→6→3→1→1 で、序盤は広く、終盤は決定的に。
-   5枚目は候補を最小にする手がかりを必ず選び、5枚以内に特定できるようにする。 */
+   候補数の目安は 14→7→3→1→1 で、序盤は広く、知識があれば2〜3枚で
+   推測でき、終盤は決定的に。5枚目は候補を最小にする手がかりを必ず選び、
+   5枚以内に特定できるようにする。 */
 function pickNextClue(target,candidates,usedAttrs,stage){
-  var targets=[0,12,6,3,1,1];
+  var targets=[0,14,7,3,1,1];
   var opts=cluePoolFor(target).filter(function(c){
     return !usedAttrs[c.attr]&&stage>=c.direct;
   }).map(function(c){
@@ -480,9 +501,9 @@ function pickNextClue(target,candidates,usedAttrs,stage){
       score=rem*10+(c.attr==="origin"?-1:0)+(c.attr==="partner"?-0.5:0);
     }else{
       score=Math.abs(rem-targets[stage]);
-      if(c.kind==="neg")score+=2.2;
-      if(c.kind==="partial")score+=0.4;
-      if(c.attr==="role"&&stage<4)score+=0.8;
+      if(c.kind==="neg")score+=1.4;
+      if(c.kind==="partial")score+=0.2;
+      if(c.attr==="role"&&stage<4)score+=1.6;
       if(c.attr==="origin")score+=2;
       if(c.attr==="partner")score-=0.8;
       if(rem===1&&stage<4)score+=3;
@@ -491,7 +512,8 @@ function pickNextClue(target,candidates,usedAttrs,stage){
   }).filter(function(o){return o.rem<candidates.length});
   if(!opts.length)return null;
   opts.sort(function(a,b){return a.score-b.score});
-  var near=opts.filter(function(o){return o.score<=opts[0].score+1.2});
+  var window=stage===1?2.6:stage===2?2:1.4;
+  var near=opts.filter(function(o){return o.score<=opts[0].score+window});
   return near[Math.floor(Math.random()*near.length)].clue;
 }
 function agentFeatures(agent){
@@ -1104,8 +1126,11 @@ function showNextClue(){
   if(!clue){renderRevState();return}
   revUsedAttrs[clue.attr]=true;
   revCluesShown.push(clue);
+  var beforeCount=revCandidates.length;
+  var eliminated=revCandidates.filter(function(a){return !clueMatches(a,clue)});
   revCandidates=revCandidates.filter(function(a){return clueMatches(a,clue)});
   if(revSelected&&revCandidates.indexOf(revSelected)<0)revSelected=null;
+  Array.prototype.forEach.call($("revClues").children,function(el){el.classList.add("old")});
   var card=document.createElement("div");
   card.className="clue-card";
   card.innerHTML="<p></p><div class='clue-meta'><span>手がかり "+revCluesShown.length+" / 5</span><span>この特徴を持つのは30人中 <b>"+clue.count+"人</b></span></div>";
@@ -1113,6 +1138,12 @@ function showNextClue(){
   $("revClues").appendChild(card);
   playPop();
   renderRevState();
+  $("revDelta").textContent=eliminated.length?"−"+eliminated.length+"人！":"";
+  eliminated.forEach(function(a,i){
+    var cell=$("revGrid-"+a.id);
+    if(cell){cell.style.animationDelay=(i*35)+"ms";cell.classList.add("just-out")}
+  });
+  card.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function renderRevState(){
   $("revCount").textContent="手がかり "+revCluesShown.length+" / 5";
@@ -1132,7 +1163,7 @@ function renderRevState(){
   }else if(revCluesShown.length>=5){
     nextBtn.disabled=true; nextBtn.textContent="手がかりは全部出たよ";
   }else{
-    nextBtn.disabled=false; nextBtn.textContent="次の手がかりを見る";
+    nextBtn.disabled=false; nextBtn.textContent="次の手がかり";
   }
   guessBtn.disabled=!revSelected;
   guessBtn.textContent=revSelected?revSelected.name+"だと思う":"候補を選んでね";
@@ -1141,6 +1172,7 @@ function renderRevState(){
 }
 function selectRevCandidate(a){
   if(revCandidates.indexOf(a)<0)return;
+  if(revSelected&&revSelected.id===a.id){revGuessSelected();return}
   revSelected=a; playPop(); renderRevState();
 }
 function revGuessSelected(){
@@ -1154,6 +1186,9 @@ function revGuessSelected(){
   setMascot("revMascot","lose");
   $("revBubble").textContent="違う！"+a.name+"は候補から消えたよ（手がかり1枚分）";
   renderRevState();
+  $("revDelta").textContent="−1人";
+  var cell=$("revGrid-"+a.id);
+  if(cell){cell.style.animationDelay="0ms";cell.classList.add("just-out")}
 }
 function clueTitle(evalCount){
   return evalCount<=1?"一発的中":evalCount<=2?"天才推理":evalCount<=3?"鋭い読み":
