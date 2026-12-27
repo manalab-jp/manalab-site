@@ -16,9 +16,6 @@
     <loc>https://manalab-jp.github.io/manalab-site/agent-shindan.html</loc>
   </url>
   <url>
-    <loc>https://manalab-jp.github.io/manalab-site/agent-akinator.html</loc>
-  </url>
-  <url>
     <loc>https://manalab-jp.github.io/manalab-site/apex-shindan.html</loc>
   </url>
   <url>
@@ -56,5 +53,8 @@
   </url>
   <url>
     <loc>https://manalab-jp.github.io/manalab-site/zzz-gacha.html</loc>
+  </url>
+  <url>
+    <loc>https://manalab-jp.github.io/manalab-site/start-era.html</loc>
   </url>
 </urlset>
