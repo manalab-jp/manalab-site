@@ -3,50 +3,62 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Valo Planet - VALORANT Player Community</title>
+<title>Valo Planet - Keep the moments worth keeping</title>
 <style>
+:root{
+  --bg:#0f1923; --surface:#1a2733; --text:#ece8e1; --muted:#9fb3c8;
+  --accent:#ff4655; --border:#2a3a4a;
+  --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px;
+  --radius-md:12px; --radius-lg:16px;
+  --font-sans: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0f1923;color:#ece8e1}
-.hero{padding:80px 24px;text-align:center;background:linear-gradient(180deg,#1a2733,#0f1923)}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.6}
+.hero{padding:80px var(--space-6);text-align:center}
 h1{font-size:48px;letter-spacing:2px}
-h1 span{color:#ff4655}
-.tagline{margin-top:16px;font-size:18px;color:#9fb3c8}
-.btn{display:inline-block;margin-top:32px;padding:14px 36px;background:#ff4655;color:#fff;text-decoration:none;font-weight:700;border-radius:4px}
-.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;max-width:960px;margin:48px auto;padding:0 24px}
-.card{background:#1a2733;border-radius:8px;padding:28px}
-.card h3{color:#ff4655;margin-bottom:10px}
-.card p{color:#c8d4e0;line-height:1.6;font-size:15px}
-.mock{max-width:420px;margin:24px auto 64px;background:#1a2733;border-radius:16px;padding:24px}
-.mock h2{font-size:20px;margin-bottom:16px}
-.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2a3a4a}
-.stat b{color:#ff4655}
-.clip{background:#0f1923;border-radius:8px;padding:16px;margin-top:16px}
-.clip small{color:#9fb3c8}
-footer{text-align:center;padding:32px;color:#5a6b7c;font-size:13px}
+h1 span{color:var(--accent)}
+.tagline{margin-top:var(--space-4);font-size:18px;color:var(--muted)}
+.btn{display:inline-block;margin-top:var(--space-8);padding:14px 36px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;border-radius:4px}
+.note{margin-top:var(--space-3);color:var(--muted);font-size:13px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;max-width:960px;margin:48px auto;padding:0 var(--space-6)}
+.card{background:var(--surface);border-radius:var(--radius-md);padding:28px}
+.card h3{color:var(--accent);margin-bottom:10px;font-size:16px}
+.card p{color:var(--text);font-size:15px}
+.mock{max-width:420px;margin:var(--space-6) auto 64px;background:var(--surface);border-radius:var(--radius-lg);padding:var(--space-6)}
+.mock h2{font-size:20px;margin-bottom:var(--space-4)}
+.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.stat b{color:var(--accent)}
+.clip{background:var(--bg);border-radius:var(--radius-md);padding:var(--space-4);margin-top:var(--space-4)}
+.clip small{color:var(--muted)}
+.actions{display:flex;gap:var(--space-2);margin-top:var(--space-3);flex-wrap:wrap}
+.actions span{border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:13px}
+footer{text-align:center;padding:var(--space-8);color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="hero">
 <h1>VALO <span>PLANET</span></h1>
-<p class="tagline">A VALORANT player community app for Japanese players.<br>Match history, clip candidates, and short performance summaries in Japanese.</p>
+<p class="tagline">After each match, only the moments worth keeping stay — three clips, ready to share.<br>Clip candidate selection, a plain record of facts, and one-tap sharing to X and Discord.</p>
 <a class="btn" href="#">Sign in with Riot Account</a>
-<p style="margin-top:12px;color:#5a6b7c;font-size:13px">Currently in development (closed beta)</p>
+<p class="note">Currently in development (closed beta). UI language: English (Japanese available).</p>
 </div>
 <div class="features">
-<div class="card"><h3>Match History &amp; Stats</h3><p>Sign in with your Riot account to view your own match history, rank, and performance stats.</p></div>
-<div class="card"><h3>Clip Candidates</h3><p>We automatically pick highlight-worthy matches (ACE, 1v3 / 1v4 clutches) so you can share them before replays expire.</p></div>
-<div class="card"><h3>Japanese Summary</h3><p>A short performance summary in Japanese after each match: what went well and what to improve.</p></div>
-<div class="card"><h3>Share Clips</h3><p>Share short clips with other players in a vertical clip feed.</p></div>
+<div class="card"><h3>Clip Candidate Selection</h3><p>Highlight-worthy moments (ACE, 1v3 / 1v4 clutches, manual hotkey saves) are collected automatically. You keep or discard each one — only three stay.</p></div>
+<div class="card"><h3>One-Tap Sharing</h3><p>Kept clips go straight to X or Discord, or export as vertical video. Post text is generated for you and stays editable.</p></div>
+<div class="card"><h3>A Record of Facts</h3><p>No coaching text. Just the facts of your recent matches: score, KDA, and the moments that mattered, so you can judge for yourself.</p></div>
+<div class="card"><h3>Friends at a Glance</h3><p>See linked friends' recent results and rank movement from your phone, even when your PC is off.</p></div>
 </div>
 <div class="mock">
 <h2>Demo UI</h2>
 <div class="stat"><span>Rank</span><b>Immortal 2</b></div>
-<div class="stat"><span>RR</span><b>142</b></div>
 <div class="stat"><span>Last match</span><b>13 - 9 WIN</b></div>
 <div class="stat"><span>K / D / A</span><b>21 / 14 / 6</b></div>
-<div class="clip"><b>Clip candidate: 1v3 clutch</b><br><small>Round 19 - Ascent B site. Replay expires in 6 days.</small></div>
-<div class="clip"><b>Summary</b><br><small>Strong entry fragging in the first half. Consider saving utility for retakes.</small></div>
+<div class="clip"><b>3 clips left from yesterday's match</b><br><small>1v3 clutch — Round 19, Ascent B site. Replay expiry is an estimate: about 6 days.</small>
+<div class="actions"><span>Keep</span><span>Discard</span></div></div>
+<div class="clip"><b>Kept clip</b><br><small>ACE — Round 7, Lotus C site.</small>
+<div class="actions"><span>Share to Discord</span><span>Save vertical video</span><span>Post to X</span></div></div>
 </div>
-<footer>Valo Planet is not endorsed by Riot Games. VALORANT is a trademark of Riot Games, Inc.<br>Privacy: We only access data for players who sign in with their own Riot account and consent to share it.</footer>
+<footer>Valo Planet is not endorsed by Riot Games. VALORANT is a trademark of Riot Games, Inc.<br>Privacy: We only access data for players who sign in with their own Riot account and consent to share it. Clips stay on your device until you choose to share them.</footer>
 </body>
 </html>
