@@ -445,6 +445,36 @@ header{padding:10px 0 6px}
 @media(max-width:350px){.head-row{gap:2px}.manalab-back{padding:6px}.theme-switch button{padding:6px}.title-row{gap:5px}.ref-table td,.ref-table th{padding:6px 3px}.converter select{font-size:16px}}
 
 </style>
+<style>
+/* Optional separate source/target DPI without disrupting the compact default flow. */
+.split-dpi{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin:8px 0 0;padding:0 1px}
+.split-check{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink-2);cursor:pointer;min-height:37px}
+.split-check input{appearance:none;flex:none;width:18px;height:18px;border:1.5px solid var(--line);border-radius:4px;margin:0;background:var(--surface);display:grid;place-items:center;min-height:18px!important}
+.split-check input:checked{background:var(--teal);border-color:var(--teal)}
+.split-check input:checked::after{content:"✓";font-size:14px;color:#fff;line-height:1;font-weight:900}
+.split-target{display:flex;align-items:center;gap:6px;min-width:0}
+.split-label{font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap}
+.split-target #targetDpiInput{width:88px;min-width:0;min-height:40px;height:40px;padding:5px 7px;font:700 16px "JetBrains Mono",monospace;text-align:left}
+.input-note{margin-top:2px}
+.result-dpi{font-size:11px;color:var(--muted);margin:3px 0 0;font-weight:600}
+.result-dpi strong{font-family:"JetBrains Mono",monospace;color:var(--ink)}
+.result-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.open-turn{flex:none;padding:4px 8px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:var(--surface);text-decoration:none;font-size:13px;font-weight:700}
+.open-turn svg,.open-turn span{color:var(--teal)}
+.open-turn[aria-disabled=true]{opacity:.5;pointer-events:none}
+@media(max-width:600px){
+.converter .split-dpi{margin-top:3px;gap:5px}
+.split-check{font-size:11px;min-height:34px;gap:4px}
+.split-target{gap:3px}
+.split-label{font-size:9px}
+.split-target #targetDpiInput{width:68px;min-height:36px;height:36px;font-size:16px;padding:4px}
+.result-dpi{font-size:10px;margin-top:1px}
+.open-turn{min-height:32px;font-size:11px;padding:3px 6px;gap:4px}.open-turn svg{width:14px;height:14px}.result-top .r-label{font-size:10px;gap:3px;letter-spacing:0}.result-top .live-dot{margin-left:3px}
+.quick-stat{margin-top:6px;padding-top:6px}
+}
+@media(max-width:350px){.split-check{font-size:10px}.split-label{font-size:8px}.split-target #targetDpiInput{width:61px}}
+
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -463,7 +493,7 @@ header{padding:10px 0 6px}
       </div>
     </div>
     <div class="title-row"><h1>センシ変換ツール</h1><span class="title-badge">10 GAMES</span></div>
-    <p class="lead">ゲームを変えても、振り向きは同じ。入力するだけで即変換。</p>
+    <p class="lead">入力するだけ。ゲームを変えても同じ振り向き。</p>
   </header>
 
   <div class="grid">
@@ -502,7 +532,7 @@ header{padding:10px 0 6px}
         <div class="range-meta"><span>10cm（ハイセンシ）</span><span>スライダーで調整</span><span>100cm（ローセンシ）</span></div></div>
         </div>
         <div class="dpi-box">
-          <label class="flabel" for="dpiInput">DPI（共通）</label>
+          <label class="flabel" for="dpiInput" id="dpiLabel">DPI（共通）</label>
           <input class="mono" type="number" id="dpiInput" inputmode="numeric" step="any" min="0" value="800" />
           <div class="chips" id="dpiChips">
             <button type="button" class="chip" data-dpi="400">400</button>
@@ -512,17 +542,25 @@ header{padding:10px 0 6px}
           </div>
         </div>
       </div>
-      <p class="input-note" id="inputNote">変換元と変換先は同じDPIで計算します。</p>
+      <div class="split-dpi" id="splitDpiRow">
+        <label class="split-check"><input type="checkbox" id="splitDpi"><span>変換先のDPIを別にする</span></label>
+        <div class="split-target hidden" id="targetDpiField">
+          <label for="targetDpiInput" class="split-label">変換先DPI</label>
+          <input type="number" id="targetDpiInput" step="any" min="0" inputmode="numeric" value="800" class="mono">
+        </div>
+      </div>
+      <p class="input-note" id="inputNote">同じマウスDPIで計算します。</p>
     </section>
 
     <section class="card primary-result" aria-label="変換結果">
       <div class="result-hero">
-        <p class="r-label">変換結果 <span class="live-dot"></span> リアルタイム</p>
+        <div class="result-top"><p class="r-label">変換結果 <span class="live-dot"></span> リアルタイム</p><a class="open-turn" id="turnLink" href="turn-3d.html" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm-9 5 9 5 9-5m-9 5v8"/></svg> 3Dで見る <span aria-hidden="true">↗</span></a></div>
         <p class="r-game" id="resultGame">Apex Legends の感度</p>
         <div class="result-action">
           <p class="r-value" id="resultValue" aria-live="polite">1.114</p>
           <button type="button" class="copy-main" id="copyMain"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg> コピー</button>
         </div>
+        <p id="resultDpi" class="result-dpi">変換先 DPI <strong>800</strong></p>
         <div class="quick-stat"><span>振り向き 360°</span><strong id="quickCm">46.7 cm</strong><span class="quick-divider"></span><span>180°</span><strong id="quickHalf">23.3 cm</strong></div>
         <p class="hidden input-error" id="inputError" role="status">0より大きい有効な数値を入力してください。</p>
       </div>
@@ -532,7 +570,7 @@ header{padding:10px 0 6px}
 
   <section class="card details-card" aria-label="詳細とプリセット">
     <details class="result-details">
-      <summary>感度の詳細・振り向き3D</summary>
+      <summary>感度の詳細</summary>
       <div class="stats">
           <div class="stat">
           <p class="s-label">eDPI（DPI × 感度）</p>
@@ -568,13 +606,7 @@ header{padding:10px 0 6px}
         <p class="zone-text" id="zoneText"></p>
       </div>
 
-      <a class="tool-link" href="turn-3d.html" target="_blank" rel="noopener">
-        <span class="tool-link-body">
-          <span class="tool-link-title">振り向きの距離を3Dで見る</span>
-          <span class="tool-link-sub">いまの感度で180°振り向くと、マウスはどれだけ動く？ 姉妹ツール「振り向き3Dビジュアライザー」で立体的に確認できます。</span>
-        </span>
-        <span class="tool-link-arrow" aria-hidden="true">→</span>
-      </a>
+
     </details>
       <details class="presets">
         <summary>よく使う設定・プリセット（7種類）</summary>
@@ -593,7 +625,7 @@ header{padding:10px 0 6px}
   <!-- ============ all games ============ -->
   <section id="allGames" class="card" style="margin-top:16px" aria-label="全ゲーム変換一覧">
     <h2>全ゲーム変換一覧</h2>
-    <p class="sub">いまの振り向き（cm/360°）のまま各ゲームで使う場合の感度です。行のコピーでそのまま使えます。</p>
+    <p class="sub">いまの振り向き（cm/360°）を保ち、変換先DPIで各ゲームをプレイする場合の感度です。行のコピーでそのまま使えます。</p>
     <div class="game-list" id="gameList"></div>
     <button type="button" class="copy-all" id="copyAll">全ゲーム分をまとめてコピー</button>
     <div class="note-box">
@@ -632,7 +664,7 @@ header{padding:10px 0 6px}
       </details>
       <details>
         <summary>DPI を変えたら感度も変えるべき？</summary>
-        <p>DPI を2倍にしたら、ゲーム内感度を半分にすれば振り向きは同じになります（eDPI が同じになるため）。DPIを変更して同じ振り向きにしたい場合は、まず現在の設定で cm/360° を確認し、cm/360° モードで新しいDPIを入力してください。</p>
+        <p>DPI を2倍にしたら、ゲーム内感度を半分にすれば振り向きは同じになります（eDPI が同じになるため）。元のDPIと感度を入力し、「変換先のDPIを別にする」をオンにして新しいDPIを指定してください。振り向き（cm/360°）が一致する感度を計算します。</p>
       </details>
       <details>
         <summary>cm/360° って何？なぜ便利なの？</summary>
@@ -706,6 +738,17 @@ header{padding:10px 0 6px}
 
   var mode = "game"; // "game" | "cm"
   var toastTimer = null;
+  var splitDpi=$("splitDpi"), targetDpiInput=$("targetDpiInput"), gameSourceBeforeCm=null;
+  function targetDpi(){
+    return num(mode==="game"&&splitDpi.checked?targetDpiInput:dpiInput,NaN);
+  }
+  function syncDpiUI(){
+    var separate=mode==="game"&&splitDpi.checked;
+    $("splitDpiRow").classList.toggle("hidden",mode==="cm");
+    $("targetDpiField").classList.toggle("hidden",!separate);
+    $("dpiLabel").textContent=mode==="cm"?"変換先DPI":separate?"元のDPI":"DPI（共通）";
+    $("inputNote").textContent=mode==="cm"?"距離はそのまま、変換先DPIで計算。":separate?"元の振り向き距離を維持して変換します。":"同じマウスDPIで計算します。";
+  }
 
   // ---- theme (ManaLab共通仕様: デフォルトはライト、選択は localStorage "manalab.theme" に保存) ----
   var themeLightBtn=$("themeLight"), themeDarkBtn=$("themeDark");
@@ -769,7 +812,7 @@ header{padding:10px 0 6px}
   }
 
   function render(){
-    var dpi=num(dpiInput,NaN);
+    var dpi=targetDpi();
     var cm=currentCm();
     var toId=toGame.value;
     var toSens=sensFromCm(toId, cm, dpi);
@@ -777,6 +820,16 @@ header{padding:10px 0 6px}
     $("copyMain").disabled=$("copyAll").disabled=!valid;
     $("inputError").classList.toggle("hidden",valid);
     $("meterPin").classList.toggle("hidden",!valid);
+    $("resultDpi").innerHTML="変換先 DPI <strong>"+(Number.isFinite(dpi)?String(dpi):"—")+"</strong>";
+    var turnLink=$("turnLink");
+    if(valid){
+      var q=new URLSearchParams({game:toId,sens:String(toSens),dpi:String(dpi),cm:String(cm)});
+      turnLink.href="turn-3d.html?"+q.toString();
+      turnLink.removeAttribute("aria-disabled");turnLink.removeAttribute("tabindex");
+    }else{
+      turnLink.removeAttribute("href");turnLink.setAttribute("aria-disabled","true");turnLink.setAttribute("tabindex","-1");
+    }
+    syncDpiUI();
     $("quickCm").textContent=valid?cm.toFixed(1)+" cm":"—";
     $("quickHalf").textContent=valid?(cm/2).toFixed(1)+" cm":"—";
     resultGame.textContent=GAMES[toId].name+" の感度（"+GAMES[toId].scale+"）";
@@ -799,7 +852,7 @@ header{padding:10px 0 6px}
       edpiNote.textContent=GAMES[toId].name+" 基準";
     }else{
       var s=num(sensInput,0.35);
-      edpiValue.textContent=Math.round(dpi*s).toLocaleString("ja-JP");
+      edpiValue.textContent=Math.round(num(dpiInput,NaN)*s).toLocaleString("ja-JP");
       edpiNote.textContent=GAMES[fromGame.value].name+" 基準";
     }
 
@@ -841,11 +894,11 @@ header{padding:10px 0 6px}
     ORDER.forEach(function(id){
       var v=sensFromCm(id, cm, dpi);
       var row=document.createElement("div");
-      row.className="game-row"+(mode==="game" && id===fromGame.value ? " is-from":"");
+      row.className="game-row"+(mode==="game" && id===fromGame.value && dpi===num(dpiInput,NaN) ? " is-from":"");
       var name=document.createElement("div"); name.className="g-name";
       name.textContent=GAMES[id].name;
       var small=document.createElement("small");
-      small.textContent=GAMES[id].scale+" ・ eDPI "+Math.round(dpi*v).toLocaleString("ja-JP")+(mode==="game" && id===fromGame.value ? " ・ 変換元":"");
+      small.textContent=GAMES[id].scale+" ・ eDPI "+Math.round(dpi*v).toLocaleString("ja-JP")+(mode==="game" && id===fromGame.value ? (dpi===num(dpiInput,NaN)?" ・ 変換元":" ・ 同じゲーム"):"");
       name.appendChild(small);
       var val=document.createElement("div"); val.className="g-val"; val.textContent=fmt(id,v)+(GAMES[id].suffix||"");
       var btn=document.createElement("button"); btn.type="button"; btn.className="g-copy"; btn.textContent="コピー";
@@ -862,7 +915,7 @@ header{padding:10px 0 6px}
 
     // dpi chips highlight
     var chips=document.querySelectorAll("#dpiChips .chip");
-    chips.forEach(function(c){ c.classList.toggle("on", parseFloat(c.getAttribute("data-dpi"))===dpi); });
+    chips.forEach(function(c){ c.classList.toggle("on", parseFloat(c.getAttribute("data-dpi"))===num(dpiInput,NaN)); });
   }
 
   function syncSliderRange(){ render(); }
@@ -876,6 +929,11 @@ header{padding:10px 0 6px}
   toGame.addEventListener("change", render);
   sensInput.addEventListener("input", render);
   dpiInput.addEventListener("input", render);
+  targetDpiInput.addEventListener("input",render);
+  splitDpi.addEventListener("change",function(){
+    if(splitDpi.checked){targetDpiInput.value=dpiInput.value;}
+    render();
+  });
   cmInput.addEventListener("input", render);
   sensSlider.addEventListener("input", function(){ sensInput.value=parseFloat(sensSlider.value).toFixed(3); render(); });
   cmSlider.addEventListener("input", function(){ cmInput.value=parseFloat(cmSlider.value).toFixed(1); render(); });
@@ -884,10 +942,14 @@ header{padding:10px 0 6px}
     if(mode==="cm"){ showToast("cm/360° モードでは入れ替えは不要です"); return; }
     var f=fromGame.value, t=toGame.value;
     var cur=num(sensInput,NaN);
-    if(!Number.isFinite(cur)) return;
-    var converted=convertSens(f, cur, t);
+    var oldSourceDpi=num(dpiInput,NaN),oldTargetDpi=targetDpi();
+    if(!Number.isFinite(cur)||!Number.isFinite(oldSourceDpi)||!Number.isFinite(oldTargetDpi)) return;
+    var converted=convertSens(f,cur,t)*oldSourceDpi/oldTargetDpi;
+    if(!Number.isFinite(converted)||converted<=0)return;
+    if(splitDpi.checked){dpiInput.value=oldTargetDpi;targetDpiInput.value=oldSourceDpi;}
     fromGame.value=t; toGame.value=f;
-    sensInput.value=converted.toFixed(GAMES[t].decimals);
+    // Keep full precision internally so repeated swaps preserve the physical distance.
+    sensInput.value=String(Number(converted.toPrecision(12)));
     render();
   });
 
@@ -910,19 +972,28 @@ header{padding:10px 0 6px}
     copyText(resultValue.textContent.replace(/%$/,""), GAMES[toGame.value].name+" の感度 "+resultValue.textContent+" をコピーしました");
   });
   $("copyAll").addEventListener("click", function(){
-    var dpi=num(dpiInput,800); var cm=currentCm();
+    var dpi=targetDpi(); var cm=currentCm();
     var lines=ORDER.map(function(id){ return GAMES[id].name+": "+fmt(id, sensFromCm(id,cm,dpi))+"（DPI "+dpi+"）"; });
     lines.push("振り向き: "+cm.toFixed(1)+" cm/360°");
     copyText(lines.join("\n"), "全ゲーム分をコピーしました");
   });
 
   function setMode(m){
+    if(m===mode){render();return;}
     var previousCm=currentCm();
+    if(mode==="game"&&m==="cm"&&splitDpi.checked){
+      gameSourceBeforeCm=dpiInput.value;
+      dpiInput.value=targetDpiInput.value;
+    }else if(mode==="cm"&&m==="game"&&splitDpi.checked){
+      targetDpiInput.value=dpiInput.value;
+      if(gameSourceBeforeCm!==null)dpiInput.value=gameSourceBeforeCm;
+      gameSourceBeforeCm=null;
+    }
     mode=m;
     $("fromField").classList.toggle("hidden",m==="cm");
     $("swapField").classList.toggle("hidden",m==="cm");
     $("fromGame").closest(".row2").classList.toggle("cm-row",m==="cm");
-    $("inputNote").textContent=m==="cm"?"変換先のマウスDPIを入力してください。":"変換元と変換先は同じDPIで計算します。";
+    syncDpiUI();
     $("tab-game").setAttribute("aria-selected", m==="game" ? "true":"false");
     $("tab-cm").setAttribute("aria-selected", m==="cm" ? "true":"false");
     $("mode-game").classList.toggle("hidden", m!=="game");

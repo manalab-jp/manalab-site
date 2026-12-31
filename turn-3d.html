@@ -298,6 +298,146 @@
 .manalab-back:focus-visible{outline:3px solid var(--accent,#0f766e);outline-offset:2px}
 .manalab-back--row{margin:0 0 16px}
 </style>
+<style id="turn3d-ui-refresh">
+/* Compact simulator HUD. 3D view first, controls stay immediately reachable. */
+[hidden]{display:none!important}
+.layout{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px}
+.layout>*{min-width:0}
+main{min-width:0}
+.hero{padding:18px 0 0}
+.hero h1{font-size:clamp(26px,4.2vw,40px)}
+.hero p{margin:7px 0 0;font-size:13px}
+.layout{margin-top:14px}
+.card-head h2{letter-spacing:0}
+.stats{margin-bottom:10px;gap:8px}
+.stat{min-width:0;padding:13px 14px;border-radius:18px}
+.stat .v{font-size:35px;overflow-wrap:anywhere}
+.stat.main .v{font-size:43px}
+.stat .sub{font-size:11px}
+.visual-card{--radius:20px}
+.visual-head{padding:11px 14px 8px}
+.visual-head span{font-weight:800;color:var(--accent2);white-space:nowrap}
+.visual-head h2{font-weight:900}
+.play-row{gap:7px;padding:0 14px 10px;flex-wrap:nowrap}
+.play-row .btn{min-width:0;font-size:14px;min-height:44px;padding:9px 10px;gap:7px;border-radius:12px}
+.play-row .btn.primary{background:#056b9e;color:#fff;text-shadow:none}
+[data-theme=dark] .play-row .btn.primary{background:#fb923c;color:#26160f}
+.play-row .btn:focus-visible,.settings-jump:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.settings-jump{font-size:12px;white-space:nowrap;color:var(--text);text-decoration:none;background:var(--input-bg);border:1px solid var(--field-border);border-radius:11px;padding:8px 12px;display:none;align-items:center;justify-content:center;font-weight:800}
+#scene,#scene-2d{height:330px;width:100%;display:block}
+#scene-2d{touch-action:auto}
+#scene-2d[hidden],#scene[hidden]{display:none!important}
+.scene-hint{font-size:10.5px}
+.live-badge{gap:5px}
+.live-badge span{padding:5px 10px}
+.live-badge span i{letter-spacing:0}
+.gv{height:115px}
+.gv-hud{padding:4px 9px}
+.gv-cap{padding:3px 8px}
+.warn{padding:9px 13px;font-size:12px}
+.band{margin:12px 0}
+.band-note{margin:0 0 12px;font-size:12px}
+.settings-card{scroll-margin-top:80px}
+.transfer-note{font-size:12px;line-height:1.5;padding:9px;border:1px solid var(--pad-on-border);border-radius:9px;background:var(--pad-on-bg);margin:8px 0 4px;color:var(--text)}
+.game-picks{gap:4px}
+.game-pick{min-height:35px}
+#distance-fields[hidden],#sens-fields[hidden]{display:none!important}
+@media(max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:10px}
+  main{display:contents}
+  .stats{order:0;margin:0}
+  .visual-card{order:1}
+  .settings-card{order:2}
+  .band{order:3;margin:0}
+  .band-note{order:4;margin:0}
+  .howto{order:5;margin:0}
+  .settings-jump{display:inline-flex}
+  .head-in{padding:7px 12px;gap:8px}
+  .head-actions{gap:5px;flex-wrap:nowrap}
+  .head-link{font-size:11px;padding:7px 8px;min-height:36px}
+  .manalab-back{font-size:11px;min-height:36px;padding:7px 8px}
+  .theme-toggle{font-size:11px;min-height:36px;padding:7px 9px;gap:4px}
+  .theme-toggle svg{width:16px;height:16px}
+  .theme-toggle small{display:none}
+  .brand-mark{width:27px;height:27px;border-radius:8px;font-size:14px}
+  .brand-name{font-size:13px}
+  .wrap{padding:0 12px 30px}
+  .hero{padding:12px 0 0}
+  .hero h1{font-size:26px}
+  .hero p{font-size:11.5px;margin-top:5px;line-height:1.45}
+  .layout{margin-top:10px}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .stat.main{grid-column:auto}
+  .stat{border-radius:11px;padding:10px 8px}
+  .stat .k{font-size:10px;line-height:1.25;letter-spacing:0}
+  .stat .v,.stat.main .v{font-size:27px;line-height:1.02;margin-top:4px;letter-spacing:-.025em}
+  .stat .v small{font-size:11px}
+  .stat .sub{font-size:9px;line-height:1.35}
+  .visual-card{--radius:14px}
+  .visual-head{padding:9px 10px 6px}
+  .visual-head h2{font-size:13px}
+  .visual-head span{font-size:10px}
+  .play-row{padding:0 8px 8px;gap:5px}
+  .play-row .btn{font-size:12px;padding:7px 6px;min-height:44px;border-radius:8px;gap:5px}
+  .settings-jump{font-size:11px;min-width:54px;padding:6px 7px;border-radius:8px}
+  .play-row .btn .tri{border-top-width:5px;border-bottom-width:5px;border-left-width:8px}
+  #scene,#scene-2d{height:192px}
+  #scene{touch-action:pan-y}
+  .live-badge{right:6px;top:6px;gap:4px}
+  .live-badge span{font-size:12px;padding:4px 8px;min-width:52px}
+  .live-badge span i{font-size:9px}
+  .scene-hint{bottom:5px;left:auto;right:5px;padding:3px 6px;font-size:9px}
+  .gv{height:80px}
+  .gv-hud{left:6px;top:5px;padding:4px 7px}
+  .gv-hud b{font-size:15px}
+  .gv-hud span{font-size:8px}
+  .gv-cap{right:5px;bottom:5px;font-size:9px;padding:2px 6px}
+  .cross{height:18px;width:18px}
+  .mark .lb,.mark .dg{font-size:9px}
+  .warn{font-size:11px;padding:8px 10px;line-height:1.5}
+  .settings-card .card-head{padding:11px 12px 7px}
+  .settings-card .card-body{padding:4px 12px 12px}
+  .settings-card .note{font-size:11px}
+  .band div{border-radius:9px;font-size:9px;padding:6px 2px}
+  .band div b{font-size:10px}
+  .band-note{font-size:11.5px}
+}
+@media(max-width:560px){
+  .head-in{flex-wrap:nowrap}
+  .brand-name{display:none}
+  .head-actions{margin-left:auto;gap:4px}
+  .manalab-back svg{width:13px;height:13px}
+  .hero h1{font-size:22px}
+  .stat .sub{display:none}
+  .stat .v,.stat.main .v{font-size:23px}
+}
+@media(max-width:350px){
+  .wrap{padding:0 8px 25px}
+  .head-in{padding:6px 8px;gap:4px}
+  .head-link,.manalab-back,.theme-toggle{font-size:10px;padding:6px;gap:4px}
+  .head-link{letter-spacing:-.04em}
+  .hero h1{font-size:19px}
+  .stat{padding:8px 5px}
+  .stat .v,.stat.main .v{font-size:21px}
+  .settings-jump{min-width:45px;font-size:10px}
+  .play-row .btn{font-size:11px}
+  #scene,#scene-2d{height:170px}
+}
+@media(prefers-reduced-motion:reduce){
+  .play-row .btn,.band div{transition:none}
+}
+
+</style>
+<style>
+.xfer-short{display:none}
+@media(max-width:600px){
+  .head-in{gap:4px}
+  .head-actions{gap:4px;margin-left:auto;min-width:0;flex:1;justify-content:flex-end}
+  .head-link,.manalab-back,.theme-toggle{white-space:nowrap;flex:none;min-height:38px}
+  .xfer-long{display:none}.xfer-short{display:inline}
+}
+@media(max-width:380px){header .brand{display:none}.head-actions{margin:0;justify-content:space-between}}
+</style>
 </head>
 <body>
 <header>
@@ -310,7 +450,7 @@
         <svg class="ic-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 0 1 9.8 3.4a.6.6 0 0 0-.8-.8 10.5 10.5 0 1 0 12.4 12.4.6.6 0 0 0-.8-.8z"/></svg>
         <span id="theme-label">ライト</span><small>THEME</small>
       </button>
-      <a class="head-link" href="#converter">⇄ センシ変換ツール</a>
+      <a class="head-link" href="#converter">⇄ <span class="xfer-long">センシ変換ツール</span><span class="xfer-short">センシ変換</span></a>
     </div>
   </div>
 </header>
@@ -318,12 +458,12 @@
 <div class="wrap">
   <section class="hero">
     <h1>振り向きは、<em>何cm</em> で見える。</h1>
-    <p>ゲーム・センシ・DPIを入れるだけ。「180°／360°振り向くときにマウスが何cm動くか」を、<strong>マウスパッドの3Dモデル</strong>と<strong>ゲーム視点</strong>の両方でそのまま再生します。数字だけではピンとこなかった振り向き距離が、一目で分かります。</p>
+    <p><strong>180°・360°の振り向き距離</strong>をマウスパッドとゲーム視点でシミュレーション。</p>
   </section>
 
   <div class="layout">
     <!-- CONTROLS -->
-    <aside class="card" aria-label="設定">
+    <aside class="card settings-card" id="settings" aria-label="設定">
       <div class="card-head"><h2>設定</h2><span>SETTINGS</span></div>
       <div class="card-body">
         <label class="flabel" for="game">ゲーム</label>
@@ -340,16 +480,23 @@
           <option value="cs2">Counter-Strike 2</option>
           <option value="ow2">Overwatch 2</option>
           <option value="siege">Rainbow Six Siege</option>
+          <option value="distance">cm/360° から表示</option>
         </select>
         <p class="note" id="game-note"></p>
-
+        <p id="transfer-note" class="transfer-note" hidden></p>
+        <div id="distance-fields" hidden>
+          <label class="flabel" for="distance-num">振り向き距離（cm / 360°）</label>
+          <div class="row2"><input type="number" id="distance-num" step="any" min="0" inputmode="decimal" value="46.7"></div>
+          <p class="note">ゲームやDPIに依存しない物理距離を表示します。</p>
+        </div>
+        <div id="sens-fields">
         <label class="flabel" for="sens-num">センシ（ゲーム内感度）</label>
         <div class="row2"><input type="number" id="sens-num" step="0.01" inputmode="decimal"></div>
         <input type="range" id="sens-range" aria-label="センシのスライダー">
         <div class="range-ends"><span id="sens-min"></span><span id="sens-max"></span></div>
 
         <label class="flabel" for="dpi-num">DPI</label>
-        <div class="row2"><input type="number" id="dpi-num" step="50" min="100" max="6400" inputmode="numeric"></div>
+        <div class="row2"><input type="number" id="dpi-num" step="any" min="0" inputmode="numeric"></div>
         <div class="chips" id="dpi-chips">
           <button type="button" class="chip" data-dpi="400">400</button>
           <button type="button" class="chip" data-dpi="800">800</button>
@@ -357,6 +504,7 @@
           <button type="button" class="chip" data-dpi="3200">3200</button>
         </div>
 
+        </div>
         <label class="flabel">マウスパッドのサイズ</label>
         <div class="pad-grid" id="pad-grid">
           <button type="button" class="pad-opt" data-w="35" data-d="30"><b>350 × 300</b><span>mm ・ コンパクト</span></button>
@@ -376,22 +524,19 @@
         <div class="stat"><div class="k">eDPI</div><div class="v" id="edpi">–</div><div class="sub">DPI × センシ</div></div>
       </div>
 
-      <div class="band" id="band" aria-label="センシ帯の目安">
-        <div data-band="0"><b>超ハイ</b>〜20cm</div>
-        <div data-band="1"><b>ハイ</b>20–30cm</div>
-        <div data-band="2"><b>ミドル</b>30–50cm</div>
-        <div data-band="3"><b>ロー</b>50–70cm</div>
-        <div data-band="4"><b>超ロー</b>70cm〜</div>
-      </div>
-      <p class="band-note" id="band-note"></p>
-
-      <section class="card" aria-label="3Dビジュアライザー">
-        <div class="card-head"><h2>3Dビュー ― マウスパッドとマウス</h2><span>THREE.JS</span></div>
+      <section class="card visual-card" aria-label="振り向きビジュアライザー">
+        <div class="card-head visual-head"><h2 id="view-title">マウス移動の3Dビュー</h2><span id="view-mode">THREE.JS</span></div>
+        <div class="play-row">
+          <button type="button" class="btn primary" id="play180"><span class="tri"></span>180° 再生</button>
+          <button type="button" class="btn ghost" id="play360"><span class="tri"></span>360° 再生</button>
+          <a href="#settings" class="settings-jump" aria-label="設定へ移動">設定 ↓</a>
+        </div>
         <div id="scene-wrap">
-          <canvas id="scene"></canvas>
+          <canvas id="scene" aria-label="マウスパッドと振り向き距離の3D表示"></canvas>
+          <canvas id="scene-2d" aria-label="マウスパッドと振り向き距離の2D表示" hidden></canvas>
           <div class="live-badge">
             <span><i>回転</i><em id="live-deg">0°</em></span>
-            <span><i>移動</i><em id="live-cm">0.0 cm</em></span>
+            <span><i>必要距離</i><em id="live-cm">0.0 cm</em></span>
           </div>
           <div class="scene-hint" id="scene-hint">ドラッグでカメラを少し回せます</div>
         </div>
@@ -405,11 +550,16 @@
 
         <p class="warn" id="warn"></p>
 
-        <div class="play-row">
-          <button type="button" class="btn primary" id="play180"><span class="tri"></span>180° 振り向きを再生</button>
-          <button type="button" class="btn ghost" id="play360"><span class="tri"></span>360° を再生</button>
-        </div>
       </section>
+
+      <div class="band" id="band" aria-label="センシ帯の目安">
+        <div data-band="0"><b>超ハイ</b>〜20cm</div>
+        <div data-band="1"><b>ハイ</b>20–30cm</div>
+        <div data-band="2"><b>ミドル</b>30–50cm</div>
+        <div data-band="3"><b>ロー</b>50–70cm</div>
+        <div data-band="4"><b>超ロー</b>70cm〜</div>
+      </div>
+      <p class="band-note" id="band-note"></p>
 
       <section class="card howto">
         <div class="card-head"><h2>計算の仕組み</h2><span>FORMULA</span></div>
@@ -443,6 +593,7 @@
     ow2:     { name:"Overwatch 2", yaw:0.0066, min:1, max:15, step:0.1, def:5.0, note:"yaw 0.0066。相対照準感度（スコープ時）は含みません。" },
     siege:   { name:"Rainbow Six Siege", yaw:0.0057295, min:1, max:30, step:1, def:8, note:"yaw 0.0057295。マルチプライヤー 0.02 前提の換算です。ADS感度は含みません。" }
   };
+  var GAME_LABELS={valorant:"VALORANT",apex:"Apex Legends",cs2:"Counter-Strike 2",ow2:"Overwatch 2",finals:"THE FINALS",marvel:"Marvel Rivals",siege:"Rainbow Six Siege",pubg:"PUBG",fortnite:"Fortnite",cod:"CoD / Warzone"};
   var MOUSE_W = 6; // cm, マウス本体の横幅の目安
 
   var $ = function(id){ return document.getElementById(id); };
@@ -462,7 +613,35 @@
     applySceneTheme();
   }
   var gameSel=$("game"), sensNum=$("sens-num"), sensRange=$("sens-range"), dpiNum=$("dpi-num");
-  var state = { game:"valorant", sens:0.35, dpi:800, padW:45, padD:40, angle:0, moved:0, overflow180:false, overflow360:false };
+  var state = { game:"valorant", sens:0.35, dpi:800, cm:46.654, padW:45, padD:40, angle:0, moved:0, overflow180:false, overflow360:false };
+  var suppliedName="", transferMessage="";
+  function positiveNumber(v){
+    if(v===null || typeof v==="undefined" || String(v).trim()==="") return null;
+    var n=Number(v);
+    return Number.isFinite(n) && n>0 ? n : null;
+  }
+  function physicalCm(key,sens,dpi) {
+    return (360/(GAMES[key].yaw*sens))/dpi*2.54;
+  }
+  // Transfer inputs from the converter. Preserve the exact physical distance when
+  // the selected title is unavailable here or its calculation model differs.
+  function readTransfer(search){
+    var q=new URLSearchParams(search), key=q.get("game");
+    var hasGame=Object.prototype.hasOwnProperty.call(GAMES,key);
+    var knownName=Object.prototype.hasOwnProperty.call(GAME_LABELS,key)?GAME_LABELS[key]:"";
+    var sens=positiveNumber(q.get("sens")), dpi=positiveNumber(q.get("dpi")), cm=positiveNumber(q.get("cm"));
+    if(!hasGame && key && !cm) return null;
+    if(!hasGame && !cm && !sens && !dpi) return null;
+    var game=hasGame?key:"valorant";
+    var sv=sens===null?GAMES[game].def:sens, dv=dpi===null?800:dpi;
+    var calculated=physicalCm(game,sv,dv);
+    var meaningful=Number.isFinite(calculated)&&calculated>0;
+    if(cm!==null && (!hasGame || sens===null || dpi===null || !meaningful || Math.abs(calculated-cm)>0.05)){
+      return {game:"distance",sens:sv,dpi:dv,cm:cm,name:knownName,message:(knownName?knownName+" ・ ":"")+"センシ変換から cm/360° を引き継ぎました。距離基準で表示しています。"};
+    }
+    if(!meaningful) return null;
+    return {game:game,sens:sv,dpi:dv,cm:calculated,name:knownName,message:"センシ変換から設定を引き継ぎました。"};
+  }
 
   /* ---------- game view strip ---------- */
   var MARKS = [
@@ -492,8 +671,71 @@
   }
 
   /* ---------- three.js scene ---------- */
-  var canvas=$("scene"), renderer=null, scene, camera, padMesh, pathMesh, ghostMesh, mouseGroup, edgeGlow, deskMesh=null;
-  var camAz=0, camAzT=0;
+  var canvas=$("scene"), fallbackCanvas=$("scene-2d"), fallbackCtx=null, fallbackActive=false;
+  var renderer=null, scene, camera, padMesh, pathMesh, ghostMesh, mouseGroup, edgeGlow, deskMesh=null;
+  var camAz=0, camAzT=0, viewTarget=180, viewMoved=0, viewOverflow=false;
+  function measureMotion(target, moved) {
+    var c=calc(), total=target===360?c.cm360:c.cm180;
+    var usable=Math.max(0,state.padW-MOUSE_W);
+    var distance=Math.min(total,usable), actual=Math.min(distance,Math.max(0,moved||0));
+    return {total:total,usable:usable,distance:distance,start:-distance/2,actual:actual,overflow:total>usable};
+  }
+  function fallbackRound(ctx,x,y,w,h,r) {
+    r=Math.min(r,w/2,h/2);
+    ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  }
+  function drawFallback() {
+    if(!fallbackActive) return;
+    if(!fallbackCtx) fallbackCtx=fallbackCanvas.getContext("2d");
+    if(!fallbackCtx) return;
+    var ctx=fallbackCtx,w=fallbackCanvas.clientWidth,h=fallbackCanvas.clientHeight;
+    if(!w||!h) return;
+    var dpr=Math.min(window.devicePixelRatio||1,2), pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+    if(fallbackCanvas.width!==pw||fallbackCanvas.height!==ph){fallbackCanvas.width=pw;fallbackCanvas.height=ph;}
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+    var dark=isDark(), accent=dark?"#fb923c":"#087da5", grid=dark?"#51647c":"#9bc5d6";
+    var bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,dark?"#0a1625":"#e8f6fa");bg.addColorStop(1,dark?"#14243a":"#c4e3ed");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+    var sx=Math.min((w-38)/state.padW, Math.max(10,h-74)/(state.padD*0.60));
+    var sy=sx*0.60, padW=state.padW*sx,padH=state.padD*sy;
+    var left=(w-padW)/2,top=43+(h-74-padH)/2, cx=w/2,cy=top+padH/2;
+    // Pad with 5 cm grid and explicit dimensions. X scale matches mouse travel.
+    ctx.save();ctx.shadowColor=dark?"#0009":"#33697b40";ctx.shadowBlur=10;ctx.shadowOffsetY=4;
+    fallbackRound(ctx,left,top,padW,padH,7);ctx.fillStyle=dark?"#23354b":"#f4fcff";ctx.fill();ctx.restore();
+    ctx.save();fallbackRound(ctx,left,top,padW,padH,7);ctx.clip();
+    ctx.strokeStyle=grid;ctx.lineWidth=.6;
+    for(var x=0;x<=state.padW;x+=5){ctx.beginPath();ctx.moveTo(left+x*sx,top);ctx.lineTo(left+x*sx,top+padH);ctx.stroke();}
+    for(var y=0;y<=state.padD;y+=5){ctx.beginPath();ctx.moveTo(left,top+y*sy);ctx.lineTo(left+padW,top+y*sy);ctx.stroke();}
+    ctx.restore();fallbackRound(ctx,left,top,padW,padH,7);ctx.strokeStyle=dark?"#6d8198":"#628fa5";ctx.lineWidth=1.2;ctx.stroke();
+    var m=measureMotion(viewTarget,viewMoved);
+    var x0=cx+m.start*sx,x1=x0+m.distance*sx,xm=x0+m.actual*sx;
+    ctx.lineCap="round";ctx.strokeStyle=dark?"#f9ab5750":"#11a3c64d";ctx.lineWidth=Math.max(4,6*sx*0.3);
+    ctx.beginPath();ctx.moveTo(x0,cy);ctx.lineTo(x1,cy);ctx.stroke();
+    ctx.strokeStyle=accent;ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x0,cy);ctx.lineTo(x1,cy);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle=accent;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x0,cy);ctx.lineTo(xm,cy);ctx.stroke();
+    function mouse(at,ghost){
+      var mw=MOUSE_W*sx,mh=11*sy; ctx.save();ctx.globalAlpha=ghost?.42:1;
+      fallbackRound(ctx,at-mw/2,cy-mh/2,mw,mh,Math.min(mw,mh)*.42);
+      ctx.fillStyle=ghost?(dark?"#4dcdbb":"#72c6c0"):"#27364a";ctx.fill();ctx.strokeStyle=ghost?"#2dbba7":"#132133";ctx.lineWidth=1;ctx.stroke();
+      ctx.fillStyle=ghost?"#a1f5e4":accent; fallbackRound(ctx,at-1.7,cy-mh*.28,3.4,Math.max(4,mh*.22),1.4);ctx.fill();
+      ctx.restore();
+    }
+    mouse(x1,true);mouse(xm,false);
+    if(viewOverflow){ctx.strokeStyle="#e4485d";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(left+padW,top+4);ctx.lineTo(left+padW,top+padH-4);ctx.stroke();}
+    ctx.font="700 11px system-ui,sans-serif";ctx.fillStyle=dark?"#c1d2e6":"#1d5265";
+    ctx.textAlign="left";ctx.fillText(state.padW+" × "+state.padD+" cm",Math.max(8,left),top-7);
+    ctx.font="600 10px system-ui,sans-serif";ctx.fillText("5 cm",10,h-12);ctx.strokeStyle=dark?"#b8d4e7":"#476c7b";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(46,h-15);ctx.lineTo(46+5*sx,h-15);ctx.stroke();
+  }
+  function activateFallback(){
+    fallbackActive=true;
+    if(renderer){try{renderer.dispose();}catch(e){}}
+    renderer=null;scene=null;camera=null;padMesh=null;pathMesh=null;ghostMesh=null;mouseGroup=null;edgeGlow=null;deskMesh=null;
+    canvas.hidden=true;fallbackCanvas.hidden=false;
+    $("view-title").textContent="マウス移動の2Dビュー";
+    $("view-mode").textContent="2D MODE";
+    $("scene-hint").textContent="上面図・奥行き圧縮表示";
+    drawFallback();
+  }
   function padTexture(w,d){
     var dark=isDark();
     var cw=1024, ch=Math.round(1024*d/w);
@@ -519,6 +761,7 @@
     var t=new THREE.CanvasTexture(c); t.anisotropy=4; return t;
   }
   function applySceneTheme(){
+    if(fallbackActive){ drawFallback(); return; }
     if(!scene) return;
     var dark=isDark();
     var bg = dark ? 0x090c11 : 0xdff3f9;
@@ -564,7 +807,11 @@
     resize(); animate();
   }
   function buildPad(){
-    if(padMesh){ scene.remove(padMesh); padMesh.geometry.dispose(); }
+    if(fallbackActive||!scene){updateCalc();return;}
+    if(padMesh){
+      scene.remove(padMesh); padMesh.geometry.dispose();
+      (Array.isArray(padMesh.material)?padMesh.material:[padMesh.material]).forEach(function(m){if(m.map)m.map.dispose();m.dispose();});
+    }
     var w=state.padW, d=state.padD;
     var side = isDark() ? 0x11151d : 0x9fd3e2, sideB = isDark() ? 0x0c0f16 : 0x86bfd4;
     var mats=[
@@ -577,31 +824,26 @@
     ];
     padMesh=new THREE.Mesh(new THREE.BoxGeometry(w,1.1,d), mats);
     padMesh.position.y=-0.55; scene.add(padMesh);
-    if(pathMesh){ scene.remove(pathMesh); pathMesh.geometry.dispose(); pathMesh=null; }
+    if(pathMesh){ scene.remove(pathMesh); pathMesh.geometry.dispose(); pathMesh.material.dispose(); pathMesh=null; }
     layoutMouse(0);
     updateCalc();
   }
-  function layoutMouse(progressDist){
-    // progressDist: 現在までに動いた距離(cm)。開始位置は中央基準。
-    var cm360=calc().cm360, dist180=cm360/2;
-    var usable=state.padW-MOUSE_W;
-    var dist=Math.min(dist180, usable);
-    var startX=-dist/2;
-    if(mouseGroup){
-      mouseGroup.position.set(startX + Math.min(progressDist||0, dist), 0.6, 0);
-      mouseGroup.rotation.y=0;
+  function layoutMouse(progressDist,target){
+    viewTarget=target===360?360:180;viewMoved=progressDist||0;viewOverflow=false;
+    var m=measureMotion(viewTarget,viewMoved);
+    if(mouseGroup){mouseGroup.position.set(m.start+m.actual,0.6,0);mouseGroup.rotation.y=0;}
+    if(ghostMesh){ghostMesh.position.set(m.start+m.distance,0.6,0);}
+    if(edgeGlow){edgeGlow.position.set(state.padW/2-0.2,0.6,0);}
+    if(padMesh&&scene){
+      if(pathMesh){scene.remove(pathMesh);pathMesh.geometry.dispose();pathMesh.material.dispose();}
+      pathMesh=new THREE.Mesh(new THREE.PlaneGeometry(Math.max(m.distance,0.1),9),
+        new THREE.MeshBasicMaterial({color:isDark()?0xff6a3d:0x0799bd,transparent:true,opacity:isDark()?.20:.30,depthWrite:false}));
+      pathMesh.rotation.x=-Math.PI/2;pathMesh.position.set(m.start+m.distance/2,0.06,0);scene.add(pathMesh);
     }
-    if(ghostMesh){ ghostMesh.position.set(startX+dist, 0.6, 0); }
-    if(edgeGlow){ edgeGlow.position.set(state.padW/2-0.2, 0.6, 0); }
-    // 軌跡
-    if(padMesh){
-      if(pathMesh){ scene.remove(pathMesh); pathMesh.geometry.dispose(); }
-      pathMesh=new THREE.Mesh(new THREE.PlaneGeometry(Math.max(dist,0.1), 9),
-        new THREE.MeshBasicMaterial({color:isDark() ? 0xff6a3d : 0x0799bd, transparent:true, opacity:isDark() ? .20 : .30, depthWrite:false}));
-      pathMesh.rotation.x=-Math.PI/2; pathMesh.position.set(startX+dist/2, 0.06, 0); scene.add(pathMesh);
-    }
+    drawFallback();
   }
   function resize(){
+    if(fallbackActive){drawFallback();return;}
     if(!renderer) return;
     var w=canvas.clientWidth, h=canvas.clientHeight;
     renderer.setSize(w,h,false);
@@ -611,6 +853,7 @@
     camera.lookAt(0,0,0);
   }
   function animate(){
+    if(!renderer)return;
     requestAnimationFrame(animate);
     camAz += (camAzT-camAz)*0.08;
     var r=Math.max(state.padW,state.padD)*1.55+34;
@@ -622,13 +865,14 @@
   canvas.addEventListener("pointerdown",function(e){ dragging=true; lastX=e.clientX; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener("pointermove",function(e){ if(!dragging) return; camAzT=Math.max(-0.55,Math.min(0.55, camAzT+(e.clientX-lastX)*0.004)); lastX=e.clientX; });
   canvas.addEventListener("pointerup",function(){ dragging=false; });
+  canvas.addEventListener("pointercancel",function(){ dragging=false; });
+  canvas.addEventListener("webglcontextlost",function(e){e.preventDefault();activateFallback();updateCalc();});
   window.addEventListener("resize", resize);
 
   /* ---------- calc ---------- */
   function calc(){
-    var g=GAMES[state.game];
-    var cm360=(360/(g.yaw*state.sens))/state.dpi*2.54;
-    return { cm360:cm360, cm180:cm360/2, edpi:state.dpi*state.sens };
+    var cm360=state.game==="distance"?state.cm:physicalCm(state.game,state.sens,state.dpi);
+    return {cm360:cm360,cm180:cm360/2,edpi:state.game==="distance"?null:state.dpi*state.sens};
   }
   function fmt(n,d){ return n.toLocaleString("ja-JP",{minimumFractionDigits:d,maximumFractionDigits:d}); }
   function bandOf(cm360){
@@ -645,11 +889,12 @@
     var c=calc(), usable=state.padW-MOUSE_W;
     $("cm180").textContent=fmt(c.cm180,1);
     $("cm360").textContent=fmt(c.cm360,1);
-    $("edpi").textContent=fmt(c.edpi, c.edpi<100?1:0);
+    $("edpi").textContent=c.edpi===null||!Number.isFinite(c.edpi)?"—":fmt(c.edpi,c.edpi<100?1:0);
     var b=bandOf(c.cm360);
     var nodes=$("band").children;
     for(var i=0;i<nodes.length;i++) nodes[i].className = i===b ? "on":"";
-    $("band-note").innerHTML=BAND_TEXT[b]+" 現在は <strong>"+GAMES[state.game].name+" / センシ "+state.sens+" / "+state.dpi+" DPI</strong>、cm/360 は <strong>"+fmt(c.cm360,1)+"cm</strong> です。";
+    var label=state.game==="distance"?"距離基準（"+(suppliedName?suppliedName+" / ":"")+"cm/360°）":GAMES[state.game].name+" / センシ "+state.sens+" / "+state.dpi+" DPI";
+    $("band-note").innerHTML=BAND_TEXT[b]+" 現在は <strong>"+label+"</strong>、cm/360 は <strong>"+fmt(c.cm360,1)+"cm</strong> です。";
     state.overflow180 = c.cm180>usable; state.overflow360 = c.cm360>usable;
     var warn=$("warn");
     if(state.overflow180){
@@ -659,9 +904,10 @@
       warn.innerHTML="⚠ <b>360°ではパッドが足りません。</b> 180°（"+fmt(c.cm180,1)+"cm）は収まりますが、360°には "+fmt(c.cm360,1)+"cm 必要で、使える幅は約 "+fmt(usable,0)+"cm です。";
       warn.className="warn show";
     } else { warn.className="warn"; warn.innerHTML=""; }
+    if(anim.playing) cancelMotion();
     if(edgeGlow) edgeGlow.material.opacity = 0;
-    if(!anim.playing) layoutMouse(0);
-    setLive(0,0);
+    layoutMouse(0,180);
+    setLive(0,0);setGameView(0);
   }
   function setLive(deg,cm){
     var d=$("live-deg"), c=$("live-cm");
@@ -670,32 +916,32 @@
   }
 
   /* ---------- animation ---------- */
-  var anim={playing:false};
+  var anim={playing:false,serial:0};
+  function cancelMotion(){
+    anim.serial++;anim.playing=false;
+    $("play180").disabled=false;$("play360").disabled=false;
+  }
   function play(targetDeg){
-    if(anim.playing || !mouseGroup) return;
-    var c=calc();
-    var total = targetDeg===180 ? c.cm180 : c.cm360;
-    var usable=state.padW-MOUSE_W;
-    var dist=Math.min(total, usable);
-    var startX=-dist/2;
-    var dur = targetDeg===180 ? 1300 : 2000;
-    var t0=null; anim.playing=true;
-    $("play180").disabled=true; $("play360").disabled=true;
-    var overflow = total>usable;
+    if(anim.playing || (!mouseGroup&&!fallbackActive)) return;
+    var m=measureMotion(targetDeg,0);
+    var dur=targetDeg===180?1300:2000,t0=null,run=++anim.serial;
+    anim.playing=true;
+    $("play180").disabled=true;$("play360").disabled=true;
+    layoutMouse(0,targetDeg);
     function step(ts){
-      if(!t0) t0=ts;
-      var p=Math.min((ts-t0)/dur,1);
-      var e=p<.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2; // easeInOutCubic
-      var deg=targetDeg*e, cm=total*e;
-      mouseGroup.position.x = startX + dist*e;
-      if(edgeGlow) edgeGlow.material.opacity = (overflow && p>0.92) ? (0.35+0.3*Math.sin(ts/60)) : 0;
-      if(overflow && p>=1){ mouseGroup.position.x = startX+dist + Math.sin(ts/28)*0.14; }
-      setGameView(deg); setLive(deg,cm);
-      if(p<1 || (overflow && ts-t0<dur+260)){ requestAnimationFrame(step); }
+      if(run!==anim.serial)return;
+      if(t0===null)t0=ts;
+      var p=Math.min((ts-t0)/dur,1),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+      var deg=targetDeg*e, required=m.total*e, actual=Math.min(required,m.distance);
+      viewMoved=actual;viewOverflow=m.overflow&&required>=m.usable;
+      if(mouseGroup)mouseGroup.position.x=m.start+actual;
+      if(edgeGlow)edgeGlow.material.opacity=viewOverflow?.52:0;
+      drawFallback();
+      setGameView(deg);setLive(deg,required);
+      if(p<1){requestAnimationFrame(step);}
       else{
-        anim.playing=false; $("play180").disabled=false; $("play360").disabled=false;
-        if(edgeGlow) edgeGlow.material.opacity = overflow?0.5:0;
-        setTimeout(function(){ if(!anim.playing){ layoutMouse(0); setGameView(0); setLive(0,0); if(edgeGlow) edgeGlow.material.opacity=0; } }, 900);
+        anim.playing=false;$("play180").disabled=false;$("play360").disabled=false;
+        setTimeout(function(){if(!anim.playing&&run===anim.serial){layoutMouse(0,180);setGameView(0);setLive(0,0);if(edgeGlow)edgeGlow.material.opacity=0;}},900);
       }
     }
     requestAnimationFrame(step);
@@ -704,15 +950,27 @@
   $("play360").addEventListener("click",function(){ play(360); });
 
   /* ---------- inputs ---------- */
+  function clearTransfer(){
+    suppliedName="";transferMessage="";$("transfer-note").hidden=true;
+  }
   function applyGame(key, keepSens){
-    state.game=key; var g=GAMES[key];
-    $("game-note").textContent=g.note;
-    sensRange.min=g.min; sensRange.max=g.max; sensRange.step=g.step;
-    $("sens-min").textContent=g.min; $("sens-max").textContent=g.max;
-    if(!keepSens){ state.sens=g.def; }
-    state.sens=Math.max(g.min,Math.min(g.max,state.sens));
-    sensNum.value=state.sens; sensRange.value=state.sens;
-    updateCalc();
+    var direct=key==="distance";
+    if(!direct&&!Object.prototype.hasOwnProperty.call(GAMES,key))key="valorant";
+    state.game=key;gameSel.value=key;
+    $("distance-fields").hidden=!direct;
+    $("sens-fields").hidden=direct;
+    if(direct){
+      $("game-note").textContent="距離基準：センシ変換から引き継いだ cm/360° をそのまま確認できます。";
+      $("distance-num").value=state.cm;
+    }else{
+      var g=GAMES[key];$("game-note").textContent=g.note;
+      sensRange.min=g.min;sensRange.max=g.max;sensRange.step=g.step;
+      $("sens-min").textContent=g.min;$("sens-max").textContent=g.max;
+      if(!keepSens)state.sens=g.def;
+      // The slider remains at the closest endpoint; the transferred numeric value is never clamped.
+      sensNum.value=state.sens;sensRange.value=Math.max(g.min,Math.min(g.max,state.sens));
+    }
+    dpiNum.value=state.dpi;syncDpiChips();syncGamePicks();updateCalc();
   }
   function syncGamePicks(){
     document.querySelectorAll(".game-pick").forEach(function(b){
@@ -728,25 +986,32 @@
       }
     });
   });
-  gameSel.addEventListener("change",function(){ applyGame(gameSel.value,false); syncGamePicks(); });
+  gameSel.addEventListener("change",function(){
+    if(gameSel.value==="distance"&&state.game!=="distance")state.cm=calc().cm360;
+    clearTransfer();applyGame(gameSel.value,false);
+  });
+  $("distance-num").addEventListener("input",function(){
+    var v=positiveNumber(this.value);if(v===null)return;
+    clearTransfer();state.cm=v;updateCalc();
+  });
   sensNum.addEventListener("input",function(){
-    var v=parseFloat(sensNum.value); if(isNaN(v)||v<=0) return;
-    state.sens=v; sensRange.value=Math.max(parseFloat(sensRange.min),Math.min(parseFloat(sensRange.max),v)); updateCalc();
+    var v=positiveNumber(sensNum.value);if(v===null||!Number.isFinite(physicalCm(state.game,v,state.dpi))||physicalCm(state.game,v,state.dpi)<=0)return;
+    clearTransfer();state.sens=v; sensRange.value=Math.max(parseFloat(sensRange.min),Math.min(parseFloat(sensRange.max),v)); updateCalc();
   });
   sensRange.addEventListener("input",function(){
-    state.sens=parseFloat(sensRange.value); sensNum.value=state.sens; updateCalc();
+    clearTransfer();state.sens=parseFloat(sensRange.value);sensNum.value=state.sens;updateCalc();
   });
   function syncDpiChips(){
     var chips=$("dpi-chips").children;
     for(var i=0;i<chips.length;i++) chips[i].className = parseInt(chips[i].getAttribute("data-dpi"),10)===state.dpi ? "chip on":"chip";
   }
   dpiNum.addEventListener("input",function(){
-    var v=parseInt(dpiNum.value,10); if(isNaN(v)||v<50) return;
-    state.dpi=v; syncDpiChips(); updateCalc();
+    var v=positiveNumber(dpiNum.value);if(v===null||!Number.isFinite(physicalCm(state.game,state.sens,v))||physicalCm(state.game,state.sens,v)<=0)return;
+    clearTransfer();state.dpi=v; syncDpiChips(); updateCalc();
   });
   $("dpi-chips").addEventListener("click",function(e){
     var b=e.target.closest(".chip"); if(!b) return;
-    state.dpi=parseInt(b.getAttribute("data-dpi"),10); dpiNum.value=state.dpi; syncDpiChips(); updateCalc();
+    clearTransfer();state.dpi=parseInt(b.getAttribute("data-dpi"),10);dpiNum.value=state.dpi; syncDpiChips(); updateCalc();
   });
   $("pad-grid").addEventListener("click",function(e){
     var b=e.target.closest(".pad-opt"); if(!b) return;
@@ -768,19 +1033,18 @@
       panel.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");
     });
   });
-  dpiNum.value=state.dpi; syncDpiChips();
+  var transfer=readTransfer(window.location.search);
+  if(transfer){
+    state.game=transfer.game;state.sens=transfer.sens;state.dpi=transfer.dpi;state.cm=transfer.cm;
+    suppliedName=transfer.name;transferMessage=transfer.message;
+    $("transfer-note").textContent=transferMessage;$("transfer-note").hidden=false;
+  }
+  applyGame(state.game, true);
   try{
     if(typeof THREE==="undefined") throw new Error("three not loaded");
     initThree();
-  }catch(err){
-    var msg=document.createElement("p");
-    msg.setAttribute("style","margin:0;padding:64px 16px 28px;color:var(--warn-text);font-size:14px;line-height:1.8");
-    msg.textContent="3Dの読み込みに失敗しました。通信環境を確認して、ページを開き直してみてください。（数値の計算はそのまま使えます）";
-    canvas.style.display="none";
-    var hint=$("scene-hint"); if(hint) hint.style.display="none";
-    $("scene-wrap").appendChild(msg);
-  }
-  applyGame("valorant", false);
+  }catch(err){activateFallback();updateCalc();}
+
   setGameView(0);
 })();
 </script>
