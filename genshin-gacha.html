@@ -7,7 +7,7 @@
 <link rel="icon" href="data:," />
 <title>原神 ガチャ天井計算 by ManaLab — 確定までの必要原石</title>
 <link rel="canonical" href="https://manalab-jp.github.io/manalab-site/genshin-gacha.html">
-<meta name="description" content="原神のイベント祈願・武器祈願の天井計算ツール。現在の天井カウントと所持原石・紡がれた運命から、次の星5・限定星5確定までの必要回数・必要原石と、引ける確率を概算します。">
+<meta name="description" content="原神のイベント祈願・武器祈願の天井計算ツール。天井カウントと所持原石・紡がれた運命から、次の星5・限定星5確定までの必要回数・必要原石と、引ける確率を概算します。">
 <meta property="og:url" content="https://manalab-jp.github.io/manalab-site/genshin-gacha.html">
 <meta property="og:image" content="https://manalab-jp.github.io/manalab-site/ogp-index.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -74,66 +74,179 @@ footer p{margin:4px 0}
 .manalab-back--row{margin:0 0 16px}
 @media (max-width:560px){section.panel{padding:var(--space-4)}}
 footer a{color:var(--accent);font-weight:700}
+
+/* Compact mobile-first calculation workspace; original calculation and persisted inputs untouched. */
+body{min-width:0;line-height:1.55}
+.wrap{max-width:1040px;padding:0 14px 36px;margin:auto;min-width:0}
+header{padding:14px 0 14px}
+.headtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.manalab-back--row{margin:0;min-height:40px;padding:8px 12px;font-size:12px;white-space:nowrap}
+.save-note{color:var(--muted);font-weight:600;font-size:11px;white-space:nowrap}
+header h1{font-size:clamp(22px,4vw,36px);gap:10px;margin:0;line-height:1.2;flex-wrap:nowrap;letter-spacing:-.035em}
+header h1 img{width:48px;height:48px;flex:none;object-fit:cover}
+.title-wordmark{display:flex;min-width:0;flex-direction:column;gap:3px}
+.title-wordmark small{font-size:11px;line-height:1.25;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.lead{font-size:13px;margin:7px 0 0;line-height:1.45}
+.calculator{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+section.panel{min-width:0;padding:0;overflow:hidden;margin:0 0 12px}
+section.panel h2{font-size:18px;margin:0 0 4px;line-height:1.35;gap:7px}
+section.panel h2 svg{width:18px;height:18px}
+.calc-input{min-width:0;padding:20px}
+.calc-input .desc{font-size:12px;margin:0 0 14px}
+.grid{gap:11px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.field{min-width:0;display:flex!important;flex-direction:column;justify-content:flex-end;gap:3px;line-height:1.35}
+.field:not(.banner-field){font-size:12px;font-weight:750}
+.banner-field{grid-column:1/-1;min-width:0;font-size:13px}
+.field .field-note{display:none}
+input[type=number],select{min-width:0;min-height:46px;margin-top:3px;padding:7px 9px;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);background:var(--bg);border-radius:9px}
+select{font-size:15px;padding-right:29px;appearance:none;background-image:linear-gradient(45deg, transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 15px) 51%,calc(100% - 10px) 51%;background-size:5px 5px;background-repeat:no-repeat}
+.toggle{font-size:12px;min-height:44px;line-height:1.4;margin-top:10px;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;gap:9px}
+.toggle input{width:19px;height:19px;flex:none;margin:0}
+.banner-note{color:var(--muted);margin:6px 0 0;font-size:11px;line-height:1.45}
+.result{margin:0;padding:20px;min-width:0;border:0;border-radius:0}
+.result-heading{font-size:12px;font-weight:800;letter-spacing:.055em;margin:0 0 10px;color:var(--muted)}
+.result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0}
+.stat{min-width:0;padding:11px;border-radius:9px}
+.stat .k{font-size:11px;line-height:1.35;overflow-wrap:anywhere;margin-bottom:3px}
+.stat .v{font-size:clamp(20px,3.4vw,28px);line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:-.04em;overflow-wrap:anywhere}
+.stat .s{font-size:10.5px;line-height:1.4;overflow-wrap:anywhere;margin-top:4px}
+.stat-shortfall{order:-2;grid-column:1/-1;border:1px solid var(--accent);background:var(--surface)}
+.stat-shortfall .v{font-size:34px!important;color:var(--accent-strong)}
+.stat-limited{order:-1;grid-column:1/-1}
+.stat-limited .v{font-size:28px}
+.probability{margin-top:12px;border-top:1px solid var(--border)}
+.probability summary,.spec-summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;font-size:13px;font-weight:750;min-height:44px}
+.probability summary::-webkit-details-marker,.spec-summary::-webkit-details-marker{display:none}
+.probability summary::after,.spec-summary::after{content:"＋";font-size:15px;color:var(--muted);flex:none}
+details[open]>summary::after{content:"－"}
+.prob-body{padding:3px 0 0}
+.prob-body .big{font-variant-numeric:tabular-nums}
+.prob-body .note{margin:9px 0 0;font-size:12px;overflow-wrap:anywhere}
+.method-note{margin:8px 0 0;padding:0 0 0 15px;font-size:12px;line-height:1.55}
+.method-note li{margin:6px 0}
+nav.anchors{position:static;top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}
+nav.anchors a{justify-content:center;padding:7px 3px;border-radius:8px;font-size:12px;line-height:1.2;text-align:center;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#spec{padding:14px 20px;scroll-margin-top:12px}
+#spec h2{font-size:16px}
+#spec .note{margin:0;padding-left:18px}
+footer{margin:12px 0 0;font-size:12px}
+footer p{overflow-wrap:anywhere}
+@media(max-width:710px){
+  .wrap{padding:0 11px 30px}
+  header{padding:10px 0 9px}
+  .headtop{margin-bottom:9px}
+  header h1{font-size:clamp(20px,6vw,27px)}
+  header h1 img{width:39px;height:39px;border-radius:9px}
+  .title-wordmark small{font-size:10px}
+  .lead{font-size:12px}
+  .calculator{grid-template-columns:1fr;gap:0}
+  .calc-input{padding:12px}
+  .calc-input .desc{font-size:11px;margin-bottom:10px}
+  section.panel h2{font-size:17px}
+  .grid{gap:8px}
+  .field:not(.banner-field){font-size:11px}
+  input[type=number]{font-size:17px;padding:7px}
+  .toggle{font-size:11px;min-height:42px;padding:6px 8px;margin-top:8px}
+  .banner-note{font-size:10px;margin-top:4px}
+  .result{padding:12px}
+  .result-heading{font-size:11px;margin-bottom:7px}
+  .result-grid{gap:7px}
+  .stat{padding:9px}
+  .stat .k{font-size:11px}
+  .stat .s{font-size:10px}
+  .stat .v{font-size:21px}
+  .stat-shortfall .v{font-size:28px!important}
+  .stat-limited .v{font-size:24px}
+  .probability{margin-top:9px}
+  #spec{padding:12px}
+}
+@media(max-width:350px){
+  .wrap{padding:0 8px 25px}.calc-input,.result{padding:10px}.grid{gap:6px}.stat{padding:7px}
+  .field:not(.banner-field){font-size:10px}.save-note{font-size:10px}nav.anchors a{font-size:10px}
+}
+
+/* Mondstadt ledger: warm paper, jade accents and an airy, rounded treatment. */
+:root{--bg:#F5F4EB;--surface:#FFFEF9;--surface-2:#E9F0E8;--text:#183B38;--muted:#4D665F;--accent:#19715E;--accent-strong:#0D6652;--border:#C7D7CC;--result-bg:#E6F1E8;--gold:#927141;--shadow:0 10px 30px rgb(31 66 51/.08)}
+body{background:radial-gradient(ellipse at 12% -8%,#D9EBDE 0%,transparent 58%),radial-gradient(ellipse at 99% 3%,#EEE3CB 0%,transparent 43%),var(--bg)}
+header h1 img{border:1px solid #A9C5B6;box-shadow:0 0 0 3px #EAF2E8}
+.headtop .manalab-back{border-radius:999px}
+.title-wordmark small{color:var(--accent-strong)}
+#gacha{border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow)}
+.calculator{gap:0}
+.calc-input{padding:22px}
+.result{background:var(--result-bg);border-left:1px solid var(--border);position:relative}
+.result-heading{display:flex;align-items:center;gap:8px;letter-spacing:.08em;color:var(--accent-strong)}
+.result-heading::before{content:"✧";color:var(--gold);font-size:21px;line-height:1}
+.stat-shortfall{border-color:var(--accent);border-radius:13px;box-shadow:0 2px 12px rgb(25 113 94/.10)}
+.stat-limited{grid-column:auto}
+.stat:nth-child(2){order:1}
+.stat:nth-child(1){order:2;grid-column:1/-1}
+.stat-limited .s,.stat:nth-child(2) .s{font-size:11px}
+#spec{border-radius:15px}
+@media(max-width:710px){.calc-input{padding:12px}.result{border-left:0;border-top:1px solid var(--border)}.stat-shortfall{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}.stat-shortfall .k{grid-column:1}.stat-shortfall .v{grid-column:2;grid-row:1/3}.stat-shortfall .s{grid-row:2;grid-column:1}.stat:nth-child(1){grid-column:1/-1;display:flex;gap:8px;align-items:center}.stat:nth-child(1) .s{margin-left:auto}}
+@media(prefers-color-scheme:dark){:root{--bg:#14201E;--surface:#1F2E29;--surface-2:#293C35;--text:#E0F2E9;--muted:#AEC0B6;--accent:#6AD5B1;--accent-strong:#91E5C6;--border:#3A5146;--result-bg:#23382E;--gold:#E7C588;--shadow:0 10px 30px rgb(0 0 0/.2)}body{background:radial-gradient(ellipse at top,#203C35 0,transparent 65%),var(--bg)}header h1 img{box-shadow:0 0 0 3px #2D493F}}
+
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-<a class="manalab-back manalab-back--row" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>ManaLabトップへ</a>
-<h1><img src="data:image/png;base64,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" alt="原神" width="48" height="48">原神 ガチャ天井計算</h1>
-<p class="lead">ガチャ（祈願）の天井までの必要原石と、限定星5を引ける確率を計算するツール。入力はこの端末に保存されます。</p>
+<div class="headtop"><a class="manalab-back manalab-back--row" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>ManaLabトップへ</a><span class="save-note">端末に自動保存</span></div>
+<h1><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAUwklEQVR4nMWZaYxc15Xff/e+pfatt+pmN7vFpSlKFElx0TK0tcxIlj2yFI/hJKOxFQwwM54ZIEDmU6IYQb44yJfMB2cAAYNYcAbzITKgOBNp4sgzsRbbEheJlEmK4tZkszeyt+qu6lrffm8+vOrqpiTbQL7kAIV6eFXvvnP+53/OPfccce7t/6HzA6NMHjoISoAw0VqjIh9pJBFCosI20kyjVYgOOyzOTlG/c51kssT4wYcwbBvNlggh+Dzp3e99CVpOwEvf+wXzF/6B//Bvv8WDx49AGKK7KwoE+q71BB+ePkV1cZ5du3chN2oNBneMoMIApTQICyFtpDBAK9ARQkXooIkKOyCg0FcmjEzSfYMYiURPuc3Pp5UWQiCkACHQgNYCIQyQklCDTORoMsS//+5fc+q9M0SAsG2EbYNtI0wLIQ2EEX+OPfpb7JiYZGbqFuLcz9/Uhx56CCFAWlmkkQQVoIMOoLo4aLTWsE05p9UimU4jDaOr6F3QbrsWXRzje0prPNclmUohDMH8UoP/+IOrtGornP3ZG+TTBl/64r08dHQfxUIerQW2BQ8cPkixWIiB6K6zODOLuWf//hghuqioAB200Vqht4HpdlzsVAKjq3CmUIC7jIqRdl0Xy7IwTAP0ljG6a5PsXjudDulcjqm5Bgqb4R27mRjfRaXW4u/fr/Djd+eJOh0Gch4v/ZsXyOZzOK0mhmVhpzMIYGzPHmQ6k0ECUkjQChW0UWwpv0mBTrOJVhohJULKWHFpIIRECCO+JyWdtkMYRjFdZMxfLbYcooFEMonTalHbaPHzj1bI5bJkciUefeIxRvvzlOwcQTuJqTy+850/5Ktfew7LsjDtBOu353AaDZxWBxWFSNM0uwhptPLQKIS4m9NCSpobdZRSMRe7iiMkWsotRYGNyhqe691Ft0+LYZp4keSV1y6yVrfI2YJEsIgV1klYQ6wv+gRNxQvfeIQvP/tUzAatsZIpDMtm6eYVmmsV7tyYxdx0rRA6DlghtvjcNSAIQlbmbzO8655eIH6uaFhbuE0ylSLfV/yVBswvrPK3//088/NtRjIWZq2G0C6mbZIkQMos/SWPr3z1C0hpoHXUi638wBAbK3doVBZIZPqQW5ljC22E7NEDadKs1mgszhMp9WuR1QIMr01j6fY2AGTXW90YcVxmpqbZmWtyZHABa/0k1toUpajDkCWZHM2TSJgMDQgmdo0BatsLNIlMlmyhROS7eM1VTCHEVtboZYy7720szJNw6/iOB78aWECQsATO3BSdQ4cRaDZWlglcFyEM7FQSK5Hi2NH9nPjCgzRqG9yemaF64zqFTJarF2bpT/RRyAlKRYtMNhNnv20ipSTbN4CzUQGtMJEGYpsCCNA9AyD0A6LGGqVCilatSv9IOebK56oPRjJFvphg6mdvkSmPki0VKQyVsRIJpGF2QdKEQYhpWuRLfaTGx5jYO874/t2c+ulpBuwKlimQhokQ4lNGSBKZfI9aptiWBjfjoaeQELTW10mIgMKeCVaWl1D77/3VLBICYSXJ5ofwby+C38fA+INYiQRbe8qWsXYqSXV9jTBStFaX6Ltnki9/65+QG3iPy5evUbk1Tf/YThKZbExDoLZ4h4WL56jNTxEEPkKp1ufCqZVCGAYLH31ENliDZJKLH10lP76XwZ072bFnT5zr79JfcvPcWYqyQ3FwgGa9yYYL+fIOisPDGJYVG7EN0dvTt6jMzlGI6gwOD5IZ3Y2RTOM06qzOz1OrrCIMk3Sxj9D3CTstxvfvJ3La+J6HeTcmWwuHQYgII9ordyAtkFHIziGLRhRR6CshDfm5TkhksvjNDjKVo5DKkfJ8VpfvsLYwR7E8TGFoCDudRsiYHqlMBm2YGH0TVJemCTodUkOjJPuGmHjgEKOeR2N9lakPTmHaCQ5/6XcJ6lWCdoPyvQcxfxWfoyDAaTQJnSalPftI5fPosVEuXphmbX6OXF8fGManntKki0UaG6sI00ZpjZ2xGduTod1ssbq0yurcLMl0mmypRLZUQqgIwzIhlSez9zCVi6fJrK6QLPaRHr2HVP8gdjJJ/84Jdh06gnJarH3yS8pHT4AGU+gYeS1U1wsxwd1Oh5UbUwwMlsiWBogAI5Nm930mH5+7RH5ggMF7dt0VYFpr0vkC69JGC4GUW17KFgpk8wVcx6FaWWd5dobWxQsYlo2RLVJZWmLssS8gLZPpt35MvrqOX63QSKepNVuUDz6MaVusXJ0GyyaRL1C7fgm55YFt+z3gOQ7ORpVUsYQ2LIRhgzTpGy6z574Jrp5+n8rtxc9Un8l0EiOVxXX9Xv7fXuQlUylGx8c4/NARDj30IP3FDM6dGe58/Esa61X6J/Yy+eWvsaEMFqZn6Cwt4S/Mcvvc+wTNddIDfURKodwGKnSRQLfuubvm9hwHp14lmS+CNJGGxXq9heMFjJQUZXuDi//4Y5bnbxMG0daTQlAYiAN4MxvHpUnXGAGRigjCkEKxwL1HDnHsd77IwQM7aawuAlAam+Dg772AMTrB3NwClmkT3Jnn0k9+jA48ROTRWp4nUcwjI63Q6tNxoGlUq2jfxVXgRwqn0+HMqdP85V/+FW+fvoksjLIjb7Bw/iMWbtxiaWa+l1wKA/14fkQUht3lFPgttNMAFbBcWeejC5/ExZ/j8NP3PyS7YxTtNFEqrnsy/YMcev6fUn74BEu1OkJp9MoyF954g/riEpVrV4gCFzP0faRhYm7jq9aa+to6tqGprq3x+t+8yrnzF7lw5QZrtSbfNySPTI7xx7/3O5z46gNUA5eZqWvUF2bZefhBMsUi2b4BWo0Whf4SdOq4M7/E1QnqiSG+9/3/xplz53nkwftYrlQZKOZ4+vAkrt8mcD0S6SQAiWyBvY99CTuT5vbZM6Q8h+HhMpU7S9RmZ2murmK26xtkiiXA2jJAKVobdYYNgRU4vP/T/8P1tYB99z9O45MbdDotzq/aLLgDBLU6Y/eOYIgJli9dZL6xTnZ0gtzwKK2WTybrYxoWUXaUK1PL/OC//ieuzNwkk8tx6eIndOo1Jo89gKqtYUYar90h9FzW5+cIHAetfHQkSZZKVG5UKI2MsPvIYVrNBrXlJcx2Y4Nsqe8uAkVRRKdRZ0PV+Plrf8d6rc0fvPCvWHST2MsGxyZySKn54E6Tb97/CLYdMr47QyabJPJcspkUXruGRNPcaFAqD9DohFw/f44/+NbXeOC+PeRTCYgi/E6L0A/I9PVTuzXL/McX8Zs1RnaN07djAKl9IrfD8OBxxMNHsBM20jAZEDDq+5gqipByK58LIQg8D7fVpnxPkePFEheurfHwiRPUi+PMrTr8xb84Qd9Alu/8u+8xs7DCoX1DiChioDyAiiKENMiI2JNKaVCKQn8/3/zzPyGRTqE7TXTgopUikUggDAsd+XQaLRbuLLHv+EHy/SWEjiAIECokcDpIIkKhMW0QpoFpWZiGacUl9DbxOg6u66Ijm/sfPMLhjxfYPZLnHy9fZebyeWZnD1AeGiNhjbBRa/cKNPRmMu5eC4FhxNktPVAGpdC+g1YKjex1HlQUgtKEToedB+5HpotMnb9Eq7JM2GmCCpCGRGpFFAbxsTKRREUBpjTkZ3K502qSSxgsLq0z+YjJN198nnRBsXtQkkxl+Mk/3GJpKsUD9zzJ8OAQqKgbOxFBvYZV7P/MmlrrOBuh4982QdMa0Cil8DsdclKw69gj6KNHiIIAFYZEoU/ouVQXpulUK6hIoZUi9H1MaZh37QBaadqNBuVCiqTnsXxzirFjT6CFwReP7eW5Z46zdCOL9DPctzfLWDkBSnXpJ7Gy+c9Uq7HymwZsHXSQW55Tkc/KnWVEuQHEgBiWhWHZWCKNQBAGAV67iQgCQGMmEpiGuVmjxxKGAU7Hoe0FlDMp1mcW6Nu5QGpgJ1mq/MXvH+Ts2UWEWOXQkUHSVoTWXS8KgbDsLaU34yq+07unP4W+QNCq1QiSBcx88W7ruwYiiPtCpg1Kx17XKo6B3ou6ARwpaJlZVtpVMvjcufwxe0/0o7SgmIJnnhiJj5ymjVYhCHur66A3X9rlt+8TLlYIpSK1o9wNEokWuqefQLN4cwarvBM7k+HzRGtNFHhxAWkYPcOk0e1KdNfC90O0kAzu2oPbvxM3EqzPLdBZX+nxuseIbrdgE93NJtgm11Xg0z51lvqpD2msLAGq+0zcndPEsVBfWWW17pEs7+gacHddBqCiCK/TIfBDtDDic7uQXQptWqkUYRCiNZiJBPbOPTTcDsbsJRYvXWTyqdG4fwpxEApj80G01ni1GkJITNtCo2jNLhA4LRK/dYjMjmG0UrH7e/QSBK7L9fNXMMYmUVKQLRQ+C78QBJ6L3+kQBhF20kZrhdACU0qzW7PERIvCEK0iDNNAS0lm70GaQjJ/4xqjR6ukB4ZiRboIbBoOGiEFUacDrkLYNunRYcy9uxGG7CqvQG+LhSjixrkLNJN9pIslgkaNXKnU1WVbfaY1brOO02rFWkqJ1iZohTRtC6fdJAyCeHEVdinQNd4wyO1/EOP+E0yfOk3oeSDNLo/FVnpUCiubJTk0iDUwiJkrYKYzaECFESjdo44QAhV4TH3wISuuQXp0gtDzKORzpLNZ9Lb3A0RhQKdew2l3MK2Y8kIaYFhIaRi0NmoxgoYkCvy7re/yzx4ZZ90scuPtt/GbDZBGLzXqbgVJD2W6YMR0EZruddxA8xs1Lr39DosdSWrnrrjEdjqMjI+jut7cTh+nvkGn2UBpjWlZ3faHBMNA+o6L02p224UC3/N6D3b9F5e4aOzdB6hkRrjy/mnWp64ReW7vPz2vdZXfzC5x3xUMKTCkorMyx/n/9fcsVByyu/YhDUnkeRSzaQr9A/iOy3aJfI9WtUKr3sBOJuK2jxBxIEsTs7lRJQrD2K1RROC73YPH1mEtDANQEbadxByeoOOXmVpcIXP7Q4rFLMXhYdIDg3H7pHs4CsOIjuNRbzo0Wx06HYfmyh0unvwQO5mnaUWsnr9G0hQMF1Pse/g47Y0NSiND27gPzbVVGtUqG2tVyuOjm27pUlhiNjc2ekEV+j6hHyB7vVIQSBzXIWGaGNLAMK14syqP0wpDGo0qCxev47fOonIlUgNlrt1a5dqNJW7fXqNabeK0HaLAR/k+QRCAANf3QEc8dmQPf/pnv4/bbFLefU+cPLpt+87GOs31VWZuzkAQg6wBvZlAhMRstR3SCRO0xvdclIqwTY9yfh4vyrHeLIPQNDoNJJpUOh+32AHDtnByfczWAk59MMWlC+8hrTS+G6KVxhB0A1ITRRFSxNnF9wNSpubQvjEOH9hDdWWV/Y8eI5XP9pT32y3qq4tcv3aT//KDN/jas19gPIoQwtxiiBCYfqRIaYVSitB30VqTSPiMjJaQhkV6uYIXlFj3G9RrFYIgoFAaoNX2OP/xNKfPXOH27Ao6iDBEEu0pDCHAECitepuyBvwwwJIRubRJwpTcWqzhhld55p89R7pQiI0VgsB1qC0t8MnHl/mrl3/ItZsLfOuFZwjDEMu24/2n2ywwAxVnCBVFRGEUN3Y1qKiDYfUzNJyl1vIR2KRFgxvTH/PheZtfnLzKnZllLJEgkUhiWVac67txIw0JkUZLSRSF+GFAGEU4WoEX4gcBo4N5/uxffpM9B+/bUt7psH57lvd+9h7/+a9/yIXLM9y7ewf9fUWQEiENpGkDkiiKMCMVuzkMQ6RuMFicwpABzVqbTG4Vw7AZLoTcs2OQdLqEFBVe/v4bzM355LNDWJa1tZl1iy4peiOTruIBGo1hCHSkCQKPieEiL/3rP+Kx3/3tOCY1uI06s1c/4e/+5//mb159k4XlNbSG+yYnyOTSmLaNFpsxAkIKzKh7sAg9D0FI30AWK9HGb63hVa9gWw6F4kNI02Wj5vPK357hxo0KiUQehOx2jxVBGHWDH5AS3w8JoqhbNgiMbisyl0lw7PAB/vhP/jlHv/gowjCIfIfFmZv84q13+eGPfsLJc5dx3AAhJemkxUMP3kcincKwEyBMQHYnXCbmnaUVgqSi40foKCByO5SKdQxqiGgAw7uFXp+j1lYs1cdIFydJpW/S6bTwwzkQZnfziedstp0kYad7qU6gEQLyGZMH7t3BY08+wtFHj5PvK3Ht6lVWby/w4ekzvPOz0/zy0g02mp3uoAW0ChkbLlMsZlmt1jFaHojN8VZ8lhDlcllLAamUjSEl7baLFAFCuGStFKNZjWGC4xnM1CW+0tSqNYIw2tq4Nhdjc9IjkVKidVwfaRUbkbANMukUViKJ0vGJynNdWh0nnv50V9C9nViQTiXJ5zLxdHTbKIBtV3pz4xVCxIfwbVLK5wiDgCCMSKbTOK7Hnj27WVtbo9FokEgkaDQalEolms0m4+PjRFFEpVLp/dbX10c2m6Gvrx/P85idm2N8506EENy8eZP+/n5GRkZotVqsr68zPj6OEILZ2VnW1tb4ddKrpeNC67Od6t9++hnq9Q0ajQbHjx9HStl7wcmTJxkeHua1117j29/+NtPT05w4cQKtNZcvX6ZYLPLOO+/w+OOPc/36dZ588klu3brF5OQkTz31FL7vc+3aNY4ePUoYhrz11ltcvXqV5557jiiKeO21136jAXcPBT5HXnzxRZRSHDhwgHQ6jVKK7373u7zwwgtYlsWuXbtYXFwklUqRTCb50Y9+RCaT4Stf+QoAzWaThYUFCoUCQ0NDvPzyyzz99NNks1n27dvHBx98QBAEPPHEE5w8eZJ2u82zzz7Lq6++ytmzZ3+t8gCfP6XYJq7rsrq6yuuvv87NmzeZm5vjpZdeYt++fbz55pu8/vrr7N27l1deeYUzZ87w4osv8o1vfIN3332X2dlZHn30US5dusTu3bvJ5/M8//zz2LZNvV4nCAKWl5cJggDDMPj617/O/v37yeVyPP7440xOTv5GA36jBwqFAkEQEIYhmUwG13WZnJykUqmwtLSEZVnkcjmq1SqGYbB3716iKGJ6eppcLsfg4CAzMzOUy2XGx8fxfZ/FxUUajQapVIpEIkE+n6dUKrG8vMz6+jqTk5NYlsWtW7eoVCq/3gBx18Tq/9HK/4/yfwGFel9YEx8uuwAAAABJRU5ErkJggg==" alt="原神" width="48" height="48"><span class="title-wordmark"><small>GENSHIN IMPACT</small><span>原神 ガチャ天井計算</span></span></h1>
+<p class="lead">必要原石と天井までの回数をまとめて確認。</p>
 </header>
+
+<section class="panel" id="gacha"><div class="calculator"><div class="calc-input">
+<h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.3L20 9l-4.2 3.8L17 18.5 12 15.7 7 18.5l1.2-5.7L4 9l5.8-.7z"/></svg>入力設定</h2>
+<p class="desc">キャラ90回／武器80回で星5確定。天井カウントは前回の星5から引いた回数。</p>
+<div class="grid">
+<label class="field banner-field">祈願の種類
+<select id="banner">
+<option value="char">キャラクター祈願｜90回天井</option>
+<option value="weapon">武器祈願（神鋳賦形）｜80回天井</option>
+</select>
+</label>
+<label class="field">現在の天井カウント
+<span class="field-note">前回の星5から引いた回数</span>
+<input type="number" id="pity" min="0" max="89" step="1" inputmode="numeric" value="0">
+</label>
+<label class="field">所持原石
+<input type="number" id="primo" min="0" step="1" inputmode="numeric" value="0">
+</label>
+<label class="field">紡がれた運命
+<input type="number" id="fates" min="0" step="1" inputmode="numeric" value="0">
+</label>
+</div>
+<label class="toggle"><input type="checkbox" id="guaranteed"><span id="guaranteedLabel">すり抜け後で、次回ピックアップ確定の状態</span></label>
+<p class="banner-note">天井回数・確定状態は祈願ごとに保存。武器の命定値は期間終了でリセットされるため、祈願更新時は手動でチェックを外してください。</p>
+</div>
+<div class="result" aria-live="polite"><div class="result-heading">必要な祈願数</div>
+<div class="result-grid" style="margin-top:0">
+<div class="stat stat-available"><div class="k">今引ける回数</div><div class="v" id="pullsAvail">0回</div><div class="s" id="primoLeft"></div></div>
+<div class="stat"><div class="k">次の星5確定まで最大</div><div class="v" id="toNext5">90回</div><div class="s" id="toNext5Cost"></div></div>
+<div class="stat stat-limited"><div class="k" id="toLimitedLabel">限定星5確定まで最大</div><div class="v" id="toLimited">180回</div><div class="s" id="toLimitedCost"></div></div>
+<div class="stat stat-shortfall"><div class="k">不足分（限定確定まで）</div><div class="v" id="shortfall">—</div><div class="s" id="shortfallSub"></div></div>
+</div>
+<details class="probability"><summary>確率シミュレーションと計算の前提（概算）</summary><div class="prob-body">
+<div class="k" style="font-size:13px;color:var(--muted);font-weight:700" id="probLabel">今の所持分で限定星5を引ける確率（概算）</div>
+<div class="big" id="probFeatured">0%</div>
+<div class="bar" role="img" aria-label="引ける確率"><i id="probBar" style="width:0%"></i></div>
+<p class="note" id="probNote"></p>
+<ul class="method-note">
+<li>確率は有志統計によるソフト天井モデル（キャラ74回目から約6%ずつ、武器63回目から約7%ずつ上昇）での概算です。公式に公開された数値ではありません。</li>
+<li>キャラクター祈願の「掴みし明光」（すり抜け救済、ピックアップ率が実質55%になる仕組み）は確率計算に含めていないため、実際の確率は表示より少し高くなります。</li>
+<li>武器祈願は星5の75%がピックアップ武器（2種）のどちらかで、軌定した武器そのものは37.5%。外すと命定値が1たまり、次回星5で軌定武器が確定します（最大160回）。</li>
+<li>天井カウントは祈願の期間が終わっても同種の祈願へ引き継がれます。武器の命定値は期間終了でリセットされます。</li>
+</ul>
+</div></details>
+</div></div>
+</section>
 
 <nav class="anchors" aria-label="ページ内リンクと関連ツール">
 <a href="genshin-resin.html">樹脂タイマー</a>
 <a href="#gacha">ガチャ天井計算</a>
 <a href="#spec">仕様メモ</a>
 </nav>
-
-<section class="panel" id="gacha">
-<h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.3L20 9l-4.2 3.8L17 18.5 12 15.7 7 18.5l1.2-5.7L4 9l5.8-.7z"/></svg>ガチャ天井計算</h2>
-<p class="desc">イベント祈願（キャラクター）は90回、武器祈願は80回で星5確定。現在の天井カウントと所持原石から、必要数と引ける確率を概算します。</p>
-<div class="grid">
-<label class="field">祈願の種類
-<select id="banner">
-<option value="char">イベント祈願（キャラクター）天井90回</option>
-<option value="weapon">武器祈願（神鋳賦形）天井80回</option>
-</select>
-</label>
-<label class="field">現在の天井カウント
-<span>前回の星5から引いた回数</span>
-<input type="number" id="pity" min="0" max="89" step="1" inputmode="numeric" value="0">
-</label>
-<label class="field">所持原石
-<input type="number" id="primo" min="0" step="1" inputmode="numeric" value="0">
-</label>
-<label class="field">所持・紡がれた運命
-<input type="number" id="fates" min="0" step="1" inputmode="numeric" value="0">
-</label>
-</div>
-<label class="toggle"><input type="checkbox" id="guaranteed"><span id="guaranteedLabel">すり抜け後で、次回ピックアップ確定の状態</span></label>
-
-<div class="result" aria-live="polite">
-<div class="result-grid" style="margin-top:0">
-<div class="stat"><div class="k">今引ける回数</div><div class="v" id="pullsAvail">0回</div><div class="s" id="primoLeft"></div></div>
-<div class="stat"><div class="k">次の星5確定まで最大</div><div class="v" id="toNext5">90回</div><div class="s" id="toNext5Cost"></div></div>
-<div class="stat"><div class="k" id="toLimitedLabel">限定星5確定まで最大</div><div class="v" id="toLimited">180回</div><div class="s" id="toLimitedCost"></div></div>
-<div class="stat"><div class="k">不足分（限定確定まで）</div><div class="v" id="shortfall">—</div><div class="s" id="shortfallSub"></div></div>
-</div>
-<div style="margin-top:var(--space-4)">
-<div class="k" style="font-size:13px;color:var(--muted);font-weight:700" id="probLabel">今の所持分で限定星5を引ける確率（概算）</div>
-<div class="big" id="probFeatured">0%</div>
-<div class="bar" role="img" aria-label="引ける確率"><i id="probBar" style="width:0%"></i></div>
-<p class="note" id="probNote"></p>
-</div>
-</div>
-<ul class="note">
-<li>確率は有志統計によるソフト天井モデル（キャラ74回目から約6%ずつ、武器63回目から約7%ずつ上昇）での概算です。公式に公開された数値ではありません。</li>
-<li>キャラクター祈願の「掴みし明光」（すり抜け救済、ピックアップ率が実質55%になる仕組み）は確率計算に含めていないため、実際の確率は表示より少し高くなります。</li>
-<li>武器祈願は星5の75%がピックアップ武器（2種）のどちらかで、軌定した武器そのものは37.5%。外すと命定値が1たまり、次回星5で軌定武器が確定します（最大160回）。</li>
-<li>天井カウントは祈願の期間が終わっても同種の祈願へ引き継がれます。武器の命定値は期間終了でリセットされます。</li>
-</ul>
-</section>
 
 <section class="panel" id="spec">
 <h2>仕様メモ</h2>
@@ -213,8 +326,31 @@ function probAny5(spec,pity,pulls){
   }
   return 1-survive;
 }
+// Event types maintain independent pity and guaranteed/fate state.
+// Currency and tickets are shared. Legacy saves are migrated to their selected event type only.
+var bannerStates={char:{pity:0,guaranteed:false},weapon:{pity:0,guaranteed:false}};
+var activeBanner="char";
+function validBanner(type){return type==="weapon"?"weapon":"char"}
+function normalizeBannerState(type,state){
+  state=state||{};
+  return {pity:clamp(state.pity,0,SPEC[type].hard-1),guaranteed:state.guaranteed===true};
+}
+function saveBannerState(type){
+  bannerStates[type]=normalizeBannerState(type,{pity:$("pity").value,guaranteed:$("guaranteed").checked});
+}
+function loadBannerState(type){
+  var state=bannerStates[type];
+  $("pity").max=SPEC[type].hard-1;
+  $("pity").value=state.pity;
+  $("guaranteed").checked=state.guaranteed;
+}
 function gachaTick(){
-  var type=$("banner").value,spec=SPEC[type];
+  var type=validBanner($("banner").value),spec=SPEC[type];
+  if(type!==activeBanner){
+    saveBannerState(activeBanner);
+    activeBanner=type;
+    loadBannerState(activeBanner);
+  }
   var pity=clamp($("pity").value,0,spec.hard-1);
   var primo=clamp($("primo").value,0,10000000);
   var fates=clamp($("fates").value,0,100000);
@@ -256,18 +392,26 @@ function gachaTick(){
     (type==="char"&&!guaranteed?"すり抜け50%込み・掴みし明光は未算入のため実際は少し高くなります。":
      type==="weapon"&&!guaranteed?"軌定武器は初回37.5%、外せば次回星5で確定として計算しています。":"次回星5で確定する状態として計算しています。");
 
-  try{localStorage.setItem(GACHA_KEY,JSON.stringify({banner:type,pity:pity,primo:primo,fates:fates,guaranteed:guaranteed}))}catch(e){}
+  bannerStates[type]={pity:pity,guaranteed:guaranteed};
+  try{localStorage.setItem(GACHA_KEY,JSON.stringify({version:2,banner:type,bannerStates:bannerStates,primo:primo,fates:fates}))}catch(e){}
 }
 try{
   var saved=JSON.parse(localStorage.getItem(GACHA_KEY)||"null");
   if(saved){
-    $("banner").value=saved.banner||"char";
-    $("pity").value=saved.pity||0;
+    activeBanner=validBanner(saved.banner);
+    if(saved.version===2&&saved.bannerStates&&typeof saved.bannerStates==="object"){
+      bannerStates.char=normalizeBannerState("char",saved.bannerStates.char);
+      bannerStates.weapon=normalizeBannerState("weapon",saved.bannerStates.weapon);
+    }else{
+      // Old saves stored one pity/guarantee pair; trust it only for the selected type.
+      bannerStates[activeBanner]=normalizeBannerState(activeBanner,saved);
+    }
     $("primo").value=saved.primo||0;
     $("fates").value=saved.fates||0;
-    $("guaranteed").checked=!!saved.guaranteed;
   }
 }catch(e){}
+$("banner").value=activeBanner;
+loadBannerState(activeBanner);
 ["banner","pity","primo","fates","guaranteed"].forEach(function(id){
   $(id).addEventListener("input",gachaTick);
   $(id).addEventListener("change",gachaTick);
