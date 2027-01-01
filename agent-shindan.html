@@ -1675,7 +1675,8 @@
          SHARE_ORDER (append-only; see below). Same approach as vct-gacha:
          the posted URL is the OGP service /a/<param>, whose X card image
          shows this result; opening it redirects to the diagnosis top. */
-      var SHARE_BASE = "https://ogp-vercel-blond.vercel.app/a/";
+      var SHARE_BASE = "https://manalab-jp.github.io/manalab-site/share/agent/";
+      var SHARE_SLUGS = {"ジェット": "jett", "レイズ": "raze", "ネオン": "neon", "アイソ": "iso", "ヨル": "yoru", "レイナ": "reyna", "フェニックス": "phoenix", "ソーヴァ": "sova", "フェイド": "fade", "ゲッコー": "gekko", "スカイ": "skye", "KAY/O": "kayo", "ブリーチ": "breach", "アストラ": "astra", "ヴァイパー": "viper", "クローヴ": "clove", "ブリムストーン": "brimstone", "オーメン": "omen", "ハーバー": "harbor", "サイファー": "cypher", "キルジョイ": "killjoy", "セージ": "sage", "チェンバー": "chamber", "ヴァイス": "vyse", "デッドロック": "deadlock", "テホ": "tejo", "ウェイレイ": "waylay", "ヴィトー": "veto", "ミクス": "miks", "ハッシュ": "hush"};
       var SITE_BASE = "https://manalab-jp.github.io/manalab-site/agent-shindan.html";
       /* Share indices are append-only: existing positions are frozen so
          previously posted URLs keep decoding to the same agents.
@@ -1712,8 +1713,8 @@
         return btoa(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
       }
       function resultShareUrl(r) {
-        var param = encodeResultParam(r);
-        return param ? SHARE_BASE + param : SITE_BASE;
+        var slug = SHARE_SLUGS[r.mainAgent.name];
+        return slug ? SHARE_BASE + slug + ".html" : SITE_BASE;
       }
 
       function finish() {

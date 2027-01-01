@@ -4633,7 +4633,7 @@ return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 $("shareBtn").addEventListener("click", function () {
 var r = G.result;
-var shareUrl = "https://ogp-vercel-blond.vercel.app/l/" + lifeOgpParam(r);
+var shareUrl = "https://manalab-jp.github.io/manalab-site/share/life/" + Math.max(0,Math.min(9,r.stageScore|0)) + ".html";
 var url = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(r.share) +
 "&url=" + encodeURIComponent(shareUrl);
 window.open(url, "_blank", "noopener");

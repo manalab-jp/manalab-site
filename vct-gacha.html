@@ -2215,7 +2215,7 @@ if (window.requestAnimationFrame) requestAnimationFrame(fitPlayerNames);
 var SHARE_BASE = "https://manalab-jp.github.io/manalab-site/vct-gacha.html";
 /* X share links go through the OGP card endpoint: opening one shows the
    team's result-card image, then redirects people to the gacha page. */
-var OGP_SHARE_BASE = "https://ogp-vercel-blond.vercel.app/t/";
+var OGP_SHARE_BASE = "https://manalab-jp.github.io/manalab-site/share/gacha.html";
 function encodeTeamParam(team, info, ver) {
 var pool = POOLS[ver];
 var idx = [];
@@ -2252,7 +2252,7 @@ return { ver: ver, team: team };
 }
 function shareUrl(team, info, ver) {
 var param = encodeTeamParam(team, info, ver);
-return param ? OGP_SHARE_BASE + param : SHARE_BASE;
+return param ? OGP_SHARE_BASE : SHARE_BASE;
 }
 
 /* X (Twitter) weighted post length: characters in the Latin-1 / general

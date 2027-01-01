@@ -394,7 +394,7 @@ function diagnose(){
    <tank,damage,support counts>|<tag indices or ->". Indices are positions
    in HEROES order. The posted URL is the OGP service /ow/<param>, whose X
    card image shows this result; opening it redirects to the diagnosis top. */
-var SHARE_BASE = "https://ogp-vercel-blond.vercel.app/ow/";
+var SHARE_BASE = "https://manalab-jp.github.io/manalab-site/share/ow/";
 var SITE_BASE = "https://manalab-jp.github.io/manalab-site/ow-shindan.html";
 var TAG_ORDER = Object.keys(TAG_LABEL);
 function heroIndex(slug){for(var i=0;i<HEROES.length;i++)if(HEROES[i].slug===slug)return i;return -1}
@@ -407,8 +407,7 @@ function encodeResultParam(r,top,worst,second){
   return btoa(raw).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 }
 function resultShareUrl(r,top,worst,second){
-  var param=encodeResultParam(r,top,worst,second);
-  return param?SHARE_BASE+param:SITE_BASE;
+  return top&&top.slug?SHARE_BASE+top.slug+".html":SITE_BASE;
 }
 function showResult(){
   var r=diagnose(), top=r.scored[0].hero, second=[r.scored[1].hero,r.scored[2].hero];

@@ -371,7 +371,7 @@ function finish(hit){
 }
 $("shareBtn").onclick=function(){
   var mascotIdx=["bear","dan","bunny","bruno","wingman"].indexOf(mascot);
-  var url="https://ogp-vercel-blond.vercel.app/se/"+finalMonth+"-"+qNum+"-"+mascotIdx+"-"+(finalHit?1:0);
+  var _until=[6,12,18,24,30,36,42,48,54,60,66,79],_bucket=11;for(var _i=0;_i<_until.length;_i++){if(finalMonth<=_until[_i]){_bucket=_i;break;}}var url="https://manalab-jp.github.io/manalab-site/share/se/"+_bucket+"-"+mascotIdx+"-"+(finalHit?1:0)+".html";
   var text=MASCOT_NAMES[mascot]+"にVALORANT開始時期を当てられた！\n"+monthLabel(finalMonth)+"頃、"+triggerFor(finalMonth)+"\nみんなは何問で当てられる？\n"+url+"\n#VALORANT #ManaLab開始時期当て";
   window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(text),"_blank","noopener");
 };

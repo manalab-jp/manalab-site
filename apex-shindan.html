@@ -2439,7 +2439,8 @@
          as agent-shindan: the posted URL is the OGP service /apex/<param>,
          whose X card image shows this result; opening it redirects to the
          diagnosis top (the result is not reproduced). */
-      var SHARE_BASE = "https://ogp-vercel-blond.vercel.app/apex/";
+      var SHARE_BASE = "https://manalab-jp.github.io/manalab-site/share/apex/";
+      var SHARE_SLUGS = {"バンガロール": "bangalore", "レヴナント": "revenant", "ヒューズ": "fuse", "マッドマギー": "madmaggie", "バリスティック": "ballistic", "パスファインダー": "pathfinder", "レイス": "wraith", "オクタン": "octane", "ホライゾン": "horizon", "アッシュ": "ash", "オルター": "alter", "アクセル": "axle", "ブラッドハウンド": "bloodhound", "クリプト": "crypto", "ヴァルキリー": "valkyrie", "シア": "seer", "ヴァンテージ": "vantage", "スパロー": "sparrow", "ジブラルタル": "gibraltar", "ライフライン": "lifeline", "ミラージュ": "mirage", "ローバ": "loba", "ニューキャッスル": "newcastle", "コンジット": "conduit", "コースティック": "caustic", "ワットソン": "wattson", "ランパート": "rampart", "カタリスト": "catalyst"};
       var SITE_BASE = "https://manalab-jp.github.io/manalab-site/apex-shindan.html";
       var AGENT_FLAT = [];
       ROLE_ORDER.forEach(function (rk) {
@@ -2463,8 +2464,8 @@
         return btoa(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
       }
       function resultShareUrl(r) {
-        var param = encodeResultParam(r);
-        return param ? SHARE_BASE + param : SITE_BASE;
+        var slug = SHARE_SLUGS[r.mainAgent.name];
+        return slug ? SHARE_BASE + slug + ".html" : SITE_BASE;
       }
 
       function finish() {
