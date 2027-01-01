@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AimCut — FPSのキル集を、ブラウザで仕上げる無料編集ツール | ManaLab</title>
+<meta name="description" content="AimCutはVALORANT・Apex Legends・Overwatch 2（ベータ）のクリップから撃破候補を見つけ、スロー・色彩・BGMの音ハメまで仕上げられる無料のPCブラウザ編集ツール。動画は端末内で処理され、アップロードされません。">
+<meta property="og:title" content="AimCut — FPSのキル集を、ブラウザで仕上げる">
+<meta property="og:description" content="クリップを入れるだけ。撃破候補の検出からスロー・色彩・BGM音ハメまで。無料・登録不要・端末内処理。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://manalab-jp.github.io/manalab-site/aimcut.html">
+<meta property="og:image" content="https://manalab-jp.github.io/manalab-site/ogp-aimcut.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AimCut — FPSのキル集を、ブラウザで仕上げる">
+<meta name="twitter:description" content="クリップを入れるだけ。撃破候補の検出からスロー・色彩・BGM音ハメまで。無料・登録不要・端末内処理。">
+<meta name="twitter:image" content="https://manalab-jp.github.io/manalab-site/ogp-aimcut.png">
+<style>
+:root{
+  --bg:#FBF8FA; --surface:#FFFFFF; --text:#352D3C; --muted:#6B6070;
+  --accent:#5B486C; --accent-text:#FFFFFF; --mauve:#B88AA8; --rose:#F4E6ED;
+  --border:#E7DCE4;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px;
+  --space-6:24px; --space-8:32px; --space-12:48px;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px;
+  --shadow:0 1px 2px rgb(53 45 60 / .06), 0 8px 24px rgb(53 45 60 / .06);
+  --font-sans: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1C1720; --surface:#282030; --text:#F2EAF0; --muted:#B9A8B8; --border:#3E3348; --rose:#332739; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:16px;line-height:1.7}
+.wrap{max-width:880px;margin:0 auto;padding:0 var(--space-4)}
+header{padding:var(--space-4) 0;display:flex;align-items:center;justify-content:space-between;gap:var(--space-4)}
+.brand{display:flex;align-items:center;gap:var(--space-3);font-weight:700;font-size:20px;letter-spacing:.01em}
+.brand svg{width:36px;height:36px;flex:none}
+.back{color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap}
+.back:hover{text-decoration:underline}
+.hero{text-align:center;padding:var(--space-12) 0 var(--space-8)}
+.hero h1{font-size:32px;line-height:1.35;margin:0 0 var(--space-4)}
+.hero p{color:var(--muted);margin:0 auto var(--space-6);max-width:620px}
+.cta{display:inline-block;background:var(--accent);color:var(--accent-text);text-decoration:none;
+  font-weight:700;padding:14px 36px;border-radius:var(--radius-md);box-shadow:var(--shadow)}
+.cta:hover{opacity:.92}
+.cta-note{display:block;margin-top:var(--space-3);font-size:14px;color:var(--muted)}
+.pc-only-note{display:none}
+.compare-tabs{display:none}
+.frame[hidden]{display:none!important}
+.ad-slot{margin:var(--space-8) auto;text-align:center;min-height:60px}
+.ad-slot p{font-size:10px;color:var(--muted);margin:0 0 6px;letter-spacing:.12em}
+section{padding:var(--space-8) 0}
+h2{font-size:24px;margin:0 0 var(--space-4)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+.frame{background:var(--rose);border:1px solid var(--border);border-radius:var(--radius-lg);
+  aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:var(--muted);gap:var(--space-2);padding:var(--space-4);text-align:center;overflow:hidden}
+.frame video{width:100%;height:100%;object-fit:cover;border-radius:var(--radius-md)}
+.frame .label{font-weight:700;color:var(--text);font-size:14px}
+.frame .sub{font-size:12px}
+.compare-note{color:var(--muted);font-size:14px;margin-top:var(--space-3)}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+.feature{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:var(--space-6);box-shadow:var(--shadow)}
+.feature h3{margin:0 0 var(--space-2);font-size:16px}
+.feature p{margin:0;color:var(--muted);font-size:14px}
+.feature .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);
+  background:var(--rose);border-radius:999px;padding:2px 10px;margin-bottom:var(--space-3)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4);counter-reset:step}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-6)}
+.step::before{counter-increment:step;content:counter(step);display:flex;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-text);
+  font-weight:700;margin-bottom:var(--space-3)}
+.step h3{margin:0 0 var(--space-2);font-size:16px}
+.step p{margin:0;color:var(--muted);font-size:14px}
+details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);
+  padding:var(--space-4) var(--space-6);margin-bottom:var(--space-3)}
+summary{font-weight:700;cursor:pointer}
+details p{color:var(--muted);font-size:14px;margin:var(--space-3) 0 0}
+.final-cta{text-align:center;padding:var(--space-12) 0}
+footer{border-top:1px solid var(--border);padding:var(--space-8) 0 var(--space-12);
+  color:var(--muted);font-size:12px}
+footer a{color:var(--muted)}
+@media (max-width:640px){
+  .hero h1{font-size:24px}
+  .compare,.features,.steps{grid-template-columns:1fr}
+  .hero{padding-top:var(--space-8);padding-bottom:var(--space-4)}
+  .pc-only-note{display:block;margin:var(--space-4) auto 0;max-width:420px;
+    background:var(--rose);border:1px solid var(--border);border-radius:var(--radius-md);
+    padding:var(--space-3) var(--space-4);font-size:14px;font-weight:700}
+  .compare-tabs{display:flex;gap:var(--space-2);margin-bottom:var(--space-3)}
+  .compare-tabs button{flex:1;font:inherit;font-weight:700;cursor:pointer;
+    background:var(--surface);color:var(--muted);border:1px solid var(--border);
+    border-radius:var(--radius-md);padding:10px var(--space-3)}
+  .compare-tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M13 35 V22 Q13 13 22 13 H36 M64 13 H78 Q87 13 87 22 V35 M87 65 V78 Q87 87 78 87 H64 M36 87 H22 Q13 87 13 78 V65" fill="none" stroke="#5B486C" stroke-width="9" stroke-linecap="round"/><path d="M40 31 L64 48 Q68 51 64 54 L40 71 Q36 74 36 69 V33 Q36 28 40 31Z" fill="#5B486C"/><path d="M76 50 H87" stroke="#B88AA8" stroke-width="8" stroke-linecap="round"/></svg>
+    AimCut
+  </div>
+  <a class="back" href="./">ManaLabトップへ戻る</a>
+</header>
+
+<div class="hero">
+  <h1>キル集を作りたい。でも編集が面倒。</h1>
+  <p>AimCutは、VALORANT・Apex Legends・Overwatch 2（ベータ）のクリップから撃破候補を見つけて、スロー・色彩・BGMの音ハメまで仕上げられる、無料のPCブラウザ編集ツールです。動画はあなたの端末の中で処理され、サーバーにアップロードされません。</p>
+  <a class="cta" href="./aimcut-editor.html">AimCutを開く（無料）</a>
+  <span class="cta-note">登録不要・インストール不要。PCのChrome / Edge推奨</span>
+  <p class="pc-only-note">AimCutはPC専用ツールです。編集はPCのブラウザで開いてください。</p>
+</div>
+
+<section class="compare-section">
+  <h2>編集前と、編集後</h2>
+  <!--
+    比較動画の差し替え方法（動画はdots制作中、未着のためプレースホルダ）:
+    - 同一シーンの編集前・編集後を各7〜10秒、16:9、1280×720（720p）/ 30fps のMP4で用意する。各2〜3MB以下が目標。
+    - 下の各 .frame の中身を次のような <video> に置き換える（素材は自前録画のみ。個人名・Riot ID等の表示を確認）:
+        <video src="./aimcut-compare-before.mp4" muted loop playsinline autoplay preload="metadata"></video>
+        <video src="./aimcut-compare-after.mp4" muted loop playsinline autoplay preload="metadata"></video>
+    - 無音ループが基本。音声は任意でONにできるよう、必要なら controls を付けるか
+      音声ON/OFFボタンを別途追加する（自動再生は muted のままにすること）。
+    - PCでは横並び、スマホでは下のタブで編集前/編集後を切り替える（JSで hidden を付け替え、
+      非表示側の動画は一時停止する）。
+  -->
+  <div class="compare-tabs" role="group" aria-label="編集前と編集後の切り替え">
+    <button type="button" data-compare-tab="before" aria-pressed="true">編集前</button>
+    <button type="button" data-compare-tab="after" aria-pressed="false">編集後</button>
+  </div>
+  <div class="compare">
+    <div class="frame" data-compare-panel="before"><span class="label">編集前</span><span class="sub">録画したままのクリップ</span></div>
+    <div class="frame" data-compare-panel="after"><span class="label">編集後</span><span class="sub">撃破の瞬間にスローと音ハメ</span></div>
+  </div>
+  <p class="compare-note">長い撃ち合いは等速のまま残し、決まった瞬間だけを強調します。戦闘のテンポを壊さないのが、FPS特化の編集です。</p>
+</section>
+
+<div class="ad-slot"><p>広告</p><!-- admax --><script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script><!-- admax --></div>
+
+<section>
+  <h2>できること</h2>
+  <div class="features">
+    <div class="feature">
+      <span class="tag">ゲーム別検出</span>
+      <h3>撃破候補を自動で見つける</h3>
+      <p>VALORANTのキルフィード、Apex Legendsのノックダウン・部隊壊滅、Overwatch 2の撃破関与通知（ベータ）を、標準HUDから検出します。候補は確認してから反映でき、時刻の修正や手動追加も可能です。</p>
+    </div>
+    <div class="feature">
+      <span class="tag">演出</span>
+      <h3>スロー・色彩・エフェクト</h3>
+      <p>撃破の瞬間だけスローモーションにしたり、暗い場面を持ち上げたり、色味のプリセットで雰囲気を変えたり。連続キルのテンポは残したまま、見せ場だけを強調できます。</p>
+    </div>
+    <div class="feature">
+      <span class="tag">BGM音ハメ</span>
+      <h3>曲の盛り上がりに合わせる</h3>
+      <p>内蔵BGMや自分の音源のビートを解析し、最後の撃破が曲のキメに来るよう自動で位置を合わせます。音量バランスも調整できます。</p>
+    </div>
+    <div class="feature">
+      <span class="tag">端末内処理</span>
+      <h3>アップロード不要</h3>
+      <p>動画の読み込みから書き出しまで、すべてブラウザの中で完結します。録画ファイルやプレイヤー名が外部に送られることはありません。プロジェクトの保存・再開もできます。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>使い方は3ステップ</h2>
+  <div class="steps">
+    <div class="step"><h3>クリップを入れる</h3><p>録画した動画ファイルをブラウザに読み込み、ゲームを選びます。</p></div>
+    <div class="step"><h3>候補を確認する</h3><p>自動検出された撃破候補をチェックし、必要なものだけ残します。</p></div>
+    <div class="step"><h3>仕上げて書き出す</h3><p>スロー・色彩・BGMを調整して、元の解像度・FPSに合わせて書き出し可能です。</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>よくある質問</h2>
+  <details>
+    <summary>対応ゲームは？</summary>
+    <p>VALORANTとApex Legendsの標準HUD（16:9、日本語）に対応しています。Overwatch 2はベータ対応で、撃破関与通知の検出を試せます。HUDの大きさや言語、色設定によっては検出できない場合があります。その場合は画像登録モードや手動マーカーで編集できます。</p>
+  </details>
+  <details>
+    <summary>どのブラウザで使えますか？</summary>
+    <p>PCのChrome / Edgeを推奨します。動画編集の処理は端末の性能に依存するため、スマートフォンでの利用は想定していません。</p>
+  </details>
+  <details>
+    <summary>書き出し形式は？</summary>
+    <p>元の動画の解像度・FPSに合わせて書き出せます。MP4 / WebMのどちらになるかは、お使いのブラウザと端末のエンコーダに依存します。</p>
+  </details>
+  <details>
+    <summary>内蔵BGMは動画に使えますか？</summary>
+    <p>内蔵BGMは、AimCutで編集した動画に限り、無料・商用利用可・クレジット不要で使えます。ただし音源単体での再配布や、Content IDへの登録は禁止です。自分で追加した音源については、利用権をご自身で確認してください。</p>
+  </details>
+  <details>
+    <summary>動画はアップロードされますか？</summary>
+    <p>されません。読み込み、検出、編集、書き出しのすべてがあなたの端末の中で行われます。この紹介ページの広告は、編集画面とは分けて掲載しています。</p>
+  </details>
+  <details>
+    <summary>公式ツールですか？</summary>
+    <p>いいえ。AimCutは個人開発の非公式ツールで、Riot Games、Electronic Arts、Blizzard Entertainmentとは関係ありません。各ゲーム名は説明のために使用しています。</p>
+  </details>
+</section>
+
+<div class="ad-slot"><p>広告</p><!-- admax --><script src="https://adm.shinobi.jp/o/5ecf54e3227ce12cd6c71e354d3edfcd"></script><!-- admax --></div>
+
+<div class="final-cta">
+  <h2>次のキル集は、AimCutで。</h2>
+  <a class="cta" href="./aimcut-editor.html">AimCutを開く（無料）</a>
+  <span class="cta-note">登録不要・インストール不要。PCのChrome / Edge推奨</span>
+</div>
+
+<footer>
+  <p>AimCutは個人開発の非公式ツールです。Riot Games、Electronic Arts、Blizzard Entertainmentとは関係ありません。VALORANTはRiot Games、Apex LegendsはElectronic Arts、Overwatch 2はBlizzard Entertainmentの商標です。</p>
+  <p><a href="./privacy.html">プライバシーポリシー</a> ／ <a href="./contact.html">お問い合わせ</a> ／ <a href="./">ManaLabトップ</a></p>
+</footer>
+</div>
+<script>
+// スマホ表示での編集前/編集後タブ切り替え（PCでは横並びのまま両方表示）
+(function(){
+  var mq = window.matchMedia('(max-width: 640px)');
+  var tabs = document.querySelectorAll('[data-compare-tab]');
+  var panels = document.querySelectorAll('[data-compare-panel]');
+  var current = 'before';
+  function apply(){
+    tabs.forEach(function(t){
+      t.setAttribute('aria-pressed', String(t.dataset.compareTab === current));
+    });
+    panels.forEach(function(panel){
+      var show = !mq.matches || panel.dataset.comparePanel === current;
+      panel.hidden = !show;
+      var video = panel.querySelector('video');
+      if (video) {
+        if (show) { video.play().catch(function(){}); }
+        else { video.pause(); }
+      }
+    });
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ current = t.dataset.compareTab; apply(); });
+  });
+  if (mq.addEventListener) mq.addEventListener('change', apply);
+  apply();
+})();
+</script>
+</body>
+</html>

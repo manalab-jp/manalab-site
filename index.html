@@ -7,8 +7,9 @@
 <link rel="canonical" href="https://manalab-jp.github.io/manalab-site/index.html">
 <link rel="icon" href="data:,">
 <title>ManaLab ポータル</title>
+<!-- AimCut公開後: ツール数（全19→公開時点の実数）とOGP（og:description/og:image）を更新する -->
 <meta property="og:title" content="ManaLab | ゲーム便利ツール集（VALORANT・APEX・Minecraft・Overwatch・原神ほか）">
-<meta property="og:description" content="ManaLabの無料ゲーム便利ツール集。全18ツール。VALORANT・APEX・Minecraft・Overwatch・原神・崩壊スターレイル・ゼンゼロに対応し、センシ変換、診断、スタミナタイマー、ガチャ天井計算などを公開中。">
+<meta property="og:description" content="ManaLabの無料ゲーム便利ツール集。全19ツール。VALORANT・APEX・Minecraft・Overwatch・原神・崩壊スターレイル・ゼンゼロに対応し、センシ変換、診断、スタミナタイマー、ガチャ天井計算などを公開中。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://manalab-jp.github.io/manalab-site/">
 <meta property="og:image" content="https://manalab-jp.github.io/manalab-site/ogp-index.png">
@@ -149,6 +150,49 @@ footer{margin-top:24px;padding:18px 4px 0;display:flex;align-items:center;justif
 @media(max-width:340px){.wrap{padding-inline:10px}.game-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.hero{padding:13px 14px;gap:8px}.theme-opt{min-width:54px;padding:5px 8px}.game-name{font-size:10.5px}.game-tile{width:27px;height:27px}.game-pick{min-height:75px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.glass-pill,.card{transition:none}.cat-section.panel-in{animation:none}}
 @media(prefers-reduced-transparency:reduce){.top-nav{background:var(--surface);backdrop-filter:none}}
+
+/* 実用ツール枠（AimCut / センシ変換 / FORM/01） */
+.util-tools{margin-top:26px}
+.util-tools h2{margin:0;font-size:20px;line-height:1.3;font-weight:900;letter-spacing:-.02em}
+.util-note{margin:5px 0 12px;font-size:13px;color:var(--muted)}
+.util-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:12px}
+.util-grid .card h3{font-size:20px}
+.util-main h3{font-size:24px!important}
+.util-main .icon{width:52px;height:52px;border-radius:12px}
+.util-main p{font-size:15px}
+.util-main .use-btn{background:#b88aa8;color:#241a2e}
+.util-main .use-btn:hover{background:#c9a3bf;color:#241a2e}
+.util-main .card-tag{color:#d8b7cc}
+@media(max-width:960px){.util-grid{grid-template-columns:1fr 1fr}.util-main{grid-column:1/-1}}
+@media(max-width:480px){.util-grid{grid-template-columns:1fr}.util-main h3{font-size:21px!important}}
+
+:root{--radius:22px}
+[data-theme=light]{--bg:#f4f1ee;--surface:#ffffffc9;--surface-2:#ece9ed;--text:#252639;--muted:#535566;--faint:#646575;--line:#ddd9e2;--line-strong:#b7afbc;--accent:#725576;--accent-strong:#59405e;--hero:#ffffff80;--hero-text:#252639;--hero-muted:#535566;--hero-line:#ded8e1;--header:#fffaf5bf;--selected:#efe4ee}
+[data-theme=dark]{--bg:#171923;--surface:#262936;--surface-2:#242530;--text:#f3eef4;--muted:#bdb7c6;--faint:#b5acbd;--line:#474150;--line-strong:#686174;--accent:#cbaac8;--accent-strong:#9f78a6;--hero:#292733;--hero-text:#fff;--hero-muted:#d2c7d7;--hero-line:#5b5263;--header:#252631dd;--selected:#46394d}
+body{background:radial-gradient(ellipse at 15% -10%,#f4d9dd99,transparent 40%),radial-gradient(ellipse at 90% 8%,#d8e6f6ab,transparent 44%),var(--bg);background-attachment:fixed}
+[data-theme=dark] body{background:radial-gradient(ellipse at 15% -10%,#62425450,transparent 40%),radial-gradient(ellipse at 90% 8%,#394b7155,transparent 44%),var(--bg)}
+.wrap{width:min(1240px,100%);padding-top:18px}
+.top-nav{min-height:58px;border-radius:19px;border:1px solid #ffffffa0;box-shadow:0 8px 25px #4940520b;backdrop-filter:blur(24px)}
+.top-nav .dot{background:#8c6d92;border-radius:50%;transform:none;width:12px;height:12px}
+.theme-switch{border-radius:16px}.theme-opt{border-radius:13px}
+header{margin-top:22px}.hero{background:none;color:var(--text);padding:12px 6px 6px;gap:8px;overflow:visible}.hero .brand{display:none}.hero-title{font:900 clamp(24px,3.2vw,39px)/1.18 var(--font-sans)}.hero-title .accent{color:var(--accent)}.hero-meta{min-width:0;display:flex;justify-content:end;flex-direction:row;align-items:center;flex-wrap:wrap;grid-row:1/span 2}.hero-chip,.hero-chip.red{border-radius:30px;background:var(--surface);color:var(--text);border:1px solid var(--line);font-size:12px;font-weight:700;padding:6px 11px}.hero-chip.red{background:#ede1eb;color:#59405e;border-color:#e0d1e2}.tagline{font-size:14px;color:var(--muted)}
+.util-tools{margin-top:24px}.util-tools h2,.game-picker h2{font-size:22px;letter-spacing:-.04em}.util-note{margin:3px 0 13px}
+.util-grid{grid-template-columns:1.8fr 1fr;gap:12px;align-items:stretch}
+.util-grid .card{border:1px solid var(--line);box-shadow:0 8px 24px #58425f0a,inset 0 1px 0 #ffffff7f;border-radius:23px;overflow:hidden}
+.util-grid .card:not(.util-main){display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:18px 20px;align-content:center}.util-grid .card:not(.util-main) .card-head{grid-column:1/-1;grid-row:1}.util-grid .card:not(.util-main) .card-tag{display:none}.util-grid .card:not(.util-main) h3{grid-column:1/-1;font-size:20px}.util-grid .card:not(.util-main) p{grid-column:1/-1;font-size:13px}.util-grid .card:not(.util-main) .meta{grid-column:1;border:0;padding-top:10px}.util-grid .card:not(.util-main) .use-btn{width:auto;background:var(--text);color:var(--surface);grid-column:2;border-radius:24px;min-height:36px;padding:7px 13px}.util-grid .card .smallname{display:block;font-size:13px;letter-spacing:0;font-weight:600;color:var(--muted)}
+.util-grid .util-main{grid-row:span 2;background:radial-gradient(ellipse at right top,#b8cdeba8,transparent 65%),radial-gradient(ellipse at left bottom,#f0ccdbbb,transparent 70%),linear-gradient(115deg,#fbf2ed,#eee6f0);color:#352d43;border:1px solid #ffffffd9;display:grid;grid-template-columns:1fr .94fr;align-content:center;column-gap:24px;row-gap:7px;padding:25px 25px 23px;min-height:320px;box-shadow:0 12px 34px #61566c1b,inset 0 1px 0 #fff}
+.util-main .card-head{grid-column:1}.util-main .aim-logo{background:#fff9!important;border:1px solid #fff;box-shadow:0 4px 10px #66516e22}.aim-logo img{width:35px;height:35px}
+.util-main .card-tag{color:#67526d;font-size:11px;letter-spacing:.12em}.util-grid .util-main h3{font-size:36px!important;line-height:1.1;letter-spacing:-.06em;color:#342b41}.subhead{display:block;font-size:17px;line-height:1.35;letter-spacing:-.02em;margin-top:5px}.util-grid .util-main p{color:#544b61;font-size:14px;margin-top:4px;line-height:1.6}.util-grid .util-main .meta{color:#645b71;border:none;font-size:11px;padding:2px 0}.util-grid .util-main .use-btn{grid-column:1;background:#514460;color:#fff;border-radius:24px;width:fit-content;padding:10px 17px;margin-top:6px;font-size:13px}
+.badge-new{border-radius:24px;background:#fff9;color:#614661;border:1px solid #d0bbce;padding:4px 8px;font-size:11px}
+.util-grid .card:not(.util-main) .icon{width:36px;height:36px;border-radius:11px;background:#e4e3f6;color:#514460}.util-grid .card:not(.util-main):last-child .icon{background:#dbe9e6;color:#466663}
+.aim-art{grid-column:2;grid-row:1/span 7;align-self:center;padding:10px;border-radius:17px;border:1px solid #fff;background:#fff7;box-shadow:0 12px 24px #6b607630;min-width:0;transform:rotate(-2deg)}
+.art-top,.art-bottom{display:flex;justify-content:space-between;font-size:9px;color:#51475c;font-weight:700;padding:5px 1px}.art-monitor{aspect-ratio:16/10;border-radius:9px;position:relative;overflow:hidden;background:radial-gradient(circle at 55% 35%,#7f8aac,#333649 75%)}.art-monitor i,.art-monitor b{position:absolute;inset:25% 16%;border:1px solid #e0c7e2aa;transform:skew(-12deg) rotate(-8deg);border-radius:3px}.art-monitor b{inset:37% 37%;transform:rotate(20deg);border-color:#fff9}.art-play{position:absolute;display:grid;place-items:center;inset:0;font-size:26px;color:white;opacity:.9}.art-time{display:flex;gap:3px;margin-top:8px;height:20px;position:relative}.art-time span{flex:1;background:linear-gradient(45deg,#b3b3cf,#e7d7e7);border-radius:4px}.art-time span:nth-child(2){flex:1.3;background:linear-gradient(45deg,#c5a9c5,#e9c9d7)}.art-time em{position:absolute;left:45%;width:2px;top:-3px;bottom:-3px;background:#5f496a}
+.game-picker{margin-top:30px}.game-pick{border-radius:16px;min-height:92px;box-shadow:0 3px 16px #51446008}.glass-pill{border-radius:16px;border-color:var(--accent)}.game-pick[aria-current=true] .game-count{color:var(--accent)}.card{border-radius:18px}.use-btn{border-radius:22px}
+@media(max-width:960px){.hero-meta{display:none}.hero{grid-template-columns:1fr}.util-grid{grid-template-columns:1fr 1fr}.util-grid .util-main{grid-column:1/-1;grid-row:auto;min-height:250px}.util-grid .card:not(.util-main){padding:14px}}
+@media(max-width:480px){.wrap{padding:10px 13px 35px}.top-nav{min-height:52px}.theme-opt{min-height:40px}.hero{padding:2px 3px 0;gap:6px}header{margin-top:13px}.hero-title{font-size:25px;line-height:1.25}.tagline{font-size:12px;line-height:1.55}.util-tools{margin-top:15px}.util-tools h2,.game-picker h2{font-size:18px}.util-note{font-size:12px;margin:2px 0 9px}.util-grid{display:grid;grid-template-columns:1fr;gap:8px}.util-grid .util-main{grid-template-columns:1fr;grid-column:1;min-height:0;padding:14px 16px 15px;row-gap:4px;border-radius:19px}.util-main .card-head{grid-row:1}.util-main .aim-logo{width:36px;height:36px}.aim-logo img{width:26px;height:26px}.util-main .card-tag{display:none}.util-grid .util-main h3{font-size:27px!important}.subhead{display:inline;font-size:12px;margin-left:7px}.util-grid .util-main p{font-size:12px;line-height:1.52;margin-top:2px}.util-grid .util-main .meta{font-size:10px;padding:0;line-height:1.4}.aim-art{display:none}.util-grid .util-main .use-btn{width:100%;min-height:44px;margin-top:4px;padding:7px 13px}.util-grid .card:not(.util-main){display:grid;grid-template-columns:38px 1fr auto;grid-template-rows:auto auto auto;gap:2px 8px;border-radius:16px;padding:11px 12px}.util-grid .card:not(.util-main) .card-head{grid-column:1;grid-row:1/span 3;align-self:center}.util-grid .card:not(.util-main) .badge-new{display:none}.util-grid .card:not(.util-main) h3{grid-column:2;grid-row:1;font-size:16px}.util-grid .card:not(.util-main) p{grid-column:2;grid-row:2;font-size:11px;line-height:1.4}.util-grid .card:not(.util-main) .meta{grid-column:2;grid-row:3;font-size:10px;line-height:1.2;padding:0}.util-grid .card:not(.util-main) .use-btn{grid-column:3;grid-row:1/span 3;align-self:center;min-height:44px;margin:0;font-size:12px;padding:7px 10px}.smallname{font-size:11px!important}.game-picker{margin-top:18px}.game-pick{min-height:70px}}
+
+.util-grid .util-main .card-tag{color:#67526d}.util-grid .util-main .badge-new{background:#fff9;color:#614661}.util-grid .card:not(.util-main) .use-btn{min-height:44px}
+@media(prefers-reduced-transparency:reduce){.top-nav,.util-grid .card{backdrop-filter:none}[data-theme=light]{--surface:#fff;--header:#fffaf5}}
 </style>
 <noscript><style>.cat-section[hidden]{display:block}.reveal{animation:none!important;opacity:1!important}</style></noscript>
 </head>
@@ -175,9 +219,9 @@ footer{margin-top:24px;padding:18px 4px 0;display:flex;align-items:center;justif
         </div>
       </div>
       <h1 class="hero-title">ゲームを、<br><span class="mark">もっと快適</span>に<span class="accent">。</span></h1>
-      <p class="tagline">診断・ガチャ・センシ変換まで、ゲームをもっと快適にする小ツール集。公開中のツールはブラウザで開いて<strong>そのまま使えます</strong>。</p>
+      <p class="tagline">エイムの準備から、プレイの記録まで。<br>ゲームを楽しむための無料ツールを、ひとつの場所に。</p>
       <div class="hero-meta">
-        <span class="hero-chip red">全18ツール</span>
+        <span class="hero-chip red">全19ツール</span>
         <span class="hero-chip">無料・ブラウザで完結</span>
         <span class="hero-chip alt">7ゲーム対応</span>
       </div>
@@ -188,24 +232,64 @@ footer{margin-top:24px;padding:18px 4px 0;display:flex;align-items:center;justif
     </div></div>
   </header>
 
+
+<section class="util-tools" aria-label="実用ツール">
+  <h2>実用ツール</h2>
+  <p class="util-note">プレイ前も、プレイ後も。</p>
+  <ul class="util-grid">
+    <li class="card featured util-main" style="--card-accent:#5b486c">
+            <div class="card-head">
+              <span class="icon aim-logo"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBkPSJNMTMgMzUgVjIyIFExMyAxMyAyMiAxMyBIMzYgTTY0IDEzIEg3OCBRODcgMTMgODcgMjIgVjM1IE04NyA2NSBWNzggUTg3IDg3IDc4IDg3IEg2NCBNMzYgODcgSDIyIFExMyA4NyAxMyA3OCBWNjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzVCNDg2QyIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNNDAgMzEgTDY0IDQ4IFE2OCA1MSA2NCA1NCBMNDAgNzEgUTM2IDc0IDM2IDY5IFYzMyBRMzYgMjggNDAgMzFaIiBmaWxsPSIjNUI0ODZDIi8+PHBhdGggZD0iTTc2IDUwIEg4NyIgc3Ryb2tlPSIjQjg4QUE4IiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=="></span>
+              <span class="badge-new">新着</span>
+            </div>
+            <span class="card-tag lat">FEATURED TOOL</span>
+            <h3>AimCut<span class="subhead">FPSキル集エディター</span></h3>
+            <p>クリップを読み込み、撃破候補を確認。スロー・色味・音ハメで仕上げる。</p>
+            <div class="aim-art" aria-hidden="true"><div class="art-top"><span>編集画面イメージ</span><span>16:9　 ●</span></div><div class="art-monitor"><i></i><b></b><div class="art-play">▶</div></div><div class="art-time"><span></span><span></span><span></span><em></em></div><div class="art-bottom"><span>00:08.4</span><span>✦　撃破候補　　音ハメ</span></div></div><span class="meta">VALORANT / Apex / OW2（β）<br>PC専用 · 端末内処理 · 登録不要</span>
+            <a class="use-btn" href="aimcut.html">AimCutの紹介を見る <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </li>
+    <li class="card" style="--card-accent:#ff4655">
+            <div class="card-head">
+              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13 3.5 16.5 7 13 10.5"/><path d="M20 17H7M11 13.5 7.5 17l3.5 3.5"/></svg></span>
+            </div>
+            <span class="card-tag lat">SENSITIVITY</span>
+            <h3>センシ変換ツール</h3>
+            <p>いつもの振り向き距離を、別のFPSでも。</p>
+            <span class="meta">主要FPS 10タイトル対応</span>
+            <a class="use-btn" href="sens.html" target="_blank" rel="noopener">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </li>
+    <li class="card" style="--card-accent:#ff4655">
+               <div class="card-head">
+                  <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>
+                  <span class="badge-new">NEW</span>
+               </div>
+               <span class="card-tag lat">FORM / 01</span>
+               <h3>FORM / 01<span class="smallname">エイムコンディションチェック</span></h3>
+               <p>今日のエイムを60秒でチェック。</p>
+               <span class="meta">PC・マウス専用</span>
+               <a class="use-btn" href="form.html">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </li>
+  </ul>
+</section>
+
 <nav class="game-picker" aria-label="ゲームを選ぶ">
-        <h2>ゲームを選ぶ</h2>
-        <p class="picker-note">遊んでいるゲームをタップすると、そのゲームで使えるツールが表示されます。</p>
+        <h2>ゲームから探す</h2>
+        <p class="picker-note">クロスヘア・攻略補助・タイマー・診断など。</p>
         <div class="game-scroll-shell"><div class="game-scroll"><div class="game-grid"><span class="glass-pill" aria-hidden="true"></span>
           <a class="game-pick" href="#valorant" data-game="valorant" aria-current="true" style="--pick-accent:#ff4655">
             <span class="game-tile tile-valorant" aria-hidden="true"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAAXNSR0IArs4c6QAAAFdQTFRFAAAA/0hQ/0VT/0BQ/0VT/0VS/0ZU/0ZU/0VV/0dU/0ZU/0RU/0ZT/0ZU/0VU/0ZV/0VU/0ZU/0VV/0VV/0ZU/0VV/0ZW/0hU/0dU/0RU/0ZU/0ZT/0VUqN5dCQAAAB10Uk5TACCQEJ9g/49gcH9AUO/v37+vbzDPn19AT3CAoM8hME5OAAAClklEQVR4nO2Z61LiQBCFCWjjRhQw7K63939OFRUkmZk+fUOt6u8nVdNzKplz0s3MZkmSJEmSJEnyc+jmizPtdNEVf76k5Xn2X9JVRQD9Ocf+PdUF0HX8/itqCbgpvx1HutumAFoHH8RuTW0BtIkVsCVOQKwVeuIFRFrhjhABNETtPxAmYB1khfcDCAigXYgVFof9WQH0N0LAknAB1Pvv35NEAP3z3n9FMgHembxPYIkA50w+GgAW4JvJO5IL8MzkJWkE+GVyP64MCvBqT/5PCqMCfKwwOoASAS5WWEz3xwXQ1i5gWyiLC7Bn8uQACgVYM/muWFQi4MbUnpwmsEqAqT0pGEAuwNKe7ColZQL0mTxOYK0AbSYXDaASoMvkVb2eWIAmkysG0AlQZHLNAEoB8vZk06qmECC1Qv0AagXIrFBOYJsAycg4MKV0AvBMbh5AvQA4k0stiIsAdGSsJrBZANaetA2w57785PiFSHvSSOADldP0wK/kM7mVwJ881hbP+bWcFVgDvDKvL2/m5ztMJtdakC/sjPqbmcwbgHmGyBtsZDJggFvmHQJerLcn0yFwyqq9/2z2yNeoWQF5gVUDHHniq5TbEz6BmwY41nnm6xRHxtIQCCkfgzzJQiYDBxD9nnJf8zcmmcy0IHvgjgLJ5FGxDthf0FOJM9nJAEeATD5pT4bnNcNGNl4hloq9ZUQyOeAf7S9c8wKCbxkNmewEYoXQW0Ykk2NvGc3tiZnB1p44gLQnYbeMewArRN0yfgB85GNuGT9BMjnklvHA78hk91vGE1xGRhMOI6MR+8ho5Psz2TgyOmAaGV34/vZEPTJ6oR4Z3VCOjI6oRkZXFCOjM78ik1t/wjlwecESKyBJkiRJkiRJ/HkB4o9fvW8/kk4AAAAASUVORK5CYII=" alt="" width="128" height="128"></span>
             <span class="game-name">VALORANT</span>
-            <span class="game-count">9ツール</span>
+            <span class="game-count">7ツール</span>
           </a>
           <a class="game-pick" href="#apex" data-game="apex" aria-current="false" style="--pick-accent:#e8462a">
             <span class="game-tile tile-apex" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjE3IiBoZWlnaHQ9IjE0NSIgdmlld0JveD0iMCAwIDIxNyAxNDUiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF81NjM0Xzk5MzApIj4KPHBhdGggZD0iTTg3LjY5OTkgMEg2MC43NjIxTDU3LjQ2NjggMTUuMzA3OEg2MC43NjIxVjEwNS40NTZINzYuNzY3NFY3NC44MTIxTDg3LjY3OTkgNzQuODI4MUM5NC45NTM2IDc0LjgzNjEgMTAwLjg1MyA2OC45NDA4IDEwMC44NTMgNjEuNjYyN1YxMy4xNjU1QzEwMC44NTcgNS44OTUyOCA5NC45NjU2IDAgODcuNjk5OSAwWk04NC44NDc5IDU5LjUxMjRINzYuNzY3NFYxNS4zMDc4SDg0Ljg0NzlWNTkuNTEyNFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0xMTUuMTcyIDE1LjMwNzhIMTE4LjQ2N1YxMDUuNDU2SDE1NC44NzJWOTAuMTQ3OUgxMzQuNDcyVjYwLjM3OTdIMTQ4LjgxNlY0NS4wNzE5SDEzNC40NzJWMTUuMzA3OEgxNTQuODcyVjBIMTE4LjQ2N0wxMTUuMTcyIDE1LjMwNzhaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjA1LjEwMSA0OS4wNDA4TDIxNyAwSDIwMC4wODhMMTkyLjY5NCAzMy4yMDU0TDE4NC42NzggMEgxNzIuMTAzTDE2OC44MDggMTUuMzA3OEgxNzIuMTAzTDE4MC4yODggNDkuMDQwOFY1Ni40MTA5TDE2OC4zODkgMTA1LjQ1NkgxODUuMzAxTDE5Mi42OTQgNzIuMjUwMkwyMDAuNzExIDEwNS40NTZIMjE3TDIwNS4xMDEgNTYuNDEwOVY0OS4wNDA4WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTM0Ljc3ODYgMEgxMi43MUw0Ljg1NzExIDc0Ljg0MDFIMy4yMTk0M1Y3NS4xNzU5TDAgOTAuMTQ3OUgzLjI1MTM5TDEuNjQ1NjYgMTA1LjQ1NkgxNS45NTM0TDE3LjI3NTUgOTAuMTQ3OUgzMC4yMTMxTDMxLjUzNTIgMTA1LjQ1Nkg0NS44NDI5TDM0Ljc3ODYgMFpNMTguNjAxNiA3NC44NDAxTDIzLjc0NjMgMTUuMzA3OEwyOC44OTEgNzQuODQwMUgxOC42MDE2WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTM5LjAyNTQgMTMwLjQyNFYxMzMuODA5SDIuMzc3NDVMMS42NDY0OCAxMzAuNDI0SDM5LjAyNTRaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTc5LjYyMSAxMzAuNDI0VjEzMy44MDlIMjE2LjI3M0wyMTcgMTMwLjQyNEgxNzkuNjIxWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTY4LjY3NTggMTQ1SDc3LjQwNzRWMTQxLjYxMUg3Mi4wNjNWMTMzLjgxN0g3Ni4wMzczVjEzMC40MjhINzIuMDYzVjEyMi4wMjZINzcuNDA3NFYxMTguNjM3SDY4LjY3NThWMTQ1WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTU2LjI4NTYgMTIyLjAyNlYxMTguNjM3SDUyLjg5ODRWMTQ1SDYxLjYzVjE0MS42MTFINTYuMjg1NlYxMjIuMDI2WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTkyLjc3NCAxMTguNjM3SDg3LjY1MzNDODYuNDQ3IDExOC42MzcgODUuMzk2NSAxMTkuNjkyIDg1LjM5NjUgMTIwLjg5NVYxNDIuNzc4Qzg1LjM5NjUgMTQzLjk4NSA4Ni40NTEgMTQ1IDg3LjY1MzMgMTQ1SDkyLjc3NEM5NC4wMTYyIDE0NSA5NS4wMzA4IDE0My45ODUgOTUuMDMwOCAxNDIuNzc4VjEzMC40MjRIOTAuNjAxMUw4OS44NzAxIDEzMy44MTNIOTEuNjQzNlYxNDEuNjA3SDg4Ljc4MzdWMTIyLjAyMkg5MS42NDM2VjEyNS40MDRMOTUuMDMwOCAxMjQuNjcyVjEyMC44OTFDOTUuMDMwOCAxMTkuNjg0IDk0LjA1MjIgMTE4LjYzMyA5Mi43NzQgMTE4LjYzM1YxMTguNjM3WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEwMy4wMiAxNDVIMTExLjc1MVYxNDEuNjExSDEwNi40MDdWMTMzLjgxN0gxMTAuMzgxVjEzMC40MjhIMTA2LjQwN1YxMjIuMDI2SDExMS43NTFWMTE4LjYzN0gxMDMuMDJWMTQ1WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEyNy4xMTggMTMzLjgxN0wxMjIuNzc2IDExOC42MzdIMTE5Ljc0VjE0NUgxMjMuMTI3VjEzMC40MjhMMTI3LjYyMSAxNDVIMTMwLjUwNVYxMTguNjM3SDEyNy4xMThWMTMzLjgxN1oiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0xNDUuODcgMTE4LjYzN0gxMzguNDkyVjE0NUgxNDUuODdDMTQ3LjExMiAxNDUgMTQ4LjEyNyAxNDMuOTg1IDE0OC4xMjcgMTQyLjc3OFYxMjAuODk1QzE0OC4xMjcgMTE5LjY4OCAxNDcuMTQ4IDExOC42MzcgMTQ1Ljg3IDExOC42MzdaTTE0NC43MzkgMTQxLjYxMUgxNDEuODc5VjEyMi4wMjZIMTQ0LjczOVYxNDEuNjExWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTE2My40OTMgMTMwLjQyOEgxNTkuNTAyVjEyMi4wM0gxNjIuMzYyVjEyNS40MTJMMTY1Ljc1IDEyNC42OFYxMjAuODU5QzE2NS43NSAxMTkuNTggMTY0Ljc3MSAxMTguNjM3IDE2My40OTMgMTE4LjYzN0gxNTguMzcyQzE1Ny4wMTggMTE4LjYzNyAxNTYuMTE1IDExOS41OCAxNTYuMTE1IDEyMC44OTVWMTMxLjU5MUMxNTYuMTE1IDEzMi43MjIgMTU3LjA1OCAxMzMuODEzIDE1OC4zNzIgMTMzLjgxM0gxNjIuMzYyVjE0MS42MTFIMTU5LjUwMlYxMzguMDM4TDE1Ni4xMTUgMTM4Ljc2OVYxNDIuNzc4QzE1Ni4xMTUgMTQzLjk4NSAxNTcuMTcgMTQ1IDE1OC4zNzIgMTQ1SDE2My40OTNDMTY0LjczNSAxNDUgMTY1Ljc1IDE0My45ODUgMTY1Ljc1IDE0Mi43NzhWMTMyLjY4NkMxNjUuNzUgMTMxLjQ3OSAxNjQuNzcxIDEzMC40MjggMTYzLjQ5MyAxMzAuNDI4WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTE3MC41MjUgMTE5LjA3M0gxNjkuNzM4VjExOC42MzdIMTcxLjc0N1YxMTkuMDczSDE3MC45NjFWMTIyLjAyNkgxNzAuNTI1VjExOS4wNzNaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTczLjc4MSAxMjIuMDI2VjEyMC4xOTZMMTczLjQyMSAxMjEuMjk5SDE3My4wN0wxNzIuNzQyIDEyMC4xOTZWMTIyLjAyNkgxNzIuMjkxVjExOC42MzdIMTcyLjcyNkwxNzMuMjQ2IDEyMC4zMzJMMTczLjc4MSAxMTguNjM3SDE3NC4yMTZWMTIyLjAyNkgxNzMuNzgxWiIgZmlsbD0id2hpdGUiLz4KPC9nPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF81NjM0Xzk5MzAiPgo8cmVjdCB3aWR0aD0iMjE3IiBoZWlnaHQ9IjE0NSIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K" alt="" width="217" height="145"></span>
             <span class="game-name">APEX</span>
-            <span class="game-count">4ツール</span>
+            <span class="game-count">3ツール</span>
           </a>
           <a class="game-pick" href="#overwatch" data-game="overwatch" aria-current="false" style="--pick-accent:#b45309">
             <span class="game-tile tile-overwatch" aria-hidden="true"><img src="data:image/webp;base64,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" alt="" width="128" height="128"></span>
             <span class="game-name">Overwatch</span>
-            <span class="game-count">3ツール</span>
+            <span class="game-count">2ツール</span>
           </a>
           <a class="game-pick" href="#genshin" data-game="genshin" aria-current="false" style="--pick-accent:#0e7c86">
             <span class="game-tile tile-genshin" aria-hidden="true"><img src="data:image/webp;base64,UklGRpQFAABXRUJQVlA4IIgFAACQGgCdASowADAAPikQh0IhoQnOA2wMAUJQBOmUI/ikCVTqThPoQG218wH7Afqr7vHob/3fo7dQd6AHSm+URgQO8v614H99HwJ7F6Af8Y+zH3n8r/AA8994l/Jv7R+Qf5AcmFKr4Mf8F+XvMX3Hf999Ke+u8A9gD8if7L04v9n7YPat+af4H/Z+4N/Kf6J/nP7R+8n+K8C37S+yZ+0TeuismxL0nYfGviie2mYjomT98Ivm7FnCBHyzEksCW5mD6pciubLLBB9LW72USiYne9xGnSdhAIBP9ZK3IgK/AAD+//6vsCOvcS3b9G8bK/zBqIoGKpUzQGQqGv45rsx2MJYjPSI8Mz2h8jyeGOy6Ag4EsRLGDB0ad7dWgA94PKw5aYUFpEh5ISyl/vLInSk3ocVQgcVvxypnN++ESOn0Mwgi8UNybVYBc8OTerJhSC2b+5vUVayyvjl1XlGVvuDDzLceHTlt/G6gY797PtFeA/h7u9rO59ZuwkkPZ3v1oqtvTe8sYQt3NjtPLAb53icIuXVfrP8K5mJfCJFgluVHWK76RfJ7y2bbpQ78TOnXdWopKeLaSXtA14YTwQRu6+XE6q7ZfhUd4kVhVi9s8/6/U5TMqNny76/2gXCXVMYAL4qO5Nf1coV4bfNAH3IpHtwUpGc3FRza2+of209HGI4LbQZobOrxh8KdyYmTCtZL+qHzDqLW0wXy4z3Vd//qkfVkVcob/hMU5g/MQlrr4s2uZvtyUM8SdN6VKpWh0+viE3FtNWcbNCRcexo7eFw6kO/h0wT7lS+NK8gfXREGtlWGffCeCwv823M0H4SCd1ueXYnVCyeg4QlZ6VCA8IT35p8ik7SbJ/Ose3R3mgpNDnLcwAZqx8dN7fqFvgAEyn/vcf1hPEcg6Z8jZSSnUaBKZzbSpkefwhnoEif3KDdrd7G3KcKiCdzhlhXb4Ibaf91h3xt/X/unlxU4FQTK5JfU6ERjbYfzt+zNUu7gDRRT8WJip4ve6Nf70TD2s0ttLLltkpbIWRL9Hfc1ir/+Jp8Kp9cNmswpCQmyFSNZ2A1Iya9GYQVdfDIwVvk9n4iFX1GmsI6D8pcWeKepktl5/haovm7pVhaOV+ENFkTPnYsfcV7W5ovYfAKtqnjIeu7ZD4MRIXm89qn3ftM7DUxrqkOHL2T+acLjNleqrD2LdxrQ9VWKZn1rT1Lnrq3MxY9rk8PvgcPEnOX0tZ3M6ttm9KdfkwT9PKLt5+NdCh7L3rjlk7g8fGFlZ4UHX4dXqZn9tjoBEjCHUe82jlqvMuG/CuWBb97YCclFDiN+U7Bo8MzK05333NXLStrhvZyBQ0xoCNIyYJQ7Xphipz1SasbyMrGvonrB2jD7m6G102TgQ9XeV/FfNe6lT4NLikviM/6FiXlAfQhdxz3BP/sI/uVTn8Nf+LnOD2m2YYNvhOHtQBpJDpb+/W//qCFXjgAcC4T1Uw5RGUm9SJvQj+/gF/k7yqn5UW1OL8RpooM8O+LJJVpbxj2wA5ttcxoV3AQ3bjKy/Xtu+pDXXMF5H0nrJTU/+Tr6IUD7qExK6D0RYhCI68c2gOVszwBK1BfScFBq4Cg87WGvOQExRc4yHWpRE1hM9RcUzZkXSOhTN//Gv/hes3l6bcnY7G35pvj4nc/IBf7VtQT/+GiujKyWiHw2/5VQeqjfhrvsTMecUgg6WCTRG2GmRmN6cO/L9GbuzLixlfCD9KtPHSOFmA/3M5p65shwk5b4Jkqb0WR3+qsXp/rqLUJ44T78mguMJp0IHE/bL0UdRUH+LN2bnmeBvNQZPFAwwNZ9+aqO8y+/6fzEMcyf+WvO89y2oP4Q7zV2s0gVKpFnyJsGwZHNEj5ELk2WuoyluTCtcVlW5eruIxt/dGAAAAA=" alt="" width="48" height="48"></span>
@@ -236,16 +320,7 @@ footer{margin-top:24px;padding:18px 4px 0;display:flex;align-items:center;justif
             <h2 id="cat-valorant">VALORANT</h2>
           </div>
           <ul class="tools">
-          <li class="card" style="--card-accent:#ff4655">
-            <div class="card-head">
-              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13 3.5 16.5 7 13 10.5"/><path d="M20 17H7M11 13.5 7.5 17l3.5 3.5"/></svg></span>
-            </div>
-            <span class="card-tag lat">SENSITIVITY</span>
-            <h3>センシ変換ツール</h3>
-            <p>ゲーム間でマウス感度（センシ）を一括変換。乗り換え先のゲームでも、いつもの振り向き感覚をそのまま再現できます。</p>
-            <span class="meta">主要FPS 10タイトル対応</span>
-            <a class="use-btn" href="sens.html" target="_blank" rel="noopener">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </li>
+          
 
           <li class="card" data-ink="dark" style="--card-accent:#3b82f6">
             <div class="card-head">
@@ -326,17 +401,7 @@ footer{margin-top:24px;padding:18px 4px 0;display:flex;align-items:center;justif
             <span class="meta">設定1〜6／成長期RUSH／結果カードでシェア対応</span>
             <a class="use-btn" href="life-slot.html">人生を回す <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </li>
-            <li class="card" style="--card-accent:#ff4655">
-               <div class="card-head">
-                  <span class="icon" aria-hidden="true">◎</span>
-                  <span class="badge-new">NEW</span>
-               </div>
-               <span class="card-tag lat">FORM / 01</span>
-               <h3>FORM / 01 コンディションチェック</h3>
-               <p>60秒で今日のエイムを測定。おすすめFPSも判定（PC・マウス向け）</p>
-               <span class="meta">60秒チェック／PC・マウス向け</span>
-               <a class="use-btn" href="form.html">使う →</a>
-            </li>
+            
              
           <li class="card" data-ink="dark" style="--card-accent:#f59e0b">
             <div class="card-head">
@@ -360,16 +425,7 @@ footer{margin-top:24px;padding:18px 4px 0;display:flex;align-items:center;justif
             <h2 id="cat-apex">APEX</h2>
           </div>
           <ul class="tools">
-          <li class="card" style="--card-accent:#ff4655">
-            <div class="card-head">
-              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13 3.5 16.5 7 13 10.5"/><path d="M20 17H7M11 13.5 7.5 17l3.5 3.5"/></svg></span>
-            </div>
-            <span class="card-tag lat">SENSITIVITY</span>
-            <h3>センシ変換ツール</h3>
-            <p>ゲーム間でマウス感度（センシ）を一括変換。乗り換え先のゲームでも、いつもの振り向き感覚をそのまま再現できます。</p>
-            <span class="meta">主要FPS 10タイトル対応</span>
-            <a class="use-btn" href="sens.html" target="_blank" rel="noopener">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </li>
+          
 
           
 
@@ -416,16 +472,7 @@ footer{margin-top:24px;padding:18px 4px 0;display:flex;align-items:center;justif
             <h2 id="cat-overwatch">Overwatch</h2>
           </div>
           <ul class="tools">
-          <li class="card" style="--card-accent:#ff4655">
-            <div class="card-head">
-              <span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13 3.5 16.5 7 13 10.5"/><path d="M20 17H7M11 13.5 7.5 17l3.5 3.5"/></svg></span>
-            </div>
-            <span class="card-tag lat">SENSITIVITY</span>
-            <h3>センシ変換ツール</h3>
-            <p>ゲーム間でマウス感度（センシ）を一括変換。乗り換え先のゲームでも、いつもの振り向き感覚をそのまま再現できます。</p>
-            <span class="meta">主要FPS 10タイトル対応</span>
-            <a class="use-btn" href="sens.html" target="_blank" rel="noopener">使う <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </li>
+          
 
           <li class="card" data-ink="dark" style="--card-accent:#14b8a6">
             <div class="card-head">
