@@ -118,7 +118,9 @@ dialog{background:#272b31;color:#f2f3ef;border:1px solid #4c5258;border-radius:1
 .stage-wrap canvas{position:absolute;inset:0;object-fit:contain;object-position:center center}
 .history-row.excluded{color:#a5a8a9;opacity:.8}
 body.playing .ad-slot{display:none!important}
-body.playing header,body.playing footer,body.playing .game-top,body.playing .game-bottom{display:none!important}
+body.playing header,body.playing footer,body.playing .game-bottom{display:none!important}
+body.playing .game-top{position:fixed!important;top:0;left:0;right:0;z-index:5;width:auto!important;margin:0!important;padding:14px 22px;background:linear-gradient(180deg,rgba(10,16,20,.72),rgba(10,16,20,0));pointer-events:none}
+body.playing .game-top #pauseBtn{pointer-events:auto}
 body.playing .game-shell{padding:0!important;margin:0!important;max-width:none!important;min-height:100dvh!important}
 body.playing .stage-wrap{width:100dvw!important;height:100dvh!important;max-width:none!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important}
 body.playing .stage-corner{display:none!important}
@@ -600,4 +602,4 @@ $("shareImage").onclick=()=>{if(!lastResult)return;const r=lastResult,a=r.record
 };
 fillProfile(prefs.profile);homeData();
 })();
-</script><script>document.getElementById("shareX").addEventListener("click",function(){var pick=document.getElementById("pickName").textContent.trim();var text="今日のエイムチェック結果：おすすめは"+pick+"でした。60秒でフリック・トラッキング・切り替えを測定できます（PC・マウス向け）。\nhttps://manalab-jp.github.io/manalab-site/form.html\n#ManaLabFORM01";window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(text),"_blank","noopener");});</script><script>(function(){function fs(){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen){var r=document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(function(){});}}catch(e){}}["startBtn","settingsStart","againBtn"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("click",fs,true);});})();</script></body></html>
+</script><script>document.getElementById("shareX").addEventListener("click",function(){var pick=document.getElementById("pickName").textContent.trim();var text="今日のエイムチェック結果：おすすめは"+pick+"でした。60秒でフリック・トラッキング・切り替えを測定できます（PC・マウス向け）。\nhttps://manalab-jp.github.io/manalab-site/form.html\n#ManaLabFORM01";window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(text),"_blank","noopener");});</script><script>(function(){function fs(){try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen){var r=document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(function(){});}}catch(e){}}["startBtn","settingsStart","againBtn","resumeBtn"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("click",fs,true);});})();</script></body></html>
